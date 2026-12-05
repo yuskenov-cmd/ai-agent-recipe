@@ -4,13 +4,17 @@ import datetime
 import urllib.request
 import xml.etree.ElementTree as ET
 from google import genai
+from google.genai import types
 
-# 1. Gemini APIの初期化
+# 1. Gemini APIの初期化（タイムアウト15秒設定）
 api_key = os.environ.get("GEMINI_API_KEY")
 if not api_key:
-    raise ValueError("エラー: GEMINI_API_KEY が設定されていません。")
+    raise ValueError("GEMINI_API_KEY が未設定です。")
 
-client = genai.Client(api_key=api_key)
+client = genai.Client(
+    api_key=api_key,
+    http_options=types.HttpOptions(timeout=15000)
+)
 
 os.makedirs("docs/articles", exist_ok=True)
 DB_FILE = "articles_db.json"
@@ -23,19 +27,16 @@ else:
 
 existing_urls = {item["repo_url"] for item in articles_db}
 
-# 2. 海外テックメディアの公開RSS（確実に通る一次情報源）から最新AIニュースを取得
+# 2. 最新のAIニュース・自動化トピック取得（最大8秒で切り上げ）
 def fetch_new_topics():
-    rss_urls = [
-        "https://techcrunch.com",
-        "https://theverge.com"
-    ]
+    rss_urls = ["https://techcrunch.com"]
     new_items = []
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+    headers = {"User-Agent": "Mozilla/5.0"}
 
     for rss_url in rss_urls:
         try:
             req = urllib.request.Request(rss_url, headers=headers)
-            with urllib.request.urlopen(req, timeout=15) as res:
+            with urllib.request.urlopen(req, timeout=8) as res:
                 xml_data = res.read()
             root = ET.fromstring(xml_data)
             for item in root.findall("./channel/item"):
@@ -45,52 +46,39 @@ def fetch_new_topics():
                 if link and link not in existing_urls:
                     new_items.append({
                         "name": title,
-                        "description": desc[:600],
+                        "description": desc[:400],
                         "url": link,
-                        "stars": 120
+                        "stars": 140
                     })
                     existing_urls.add(link)
-                if len(new_items) >= 3:
+                if len(new_items) >= 2:
                     return new_items
         except Exception as e:
-            print(f"RSSスキップ ({rss_url}): {e}")
+            print(f"RSSスキップ: {e}")
 
     if not new_items:
         now_tag = datetime.datetime.now().strftime("%Y%m%d%H%M")
         fallback_themes = [
             "n8n × Gemini APIで作る完全自動ニュース収集＆要約エージェント構築レシピ",
-            "MCP (Model Context Protocol) を使ってローカルファイルとAIを安全に連携する実践ガイド",
-            "DifyとPythonで構築する社内ドキュメント自動応答＆業務自動化ワークフロー"
+            "MCP (Model Context Protocol) を使ってローカルファイルとAIを連携する実践ガイド"
         ]
         for idx, theme in enumerate(fallback_themes):
             new_items.append({
                 "name": theme,
                 "description": f"最新のAIエージェント技術を活用した実践自動化レシピ：{theme}",
                 "url": f"https://github.com{now_tag}-{idx}",
-                "stars": 150
+                "stars": 180
             })
-    return new_items[:3]
+    return new_items[:2]
 
-# 3. 利用可能な最新Geminiモデルを自動判定して記事生成
-def get_working_model():
-    candidates = ["gemini-2.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-pro"]
-    try:
-        for m in client.models.list():
-            name = m.name.replace("models/", "")
-            if "flash" in name and "image" not in name and "audio" not in name:
-                if name not in candidates:
-                    candidates.insert(0, name)
-    except Exception:
-        pass
-    return candidates
-
+# 3. Gemini 2.5 Flash-Lite で高速記事生成
 def create_article_content(repo):
     prompt = f"""
 あなたはAIエージェントと業務自動化の専門メディアの編集長です。
-以下の海外最新AIニュース・トピック（一次情報）をもとに、日本のエンジニアや業務効率化を目指すユーザー向けの「実践解説記事」を作成してください。
+以下の海外最新AIニュース・トピックをもとに、日本のエンジニアや業務効率化を目指すユーザー向けの「実践解説記事」を作成してください。
 
 【トピック情報】
-- タイトル・テーマ: {repo['name']}
+- タイトル: {repo['name']}
 - 概要: {repo['description']}
 
 【出力ルール】
@@ -98,24 +86,15 @@ def create_article_content(repo):
 2. 2行目以降に、記事本文を純粋なHTMLタグ（<h2>, <h3>, <p>, <ul>, <li>, <pre><code>）のみを使って出力してください（<html>や<body>、Markdownの```は不要）。
 3. 構成は「①このAI自動化・エージェント技術で解決できること」「②仕組みと活用のポイント」「③導入のステップ・実践アイデア」「④まとめ」にしてください。
 """
-    last_error = None
-    for model_name in get_working_model():
-        try:
-            response = client.models.generate_content(
-                model=model_name,
-                contents=prompt,
-            )
-            raw_text = response.text.strip()
-            first_line, _, rest_body = raw_text.partition("\n")
-            title = first_line.replace("#", "").strip()
-            body_html = rest_body.replace("```html", "").replace("```", "").strip()
-            if title and body_html:
-                print(f"使用モデル: {model_name}")
-                return title, body_html
-        except Exception as e:
-            print(f"モデル {model_name} スキップ: {e}")
-            last_error = e
-    raise RuntimeError(f"記事生成エラー: {last_error}")
+    response = client.models.generate_content(
+        model="gemini-2.5-flash-lite",
+        contents=prompt,
+    )
+    raw_text = response.text.strip()
+    first_line, _, rest_body = raw_text.partition("\n")
+    title = first_line.replace("#", "").strip()
+    body_html = rest_body.replace("```html", "").replace("```", "").strip()
+    return title, body_html
 
 # 4. 収益枠
 AD_BLOCK = """

@@ -1,5 +1,21 @@
 [
   {
+    "title": "MCPを活用したn8nワークフローによる安全な社内API・SaaS自動操作の実践ガイド",
+    "date": "2026-12-05",
+    "stars": 260,
+    "repo_name": "MCPを活用したn8nワークフローからの安全な社内API・SaaS自動操作実践ガイド",
+    "repo_url": "https://github.com202612051559-1",
+    "path": "articles/2026-12-05-12.html"
+  },
+  {
+    "title": "Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法",
+    "date": "2026-12-05",
+    "stars": 458,
+    "repo_name": "Difyとn8nのWebhook連携によるリアルタイム顧客対応AIエージェントの自動構築手法",
+    "repo_url": "https://github.com202612051559-0",
+    "path": "articles/2026-12-05-11.html"
+  },
+  {
     "title": "n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意",
     "date": "2026-12-05",
     "stars": 403,

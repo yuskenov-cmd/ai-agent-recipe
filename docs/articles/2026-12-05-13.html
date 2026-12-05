@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>DifyとMCPサーバーで作る社内ドキュメント自動生成AIエージェントの開発手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><main class="container article-content"><div class="meta">公開日: 2026-12-05 | 🔥 注目度: 171</div><h1>DifyとMCPサーバーで作る社内ドキュメント自動生成AIエージェントの開発手法</h1><div class="source-box">参照: <a href="https://github.com202612052329-0" target="_blank" rel="noopener">DifyのワークフローとMCPサーバーを活用した社内ドキュメント自動生成・更新AIエージェントの開発手法</a></div><h2>① 解決できる課題</h2>
+<p>多くの企業において、社内ドキュメントの作成や最新情報へのアップデートは、担当者にとって大きな負担となっています。仕様変更や新規ツールの導入があった際、マニュアルやWikiの更新が追いつかず、情報が属人化したり古い情報が社内に蔓延したりする課題が生じがちです。また、分散した情報源から必要なデータを集めてドキュメントとして再構築する作業には膨大な時間がかかります。本記事で解説する「Difyのワークフロー」と「MCP（Model Context Protocol）サーバー」を組み合わせたAIエージェントを活用すれば、社内データベースやチャットログの変更をトリガーにして、ドキュメントの自動生成から既存ファイルの更新までを完全に自動化し、常に最新のナレッジベースを維持することが可能になります。</p>
+
+<h2>② 仕組み</h2>
+<p>本システムは、LLMアプリケーション開発プラットフォームである「Dify」と、外部データやツールへの安全なアクセス規格である「MCPサーバー」を連携させて動作します。全体のアーキテクチャと処理の流れは以下の通りです。</p>
+<ul>
+<li><strong>Difyワークフロー:</strong> ドキュメント生成の全体制御を担当します。情報の収集、構成案の作成、文章の生成、レビュー、出力という一連のプロセスをノードの接続によって視覚的に定義します。</li>
+<li><strong>MCPサーバー:</strong> LLMが社内のデータベース、GitHubリポジトリ、Notion、Googleドライブなどの外部ソースへ安全にアクセスするための標準化されたインターフェースを提供します。MCPを介することで、AIはリアルタイムに社内リソースを読み書きできるようになります。</li>
+<li><strong>自動化のプロセス:</strong> チャットからの指示や定期実行のトリガーを起点に、DifyがMCPサーバー経由で最新のコードや議事録を取得。LLMが文脈を理解してMarkdown形式などの社内ドキュメントを下書きし、ストレージやWikiツール上の既存ドキュメントを自動で上書き・更新します。</li>
+</ul>
+
+<h2>③ 導入手順</h2>
+<p>DifyとMCPサーバーを用いた社内ドキュメント自動生成・更新AIエージェントの開発手順をステップ順に解説します。</p>
+
+<h3>ステップ1: MCPサーバーの構築と接続設定</h3>
+<p>社内ドキュメントのデータソース（例: GitHubやNotionなど）にアクセスするためのMCPサーバーを準備します。既存の公式MCPサーバーを利用するか、カスタムで構築します。</p>
+<pre><code># 例: Node.js環境でのMCPサーバー起動コマンドのサンプル
+npx -y @modelcontextprotocol/server-filesystem /path/to/docs
+</code></pre>
+<p>構築したMCPサーバーのエンドポイント情報を、Difyから呼び出せるようにネットワーク設定や認証情報を完了させておきます。</p>
+
+<h3>ステップ2: Difyでのワークフロー新規作成</h3>
+<p>Difyの管理画面にログインし、「ワークフロー（Workflow）」を選択して新規プロジェクトを作成します。今回は「文章生成」と「ツール呼び出し」を組み合わせるため、高度なワークフロー（Advanced Workflow）を選択します。</p>
+
+<h3>ステップ3: ツール（MCP）の統合とプロンプトの記述</h3>
+<p>Difyのツール設定画面からMCPサーバーを統合します。ワークフロー内に「Tool」ノードを配置し、MCP経由で社内リソースからデータを取得するアクションを設定します。続けて「LLM」ノードを配置し、以下のようなシステムプロンプトを設定します。</p>
+<pre><code>あなたは優秀な社内テクニカルライターです。
+提供された生データ（議事録やコミットログ）を元に、社員誰もが理解しやすい社内ドキュメントを作成・更新してください。
+出力は指定されたフォーマット（Markdown）に従い、変更点や概要を明確に記載すること。
+</code></pre>
+
+<h3>ステップ4: ワークフローの結合とテスト実行</h3>
+<p>「開始（Start）」→「データ取得（MCP Tool）」→「ドキュメント生成（LLM）」→「ドキュメント保存（MCP Tool）」→「終了（End）」の順にノードをワイヤーで接続します。デバッグ機能を利用してテスト入力を行い、期待通りのドキュメントが生成され、指定のストレージに保存されるかを確認します。</p>
+
+<h3>ステップ5: APIとしての公開と自動化トリガーの設定</h3>
+<p>ワークフローが完成したら公開（Publish）し、Difyが提供するWeb APIのエンドポイントを発行します。このAPIを社内チャットツール（SlackやTeams）のボットや、Cronなどの定期実行スケジューラーと連携させることで、完全自動のドキュメント更新パイプラインが完成します。</p>
+
+<h2>④ まとめ</h2>
+<p>DifyのワークフローとMCPサーバーを組み合わせることで、従来は手作業に頼っていた社内ドキュメントの作成と更新業務を劇的に効率化するAIエージェントを構築できます。Difyの直感的なUIによって開発ハードルが下がり、MCPサーバーによってセキュアかつ柔軟な外部データ連携が可能になりました。この仕組みを導入することで、情報の属人化を防ぎ、常に最新のナレッジが共有される理想的な社内環境を実現できます。ぜひ自社のワークフローに合わせて導入を検討してみてください。</p><div class="ad-box">
+<p class="ad-label">SPONSOR / RECOMMENDED</p>
+<h4>⚡ AI自動化ボット・専用メディアを高速サーバーで公開するなら</h4>
+<p>初期費用無料・月額最大2ヶ月無料＆独自ドメイン実質0円の「お名前.com」なら低コストでAI基盤を構築できます。</p>
+<div style="margin:16px 0;"><a href="https://moshimo.com" target="_blank" rel="nofollow noopener"><img src="https://moshimo.com" style="max-width:100%;height:auto;border-radius:8px;"></a></div>
+<a href="https://moshimo.com" class="ad-btn" target="_blank" rel="nofollow noopener">【最大2ヶ月無料】お名前.com サーバーの詳細を見る →</a>
+<img src="https://moshimo.com" width="1" height="1" style="border:none;">
+</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div></main><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>

@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCPの連携によるGitHubリポジトリ自動コードレビュー手法",
+    "date": "2026-12-05",
+    "stars": 454,
+    "repo_name": "n8nとMCPの連携によるGitHubリポジトリ自動コードレビューおよびプルリクエスト処理エージェントの構築手法",
+    "repo_url": "https://github.com202612052329-1",
+    "path": "articles/2026-12-05-14.html"
+  },
+  {
+    "title": "DifyとMCPサーバーで作る社内ドキュメント自動生成AIエージェントの開発手法",
+    "date": "2026-12-05",
+    "stars": 171,
+    "repo_name": "DifyのワークフローとMCPサーバーを活用した社内ドキュメント自動生成・更新AIエージェントの開発手法",
+    "repo_url": "https://github.com202612052329-0",
+    "path": "articles/2026-12-05-13.html"
+  },
+  {
     "title": "MCPを活用したn8nワークフローによる安全な社内API・SaaS自動操作の実践ガイド",
     "date": "2026-12-05",
     "stars": 260,

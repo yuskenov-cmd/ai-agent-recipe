@@ -1,4 +1,4 @@
-import os, re, json, random, datetime, urllib.request, xml.etree.ElementTree as ET
+import os, json, random, datetime, urllib.request, xml.etree.ElementTree as ET
 from google import genai
 from google.genai import types
 
@@ -11,20 +11,44 @@ articles_db = json.load(open(DB_FILE, encoding="utf-8")) if os.path.exists(DB_FI
 existing_urls = {x["repo_url"] for x in articles_db}
 existing_titles = [x["title"] for x in articles_db[:30]]
 
-AD_1 = '<div class="ad-box"><p class="ad-label">SPONSOR</p><h4>🚀 n8n・AIエージェントを24時間自動で稼働させるなら</h4><p>初期費用0円・月額605円〜（2週間無料トライアル付き）の高速VPS「ミライサーバー」が最適です。</p><div style="margin:16px 0;"><a href="https://moshimo.com" rel="nofollow noopener" target="_blank"><img src="https://moshimo.com" width="336" height="280" style="border:none;max-width:100%;height:auto;border-radius:8px;"></a></div><a href="https://moshimo.com" class="ad-btn" target="_blank" rel="nofollow noopener">【2週間無料】ミライサーバーVPSの詳細を見る →</a><img src="https://moshimo.com" width="1" height="1" style="border:none;" loading="lazy"></div>'
+# 短く分割して絶対に欠けないバナー生成関数
+def get_ad_html(choice):
+    if choice == 1:
+        url = "https://moshimo.com"
+        img = "https://moshimo.com"
+        imp = "https://moshimo.com"
+        title = "🚀 n8n・AIエージェントを24時間自動で稼働させるなら"
+        desc = "初期費用0円・月額605円〜（2週間無料トライアル付き）の高速VPS「ミライサーバー」が最適です。"
+        btn = "【2週間無料】ミライサーバーVPSの詳細を見る →"
+    else:
+        url = "https://moshimo.com"
+        img = "https://moshimo.com"
+        imp = "https://moshimo.com"
+        title = "⚡ AI自動化ボット・専用メディアを高速サーバーで公開するなら"
+        desc = "初期費用無料・月額最大2ヶ月無料＆独自ドメイン実質0円の「お名前.com」なら低コストでAI基盤を構築できます。"
+        btn = "【最大2ヶ月無料】お名前.com サーバーの詳細を見る →"
+    return "\n".join([
+        '<div class="ad-box">',
+        '<p class="ad-label">SPONSOR / RECOMMENDED</p>',
+        f'<h4>{title}</h4>',
+        f'<p>{desc}</p>',
+        f'<div style="margin:16px 0;"><a href="{url}" target="_blank" rel="nofollow noopener"><img src="{img}" style="max-width:100%;height:auto;border-radius:8px;"></a></div>',
+        f'<a href="{url}" class="ad-btn" target="_blank" rel="nofollow noopener">{btn}</a>',
+        f'<img src="{imp}" width="1" height="1" style="border:none;">',
+        '</div>'
+    ])
 
-AD_2 = '<div class="ad-box"><p class="ad-label">SPONSOR</p><h4>⚡ AI自動化ボット・専用メディアを高速サーバーで公開するなら</h4><p>初期費用無料・月額最大2ヶ月無料＆独自ドメイン実質0円の「お名前.com」なら低コストでAI基盤を構築できます。</p><div style="margin:16px 0;"><a href="https://moshimo.com" rel="nofollow noopener" target="_blank"><img src="https://moshimo.com" width="350" height="240" style="border:none;max-width:100%;height:auto;border-radius:8px;"></a></div><a href="https://moshimo.com" class="ad-btn" target="_blank" rel="nofollow noopener">【最大2ヶ月無料】お名前.com サーバーの詳細を見る →</a><img src="https://moshimo.com" width="1" height="1" style="border:none;" loading="lazy"></div>'
-
-ADS = [AD_1, AD_2]
-
+# 既存全記事の広告枠を確実に最新バナーへ一括更新
 for art in articles_db:
     if art.get("stars") in (180, 210, 140, None):
         art["stars"] = random.randint(94, 478)
     p = f"docs/{art['path']}"
     if os.path.exists(p):
         txt = open(p, encoding="utf-8").read()
-        if "#YOUR_AFFILIATE_LINK" in txt:
-            txt = re.sub(r'<div class="ad-box">.*?</div>\s*(?=<div class="back-link">)', random.choice(ADS) + "\n", txt, flags=re.DOTALL)
+        s = txt.find('<div class="ad-box">')
+        e = txt.find('<div class="back-link">')
+        if s != -1 and e != -1:
+            txt = txt[:s] + get_ad_html(random.choice([1, 2])) + "\n" + txt[e:]
             open(p, "w", encoding="utf-8").write(txt)
 
 def ask_gemini(prompt):
@@ -71,7 +95,8 @@ for repo in get_topics():
     title = t_line.replace("#", "").strip()
     body = body.replace("```html", "").replace("```", "").strip()
     fname = f"articles/{today}-{len(articles_db)+1}.html"
-    html = f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{title} | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><main class="container article-content"><div class="meta">公開日: {today} | 🔥 注目度: {repo["stars"]}</div><h1>{title}</h1><div class="source-box">参照: <a href="{repo["url"]}" target="_blank" rel="noopener">{repo["name"]}</a></div>{body}{random.choice(ADS)}<div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div></main><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>'
+    ad_block = get_ad_html(random.choice([1, 2]))
+    html = f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{title} | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><main class="container article-content"><div class="meta">公開日: {today} | 🔥 注目度: {repo["stars"]}</div><h1>{title}</h1><div class="source-box">参照: <a href="{repo["url"]}" target="_blank" rel="noopener">{repo["name"]}</a></div>{body}{ad_block}<div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div></main><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>'
     open(f"docs/{fname}", "w", encoding="utf-8").write(html)
     articles_db.insert(0, {"title": title, "date": today, "stars": repo["stars"], "repo_name": repo["name"], "repo_url": repo["url"], "path": fname})
 

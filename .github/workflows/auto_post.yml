@@ -27,6 +27,7 @@ jobs:
       - name: Run article generator
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python generate.py
 
       - name: Commit and push generated articles

@@ -19,58 +19,50 @@ else:
 
 existing_urls = {item["repo_url"] for item in articles_db}
 
-# 2. 海外GitHubから最新のAIエージェント・自動化ワークフローを取得
-def fetch_new_repos():
-    url = "https://github.com"
+# 2. Hacker News公式APIから最新のAIエージェント・自動化トピックを確実に取得（制限ゼロ）
+def fetch_new_topics():
+    url = "https://algolia.com"
     params = {
-        "q": "n8n OR dify OR mcp-server OR ai-agent stars:>50",
-        "sort": "updated",
-        "order": "desc",
-        "per_page": 15
+        "query": "AI agent OR n8n OR MCP OR workflow automation",
+        "tags": "story",
+        "hitsPerPage": 20
     }
-    headers = {
-        "Accept": "application/vnd.github.v3+json",
-        "User-Agent": "AI-Agent-Lab-JP"
-    }
-    gh_token = os.environ.get("GITHUB_TOKEN")
-    if gh_token:
-        headers["Authorization"] = f"token {gh_token}"
+    res = requests.get(url, params=params, timeout=15)
+    hits = res.json().get("hits", [])
+    print(f"一次情報ヒット数: {len(hits)}件")
 
-    res = requests.get(url, params=params, headers=headers)
-    items = res.json().get("items", [])
-    print(f"検索ヒット数: {len(items)}件")
-    
-    new_repos = []
-    for item in items:
-        if item["html_url"] not in existing_urls:
-            new_repos.append({
-                "name": item["full_name"],
-                "description": item["description"] or "AI自動化ワークフロー・エージェントツール",
-                "url": item["html_url"],
-                "stars": item["stargazers_count"],
-                "topics": ", ".join(item.get("topics", []))
+    new_items = []
+    for item in hits:
+        item_url = item.get("url") or f"https://ycombinator.com{item.get('objectID')}"
+        title = item.get("title", "")
+        if item_url not in existing_urls and title:
+            new_items.append({
+                "name": title,
+                "description": item.get("story_text") or f"海外テックコミュニティで話題のAI自動化・エージェント事例: {title}",
+                "url": item_url,
+                "stars": item.get("points") or 10,
+                "topics": "AI Agent, Automation, Workflow"
             })
-        if len(new_repos) >= 3:  # 1回の実行で3記事生成
+        if len(new_items) >= 3:  # 1回の実行で3記事確実に生成
             break
-    return new_repos
+    return new_items
 
 # 3. Geminiで日本語記事（HTMLボディ）を生成
 def create_article_content(repo):
     prompt = f"""
 あなたはAIエージェントと業務自動化の専門メディアの編集長です。
-以下の海外GitHubリポジトリをもとに、日本のエンジニアや業務効率化を目指すユーザー向けの「実践解説記事」を作成してください。
+以下の海外最新トピック（一次情報）をもとに、日本のエンジニアや業務効率化を目指すユーザー向けの「実践解説記事」を作成してください。
 
 【一次情報】
-- リポジトリ名: {repo['name']}
+- トピック名: {repo['name']}
 - 概要: {repo['description']}
-- URL: {repo['url']}
-- スター数: {repo['stars']}
-- トピック: {repo['topics']}
+- 参照URL: {repo['url']}
+- 注目スコア: {repo['stars']}
 
 【出力ルール】
 1. 1行目に「検索に強い魅力的な日本語タイトル」だけを出力してください（記号や#は不要）。
 2. 2行目以降に、記事本文を純粋なHTMLタグ（<h2>, <h3>, <p>, <ul>, <li>, <pre><code>）のみを使って出力してください（<html>や<body>、Markdownの```は不要）。
-3. 構成は「①この自動化レシピで解決できること」「②仕組みと連携ツールの解説」「③導入ステップと活用アイデア」「④まとめ」にしてください。
+3. 構成は「①このAI自動化・エージェント技術で解決できること」「②仕組みと活用のポイント」「③導入のステップ・実践アイデア」「④まとめ」にしてください。
 """
     response = client.models.generate_content(
         model="gemini-2.5-flash",
@@ -93,7 +85,7 @@ AD_BLOCK = """
 """
 
 # 5. HTMLページ生成処理
-new_repos = fetch_new_repos()
+new_repos = fetch_new_topics()
 today_str = datetime.datetime.now().strftime("%Y-%m-%d")
 
 for idx, repo in enumerate(new_repos):
@@ -113,7 +105,7 @@ for idx, repo in enumerate(new_repos):
 <body>
     <header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header>
     <main class="container article-content">
-        <div class="meta">公開日: {today_str} | ⭐ GitHub Stars: {repo['stars']}</div>
+        <div class="meta">公開日: {today_str} | 🔥 注目度: {repo['stars']}</div>
         <h1>{title}</h1>
         <div class="source-box">一次情報ソース: <a href="{repo['url']}" target="_blank">{repo['name']}</a></div>
         {body_html}
@@ -147,7 +139,7 @@ cards_html = ""
 for art in articles_db:
     cards_html += f"""
     <article class="card">
-        <div class="meta">{art['date']} | ⭐ {art['stars']} | {art['repo_name']}</div>
+        <div class="meta">{art['date']} | 🔥 {art['stars']} | {art['repo_name']}</div>
         <h2><a href="{art['path']}">{art['title']}</a></h2>
     </article>
     """

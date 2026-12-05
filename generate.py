@@ -20,7 +20,7 @@ else:
 
 existing_urls = {item["repo_url"] for item in articles_db}
 
-# 2. 標準XML（RSS）で海外の最新AI・自動化ニュースを取得（ブロックされない軽量方式）
+# 2. 標準XML（RSS）で海外の最新AI・自動化ニュースを取得
 def fetch_new_topics():
     rss_urls = [
         "https://hnrss.org",
@@ -52,7 +52,6 @@ def fetch_new_topics():
         except Exception as e:
             print(f"RSS取得スキップ ({rss_url}): {e}")
 
-    # 万が一RSSが取得できない場合でも、Geminiが自律的に最新AIエージェントレシピを生成
     if not new_items:
         fallback_themes = [
             "n8n × Gemini APIで作る完全自動ニュース収集＆要約エージェント構築レシピ",
@@ -69,7 +68,7 @@ def fetch_new_topics():
             })
     return new_items[:3]
 
-# 3. Geminiで日本語記事（HTMLボディ）を生成
+# 3. Geminiで日本語記事（HTMLボディ）を生成（安全な分割処理）
 def create_article_content(repo):
     prompt = f"""
 あなたはAIエージェントと業務自動化の専門メディアの編集長です。
@@ -89,10 +88,10 @@ def create_article_content(repo):
         model="gemini-2.5-flash",
         contents=prompt,
     )
-    lines = response.text.strip().split("\n", 1)
-    title = lines[0].replace("#", "").strip()
-    body_html = lines[1].strip() if len(lines) > 1 else ""
-    body_html = body_html.replace("```html", "").replace("```", "")
+    raw_text = response.text.strip()
+    first_line, _, rest_body = raw_text.partition("\n")
+    title = first_line.replace("#", "").strip()
+    body_html = rest_body.replace("```html", "").replace("```", "").strip()
     return title, body_html
 
 # 4. 収益枠（アフィリエイト・広告プレースホルダー）

@@ -20,7 +20,7 @@ else:
 
 existing_urls = {item["repo_url"] for item in articles_db}
 
-# 2. 海外GitHubから最新のAIエージェント・自動化ワークフローを取得
+# 2. 海外GitHubから最新のAIエージェント・自動化ワークフローを取得（認証トークン付き）
 def fetch_new_repos():
     url = "https://github.com"
     params = {
@@ -29,8 +29,19 @@ def fetch_new_repos():
         "order": "desc",
         "per_page": 10
     }
-    headers = {"Accept": "application/vnd.github.v3+json"}
+    headers = {
+        "Accept": "application/vnd.github.v3+json",
+        "User-Agent": "AI-Agent-Lab-JP"
+    }
+    gh_token = os.environ.get("GITHUB_TOKEN")
+    if gh_token:
+        headers["Authorization"] = f"token {gh_token}"
+
     res = requests.get(url, params=params, headers=headers)
+    if res.status_code != 200:
+        print(f"GitHub API エラー: {res.status_code} - {res.text}")
+        return []
+
     items = res.json().get("items", [])
     
     new_repos = []

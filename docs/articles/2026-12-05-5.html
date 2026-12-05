@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>n8nとGemini APIで実現！完全自動ニュース収集＆要約エージェントの作り方 | AI Agent Lab JP</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header>
+    <main class="container article-content">
+        <div class="meta">公開日: 2026-12-05 | 🔥 注目度: 180</div>
+        <h1>n8nとGemini APIで実現！完全自動ニュース収集＆要約エージェントの作り方</h1>
+        <div class="source-box">一次情報ソース: <a href="https://github.com202612051531-0" target="_blank">n8n × Gemini APIで作る完全自動ニュース収集＆要約エージェント構築レシピ</a></div>
+        <h2>①このAI自動化・エージェント技術で解決できること</h2>
+<p>毎日の情報収集、本当に大変ですよね。業界の最新トレンドや競合の動向を追うために、何十ものニュースサイトやRSSフィードを巡回し、長文の記事を読み込んで要約する作業だけで、午前中の貴重な時間が消えてしまうことも珍しくありません。エンジニアやビジネスパーソンにとって、情報のインプットは不可欠ですが、そこに費やす時間はできる限り削減したいものです。</p>
+<p>今回ご紹介する「n8n × Gemini API」を活用した完全自動ニュース収集＆要約エージェントを導入すれば、この情報収集のボトルネックを完全に解消できます。指定したキーワードや情報ソースから自動で最新情報をピックアップし、Googleの超高性能AI「Gemini API」が文脈を理解した上で、業務に役立つ形式にサクッと要約。さらに、それをSlackやNotion、メールなど、普段使っているツールに自動で届けてくれる仕組みが手に入ります。</p>
+<p>手動でのコピペ作業やブラウザータブを開きまくるストレスから解放され、あなたは「得られたインサイトをもとにどうアクションするか」という本来のコア業務に集中できるようになります。</p>
+
+<h2>②仕組みと活用のポイント</h2>
+<p>この自動化エージェントの心臓部となるのは、ローコードで高度なワークフローが組める「n8n」と、長文脈の処理と高い言語理解力を持つ「Gemini API」の組み合わせです。プログラミングの深い知識がなくても、視覚的なノードの接続だけで堅牢なAIエージェントを構築できるのが最大の魅力です。</p>
+<h3>全体アーキテクチャの概要</h3>
+<ul>
+<li><strong>トリガーノード（Scheduleなど）：</strong> 毎日決まった時間や数時間おきなど、自動化の実行タイミングを制御します。</li>
+<li><strong>情報収集ノード（RSS ReadやHTTP Requestなど）：</strong> ターゲットとなるWebサイトやRSSフィードから最新の記事データをごっそり取得します。</li>
+<li><strong>AI処理ノード（Gemini API）：</strong> 取得した記事の本文をGeminiに渡し、「重要なポイントを3つにまとめて」「ビジネスへの影響を考察して」といったプロンプトに基づいて要約させます。</li>
+<li><strong>出力ノード（Slack / Notion / Gmailなど）：</strong> 構造化された要約データを、チームのSlackチャンネルに通知したり、Notionのデータベースに蓄積したりします。</li>
+</ul>
+<h3>活用のポイント</h3>
+<p>単に「記事を短くする」だけでなく、Geminiの強力なコンテキスト理解力を活かして「自分の関心のある分野にフィルターをかける」「ポジネガ分析やTODOの抽出まで行う」といった高度なプロンプト設計を行うことが、実用的なエージェントを作るための最大のコツです。</p>
+
+<h2>③導入のステップ・実践アイデア</h2>
+<p>それでは、実際にn8nとGemini APIを使ってニュース要約エージェントを構築する具体的なステップを見ていきましょう。今回はクラウド版またはセルフホスト版のn8nを使用し、Google AI Studioで発行したGemini APIキーを連携させます。</p>
+<h3>ステップ1：APIキーの準備とn8nの初期設定</h3>
+<p>まずはGoogle AI Studioにアクセスし、Gemini APIのキーを発行します。次にn8nのダッシュボードを開き、Credentials（認証情報）の設定画面から「Google Gemini API」を選択し、取得したAPIキーを登録します。</p>
+<h3>ステップ2：ワークフローの構築（基本のフロー）</h3>
+<p>キャンバスに以下のノードを配置して繋ぎます。サンプルとして、スケジュールトリガーからRSSを読み込み、Geminiで要約してSlackに飛ばすコード（概念的な設定）をイメージしてください。</p>
+<pre><code>[Schedule Trigger] 
+       ↓
+[RSS Feed Read (例: 技術系ブログのRSS)]
+       ↓
+[Advanced AI / Gemini Node (LLMとしてのGeminiを設定)]
+       ↓
+[Slack Node (指定チャンネルへメッセージ送信)]</code></pre>
+<h3>ステップ3：Geminiノードの詳細設定とプロンプトエンジニアリング</h3>
+<p>Geminiノードでは、モデルに「gemini-1.5-pro」などを指定します。System Message（システムプロンプト）に以下のような指示を書き込むことで、出力の質が劇的に向上します。</p>
+<pre><code>あなたは優秀なITジャーナリスト兼アシスタントです。
+提供されたニュース記事のテキストから、以下のフォーマットで日本語の要約を作成してください。
+
+【タイトル】元の記事のタイトル
+【一言で言うと】このニュースの本質を30文字以内で
+【主要ポイント】
+・ポイント1
+・ポイント2
+・ポイント3
+【ビジネスへの影響】エンジニアや事業推進に与える影響の考察</code></pre>
+<h3>ステップ4：テスト実行と本番稼働</h3>
+<p>「Execute Workflow」ボタンを押してテスト実行し、意図した通りにニュースが収集され、Geminiがキレイに要約してSlackに通知されるか確認します。問題なければスケジュールの有効化（Active）をオンにして、完全自動化をスタートさせます。</p>
+<h3>さらなる実践アイデア</h3>
+<ul>
+<li><strong>Notion連携：</strong> 要約されたニュースをNotionの「社内ナレッジベース」データベースに自動で蓄積し、チームメンバー全員がいつでも検索できるようにする。</li>
+<li><strong>マルチソース対応：</strong> RSSだけでなく、Google Custom Search APIやTwitter/Xの検索結果なども組み合わせ、多角的な情報収集エージェントに進化させる。</li>
+</ul>
+
+<h2>④まとめ</h2>
+<p>今回は、n8nとGemini APIを組み合わせた「完全自動ニュース収集＆要約エージェント」の構築レシピについて詳しく解説しました。面倒な情報収集と長文の読み込みをAIに丸投げすることで、私たちは「情報を知る」段階から「情報を活用して価値を生み出す」段階へ、一気にショートカットすることができます。</p>
+<p>n8nの柔軟なワークフロー自動化と、Geminiの圧倒的なテキスト処理能力を掛け合わせることで、あなたの業務効率は飛躍的に向上するはずです。まずはシンプルなRSSとSlackの連携からスモールスタートし、ぜひご自身の業務に合わせた最強のAIエージェントを育ててみてください。</p>
+        
+<div class="ad-box">
+    <p class="ad-label">RECOMMENDED TOOL / SPONSOR</p>
+    <h4>🚀 AIエージェント・n8nを24時間自動で動かすなら</h4>
+    <p>海外の最新自動化ワークフローを自分のサーバーで常時稼働させるには、低コストで高速なVPS（仮想専用サーバー）が最適です。</p>
+    <a href="#YOUR_AFFILIATE_LINK" class="ad-btn" target="_blank" rel="nofollow">おすすめのAI対応クラウドサーバーを見る →</a>
+</div>
+
+        <div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div>
+    </main>
+    <footer><div class="container">© 2026 AI Agent Lab JP - Automated AI Workflow Database</div></footer>
+</body>
+</html>

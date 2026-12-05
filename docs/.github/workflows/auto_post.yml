@@ -1,0 +1,38 @@
+name: Auto Generate AI Agent Articles
+
+on:
+  schedule:
+    - cron: '0 23 * * *' # 毎日朝8:00(日本時間)に自動実行
+    - cron: '0 11 * * *' # 毎日夜20:00(日本時間)に自動実行
+  workflow_dispatch:     # 手動テスト実行ボタンも有効化
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install google-genai requests
+
+      - name: Run article generator
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python generate.py
+
+      - name: Commit and push generated articles
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add .
+          git commit -m "Auto-post new AI agent articles" || exit 0
+          git push

@@ -11,7 +11,6 @@ client = genai.Client(api_key=api_key)
 os.makedirs("docs/articles", exist_ok=True)
 DB_FILE = "articles_db.json"
 
-# 既存記事データベースの読み込み
 if os.path.exists(DB_FILE):
     with open(DB_FILE, "r", encoding="utf-8") as f:
         articles_db = json.load(f)
@@ -20,14 +19,14 @@ else:
 
 existing_urls = {item["repo_url"] for item in articles_db}
 
-# 2. 海外GitHubから最新のAIエージェント・自動化ワークフローを取得（認証トークン付き）
+# 2. 海外GitHubから最新のAIエージェント・自動化ワークフローを取得
 def fetch_new_repos():
     url = "https://github.com"
     params = {
-        "q": "n8n OR dify OR mcp-server OR ai-agent workflow stars:>15",
+        "q": "n8n OR dify OR mcp-server OR ai-agent stars:>50",
         "sort": "updated",
         "order": "desc",
-        "per_page": 10
+        "per_page": 15
     }
     headers = {
         "Accept": "application/vnd.github.v3+json",
@@ -38,11 +37,8 @@ def fetch_new_repos():
         headers["Authorization"] = f"token {gh_token}"
 
     res = requests.get(url, params=params, headers=headers)
-    if res.status_code != 200:
-        print(f"GitHub API エラー: {res.status_code} - {res.text}")
-        return []
-
     items = res.json().get("items", [])
+    print(f"検索ヒット数: {len(items)}件")
     
     new_repos = []
     for item in items:
@@ -54,7 +50,7 @@ def fetch_new_repos():
                 "stars": item["stargazers_count"],
                 "topics": ", ".join(item.get("topics", []))
             })
-        if len(new_repos) >= 2:  # 1回の実行で2記事ずつ確実に生成
+        if len(new_repos) >= 3:  # 1回の実行で3記事生成
             break
     return new_repos
 
@@ -143,7 +139,6 @@ for idx, repo in enumerate(new_repos):
     except Exception as e:
         print(f"エラー発生 ({repo['name']}): {e}")
 
-# データベース保存
 with open(DB_FILE, "w", encoding="utf-8") as f:
     json.dump(articles_db, f, ensure_ascii=False, indent=2)
 

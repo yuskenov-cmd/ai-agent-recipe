@@ -1,5 +1,21 @@
 [
   {
+    "title": "MCP (Model Context Protocol) とは？ローカルファイルとAIを安全につなぐ実践自動化ガイド",
+    "date": "2026-12-05",
+    "stars": 180,
+    "repo_name": "MCP (Model Context Protocol) を使ってローカルファイルとAIを連携する実践ガイド",
+    "repo_url": "https://github.com202612051530-1",
+    "path": "articles/2026-12-05-4.html"
+  },
+  {
+    "title": "n8nとGemini APIで実現！完全自動ニュース収集＆要約エージェントの作り方",
+    "date": "2026-12-05",
+    "stars": 180,
+    "repo_name": "n8n × Gemini APIで作る完全自動ニュース収集＆要約エージェント構築レシピ",
+    "repo_url": "https://github.com202612051530-0",
+    "path": "articles/2026-12-05-3.html"
+  },
+  {
     "title": "MCP (Model Context Protocol) とは？ローカルファイルとAIを安全につなぐ実践活用ガイド",
     "date": "2026-12-05",
     "stars": 180,

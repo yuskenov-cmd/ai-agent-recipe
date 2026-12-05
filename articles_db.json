@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意",
+    "date": "2026-12-05",
+    "stars": 403,
+    "repo_name": "n8nとDifyとMCPを組み合わせた自律型マルチエージェントによる業務プロセス完全自動化の極意",
+    "repo_url": "https://github.com202612051556-1",
+    "path": "articles/2026-12-05-10.html"
+  },
+  {
+    "title": "DifyとMCPサーバーの連携で実現する社内データベース操作AIエージェント開発手法",
+    "date": "2026-12-05",
+    "stars": 237,
+    "repo_name": "DifyとMCPサーバーを接続して社内データベースを自在に操作する次世代AIエージェント開発手法",
+    "repo_url": "https://github.com202612051556-0",
+    "path": "articles/2026-12-05-9.html"
+  },
+  {
     "title": "Claude Desktop MCP n8n 連携による次世代ハイブリッド自動化ワークフローの構築方法",
     "date": "2026-12-05",
     "stars": 343,

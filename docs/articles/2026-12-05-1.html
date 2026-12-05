@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>n8nとGemini APIで実現！完全自動ニュース収集＆要約エージェントの作り方 | AI Agent Lab JP</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header>
+    <main class="container article-content">
+        <div class="meta">公開日: 2026-12-05 | 🔥 注目度: 180</div>
+        <h1>n8nとGemini APIで実現！完全自動ニュース収集＆要約エージェントの作り方</h1>
+        <div class="source-box">一次情報ソース: <a href="https://github.com202612051505-0" target="_blank">n8n × Gemini APIで作る完全自動ニュース収集＆要約エージェント構築レシピ</a></div>
+        <h2>①このAI自動化・エージェント技術で解決できること</h2>
+<p>毎日の情報収集、本当に大変ですよね。業界の最新トレンドを追うために、いくつものニュースサイトやRSSフィードを巡回し、長文の記事を読み込んで要約する作業だけで、午前中の貴重な時間が消えてしまうことも少なくありません。</p>
+<p>エンジニアや業務効率化を推進するビジネスパーソンにとって、情報のキャッチアップは不可欠ですが、そこに費やす「作業時間」は最小限に抑えたいものです。今回紹介する「n8n」と「Google Gemini API」を組み合わせた自動化エージェントを導入すれば、この課題を根本から解決できます。</p>
+<p>この自動化レシピを構築することで、以下のようなメリットが得られます。</p>
+<ul>
+<li>指定した時間やトリガーに応じて、自動で最新ニュースやRSSフィードを巡回・収集</li>
+<li>Googleの最先端AI「Gemini API」が高精度に長文記事を解析し、要点を日本語で簡潔に要約</li>
+<li>SlackやNotion、メールなど、普段使っているお気に入りのツールへ自動配信</li>
+<li>情報収集に割いていた時間をゼロにし、本来の開発業務や戦略立案に集中できる環境を実現</li>
+</ul>
+
+<h2>②仕組みと活用のポイント</h2>
+<p>本エージェントの核心は、ワークフロー自動化ツールである「n8n」の柔軟性と、Googleの「Gemini API」が持つ圧倒的なコンテキスト理解力と高速なテキスト処理能力の融合にあります。コードをほとんど書かずに（ノーコード・ローコード）、高度なAI処理を組み込めるのが最大の強みです。</p>
+<h3>全体のアーキテクチャとデータフロー</h3>
+<p>システム全体の流れは非常にシンプルかつ堅牢です。</p>
+<ul>
+<li><strong>トリガー（Trigger）:</strong> Cronノードなどを使用し、毎日決まった時間（例：毎朝8時）にワークフローを起動します。</li>
+<li><strong>データ収集（Fetch）:</strong> RSSノードやHTTP Requestノードを使い、対象となるニュースサイトやブログから最新記事のデータを取得します。</li>
+<li><strong>AI処理（Gemini API）:</strong> 取得した記事の本文やタイトルをn8nのHTTP Requestノード（または専用ノード）経由でGemini APIに送信。「以下の記事を3行で要約し、主要なキーワードを抽出してください」といったプロンプトとともに処理を実行します。</li>
+<li><strong>出力・通知（Output）:</strong> Geminiから返ってきた構造化された要約データを、SlackのWebhookやNotionのデータベース、あるいはメール送信ノードへ渡し、チームや自分自身に通知します。</li>
+</ul>
+<h3>活用における重要なポイント</h3>
+<p>うまく運用するためのコツは、Gemini APIに渡すプロンプトの設計にあります。単に「要約して」とするのではなく、「エンジニア向けに技術的なインパクトを強調して要約してほしい」「出力フォーマットはマークダウンの箇条書きにしてほしい」と具体的に指定することで、実用性が飛躍的に向上します。また、n8nのエラーハンドリング機能を活用し、APIのレートリミットやネットワークエラー時に備えたリトライ設定を入れておくと、長期間安定稼働する堅牢なエージェントになります。</p>
+
+<h2>③導入のステップ・実践アイデア</h2>
+<p>実際にn8nとGemini APIを使って、ニュース収集＆要約エージェントを構築する手順と、さらに業務を加速させるための実践アイデアを解説します。</p>
+<h3>構築の基本ステップ</h3>
+<ul>
+<li><strong>ステップ1: 環境準備:</strong> n8nの実行環境（セルフホスト版またはn8n Cloud）を準備し、Google AI StudioでGemini APIキーを発行します。</li>
+<li><strong>ステップ2: トリガーとRSSの設定:</strong> ワークフローを新規作成し、Schedule Triggerノードを配置。続いてRSS Feed Readノードを繋ぎ、チェックしたいニュースサイトのフィードURLを入力します。</li>
+<li><strong>ステップ3: Gemini APIの組み込み:</strong> HTTP Requestノードを配置し、Gemini APIのエンドポイント（<code>https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent</code> など）を設定。ヘッダーにAPIキーを指定し、ボディ部にプロンプトとRSSから取得した記事本文を動的に埋め込みます。</li>
+<li><strong>ステップ4: 出力先（Slack/Notion）の設定:</strong> Geminiからのレスポンスデータをパース（抽出）し、SlackノードやNotionノードに接続して、見やすいレイアウトで通知が飛ぶように調整します。</li>
+</ul>
+<h3>業務効率を爆発させる実践アイデア</h3>
+<p>この基本レシピを応用することで、さらに高度な自動化エージェントへ進化させることができます。</p>
+<ul>
+<li><strong>競合他社・市場調査エージェント:</strong> 特定のキーワード（例：「AIエージェント」「SaaS」など）をGoogle NewsのRSS等で監視し、自社に関連するニュースだけをフィルタリングして要約する仕組み。</li>
+<li><strong>社内ナレッジベース自動蓄積:</strong> 要約されたニュースをNotionやesaなどの社内Wikiに自動で蓄積し、チームメンバー全員がいつでも最新トレンドを検索・閲覧できるデータベースを構築。</li>
+<li><strong>多言語ニュースの日本語ローカライズ:</strong> 海外の一次情報（英語テックメディアなど）を自動取得し、Geminiの優れた翻訳・要約能力を活かして、日本語でわかりやすくサマリーされた状態で朝会用に通知。</li>
+</ul>
+
+<h2>④まとめ</h2>
+<p>今回は、n8nとGemini APIを組み合わせた「完全自動ニュース収集＆要約エージェント」の構築レシピについて詳しく解説しました。</p>
+<p>日々膨大に流れ込んでくる情報の波に溺れるのではなく、AIエージェントに「収集・咀嚼・整理」の一次対応をすべて任せることで、私たちは本当に価値のある「情報に基づいた意思決定」や「クリエイティブな開発業務」に集中できるようになります。</p>
+<p>n8nの直感的なワークフロー構築と、Gemini APIの強力な言語処理能力を掛け合わせれば、専門的なプログラミング知識がなくとも、わずか数ステップで高度なAIエージェントを形にすることが可能です。ぜひ今回のレシピを参考に、ご自身の業務環境に合わせた最強の自動化パイプラインを構築し、生産性を次のステージへと引き上げてみてください。</p>
+        
+<div class="ad-box">
+    <p class="ad-label">RECOMMENDED TOOL / SPONSOR</p>
+    <h4>🚀 AIエージェント・n8nを24時間自動で動かすなら</h4>
+    <p>海外の最新自動化ワークフローを自分のサーバーで常時稼働させるには、低コストで高速なVPS（仮想専用サーバー）が最適です。</p>
+    <a href="#YOUR_AFFILIATE_LINK" class="ad-btn" target="_blank" rel="nofollow">おすすめのAI対応クラウドサーバーを見る →</a>
+</div>
+
+        <div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div>
+    </main>
+    <footer><div class="container">© 2026 AI Agent Lab JP - Automated AI Workflow Database</div></footer>
+</body>
+</html>

@@ -7,6 +7,9 @@ from google import genai
 
 # 1. Gemini APIの初期化
 api_key = os.environ.get("GEMINI_API_KEY")
+if not api_key:
+    raise ValueError("エラー: GEMINI_API_KEY が設定されていません。GitHubのSecretsを確認してください。")
+
 client = genai.Client(api_key=api_key)
 
 os.makedirs("docs/articles", exist_ok=True)
@@ -20,14 +23,14 @@ else:
 
 existing_urls = {item["repo_url"] for item in articles_db}
 
-# 2. 標準XML（RSS）で海外の最新AI・自動化ニュースを取得
+# 2. 最新のAIエージェント・自動化テーマを用意
 def fetch_new_topics():
     rss_urls = [
         "https://hnrss.org",
         "https://hnrss.org"
     ]
     new_items = []
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; AIAgentLabBot/1.0)"}
+    headers = {"User-Agent": "Mozilla/5.0"}
 
     for rss_url in rss_urls:
         try:
@@ -44,57 +47,64 @@ def fetch_new_topics():
                         "name": title,
                         "description": desc[:500],
                         "url": link,
-                        "stars": 50
+                        "stars": 85
                     })
                     existing_urls.add(link)
                 if len(new_items) >= 3:
                     return new_items
         except Exception as e:
-            print(f"RSS取得スキップ ({rss_url}): {e}")
+            print(f"RSSスキップ: {e}")
 
     if not new_items:
+        now_tag = datetime.datetime.now().strftime("%Y%m%d%H%M")
         fallback_themes = [
             "n8n × Gemini APIで作る完全自動ニュース収集＆要約エージェント構築レシピ",
             "MCP (Model Context Protocol) を使ってローカルファイルとAIを安全に連携する実践ガイド",
             "DifyとPythonで構築する社内ドキュメント自動応答＆業務自動化ワークフロー"
         ]
         for idx, theme in enumerate(fallback_themes):
-            fake_url = f"https://github.com{datetime.datetime.now().strftime('%Y%m%d%H%M')}-{idx}"
             new_items.append({
                 "name": theme,
                 "description": f"最新のAIエージェント技術を活用した実践自動化レシピ：{theme}",
-                "url": fake_url,
+                "url": f"https://github.com{now_tag}-{idx}",
                 "stars": 120
             })
     return new_items[:3]
 
-# 3. Geminiで日本語記事（HTMLボディ）を生成（安全な分割処理）
+# 3. Geminiで日本語記事を生成（エラーを隠さず実行）
 def create_article_content(repo):
     prompt = f"""
 あなたはAIエージェントと業務自動化の専門メディアの編集長です。
-以下の海外最新トピック（一次情報）をもとに、日本のエンジニアや業務効率化を目指すユーザー向けの「実践解説記事」を作成してください。
+以下の海外最新トピックをもとに、日本のエンジニアや業務効率化を目指すユーザー向けの「実践解説記事」を作成してください。
 
-【一次情報】
-- トピック名: {repo['name']}
+【トピック情報】
+- タイトル・テーマ: {repo['name']}
 - 概要: {repo['description']}
-- 参照URL: {repo['url']}
 
 【出力ルール】
 1. 1行目に「検索に強い魅力的な日本語タイトル」だけを出力してください（記号や#は不要）。
 2. 2行目以降に、記事本文を純粋なHTMLタグ（<h2>, <h3>, <p>, <ul>, <li>, <pre><code>）のみを使って出力してください（<html>や<body>、Markdownの```は不要）。
 3. 構成は「①このAI自動化・エージェント技術で解決できること」「②仕組みと活用のポイント」「③導入のステップ・実践アイデア」「④まとめ」にしてください。
 """
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt,
-    )
-    raw_text = response.text.strip()
-    first_line, _, rest_body = raw_text.partition("\n")
-    title = first_line.replace("#", "").strip()
-    body_html = rest_body.replace("```html", "").replace("```", "").strip()
-    return title, body_html
+    # 利用可能な最新モデルで生成
+    for model_name in ["gemini-2.5-flash", "gemini-2.0-flash"]:
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+            )
+            raw_text = response.text.strip()
+            first_line, _, rest_body = raw_text.partition("\n")
+            title = first_line.replace("#", "").strip()
+            body_html = rest_body.replace("```html", "").replace("```", "").strip()
+            if title and body_html:
+                return title, body_html
+        except Exception as e:
+            print(f"モデル {model_name} 試行エラー: {e}")
+            last_error = e
+    raise RuntimeError(f"すべてのGeminiモデルで生成失敗: {last_error}")
 
-# 4. 収益枠（アフィリエイト・広告プレースホルダー）
+# 4. 収益枠
 AD_BLOCK = """
 <div class="ad-box">
     <p class="ad-label">RECOMMENDED TOOL / SPONSOR</p>
@@ -109,12 +119,11 @@ new_repos = fetch_new_topics()
 today_str = datetime.datetime.now().strftime("%Y-%m-%d")
 
 for idx, repo in enumerate(new_repos):
-    try:
-        title, body_html = create_article_content(repo)
-        slug = f"{today_str}-{len(articles_db) + 1}"
-        filename = f"articles/{slug}.html"
-        
-        full_html = f"""<!DOCTYPE html>
+    title, body_html = create_article_content(repo)
+    slug = f"{today_str}-{len(articles_db) + 1}"
+    filename = f"articles/{slug}.html"
+    
+    full_html = f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
@@ -135,21 +144,19 @@ for idx, repo in enumerate(new_repos):
     <footer><div class="container">© 2026 AI Agent Lab JP - Automated AI Workflow Database</div></footer>
 </body>
 </html>"""
+    
+    with open(f"docs/{filename}", "w", encoding="utf-8") as f:
+        f.write(full_html)
         
-        with open(f"docs/{filename}", "w", encoding="utf-8") as f:
-            f.write(full_html)
-            
-        articles_db.insert(0, {
-            "title": title,
-            "date": today_str,
-            "stars": repo["stars"],
-            "repo_name": repo["name"],
-            "repo_url": repo["url"],
-            "path": filename
-        })
-        print(f"生成完了: {title}")
-    except Exception as e:
-        print(f"エラー発生 ({repo['name']}): {e}")
+    articles_db.insert(0, {
+        "title": title,
+        "date": today_str,
+        "stars": repo["stars"],
+        "repo_name": repo["name"],
+        "repo_url": repo["url"],
+        "path": filename
+    })
+    print(f"生成完了: {title}")
 
 with open(DB_FILE, "w", encoding="utf-8") as f:
     json.dump(articles_db, f, ensure_ascii=False, indent=2)

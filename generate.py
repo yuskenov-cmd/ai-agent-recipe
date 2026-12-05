@@ -11,7 +11,6 @@ articles_db = json.load(open(DB_FILE, encoding="utf-8")) if os.path.exists(DB_FI
 existing_urls = {x["repo_url"] for x in articles_db}
 existing_titles = [x["title"] for x in articles_db[:30]]
 
-# 短く分割して絶対に欠けないバナー生成関数
 def get_ad_html(choice):
     if choice == 1:
         url = "https://moshimo.com"
@@ -38,17 +37,21 @@ def get_ad_html(choice):
         '</div>'
     ])
 
-# 既存全記事の広告枠を確実に最新バナーへ一括更新
+# 既存全記事に広告枠を強制挿入（すでにある場合は最新へ置換）
 for art in articles_db:
     if art.get("stars") in (180, 210, 140, None):
         art["stars"] = random.randint(94, 478)
     p = f"docs/{art['path']}"
     if os.path.exists(p):
         txt = open(p, encoding="utf-8").read()
+        ad_html = get_ad_html(random.randint(1, 2))
         s = txt.find('<div class="ad-box">')
         e = txt.find('<div class="back-link">')
         if s != -1 and e != -1:
-            txt = txt[:s] + get_ad_html(random.choice([1, 2])) + "\n" + txt[e:]
+            txt = txt[:s] + ad_html + "\n" + txt[e:]
+            open(p, "w", encoding="utf-8").write(txt)
+        elif e != -1:
+            txt = txt[:e] + ad_html + "\n" + txt[e:]
             open(p, "w", encoding="utf-8").write(txt)
 
 def ask_gemini(prompt):
@@ -95,7 +98,7 @@ for repo in get_topics():
     title = t_line.replace("#", "").strip()
     body = body.replace("```html", "").replace("```", "").strip()
     fname = f"articles/{today}-{len(articles_db)+1}.html"
-    ad_block = get_ad_html(random.choice([1, 2]))
+    ad_block = get_ad_html(random.randint(1, 2))
     html = f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{title} | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><main class="container article-content"><div class="meta">公開日: {today} | 🔥 注目度: {repo["stars"]}</div><h1>{title}</h1><div class="source-box">参照: <a href="{repo["url"]}" target="_blank" rel="noopener">{repo["name"]}</a></div>{body}{ad_block}<div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div></main><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>'
     open(f"docs/{fname}", "w", encoding="utf-8").write(html)
     articles_db.insert(0, {"title": title, "date": today, "stars": repo["stars"], "repo_name": repo["name"], "repo_url": repo["url"], "path": fname})

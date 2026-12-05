@@ -87,7 +87,7 @@ def create_article_content(repo):
 3. 構成は「①このAI自動化・エージェント技術で解決できること」「②仕組みと活用のポイント」「③導入のステップ・実践アイデア」「④まとめ」にしてください。
 """
     response = client.models.generate_content(
-        model="gemini-2.5-flash-lite",
+        model="gemini-3.5-flash-lite",
         contents=prompt,
     )
     raw_text = response.text.strip()

@@ -113,7 +113,7 @@ art_sidebar_html = (
     '<h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3>'
     f'<ul style="list-style:none;padding:0;margin:0;">{art_rank}</ul></div></aside>'
 )
-giscus_html = '<div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://giscus.app' + 'client.js" data-repo="yuskenov-cmd/ai-agent-recipe" data-repo-id="R_kgDOWH8Ydw" data-category="General" data-category-id="DIC_kwDOWH8Yd84DMxmH" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="dark" data-lang="ja" crossorigin="anonymous" async></script></div>'
+giscus_html = '<div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://giscus.app/' + '/client.js" data-repo="yuskenov-cmd/ai-agent-recipe" data-repo-id="R_kgDOWH8Ydw" data-category="General" data-category-id="DIC_kwDOWH8Yd84DMxmH" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="dark" data-lang="ja" crossorigin="anonymous" async></script></div>'
 
 for a in articles_db:
     p = f"docs/{a['path']}"

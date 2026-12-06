@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8n MCP Kubernetes 異常検知 自動スケーリング 開発手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><main class="container article-content"><div class="meta">公開日: 2026-12-06 | 🔥 注目度: 116</div><h1>n8n MCP Kubernetes 異常検知 自動スケーリング 開発手法</h1><div class="source-box">参照: <a href="https://github.com202612060031-0" target="_blank" rel="noopener">n8nとMCPを用いたKubernetesクラスターのリアルタイム異常検知と自動スケーリングエージェントの開発手法</a></div><h2>① 解決できる課題</h2>
+<p>現代のクラウドネイティブなインフラストラクチャーにおいて、Kubernetes（K8s）クラスターの安定稼働は極めて重要です。しかし、従来の監視システム（PrometheusやGrafanaなど）では、閾値を超えた際の「アラート発報」にとどまり、その後の原因調査やリソース調整といった初動対応は人間のエンジニアに依存しているのが現状です。</p>
+<p>この属人化された運用の結果、以下のような課題が発生しています：</p>
+<ul>
+  <li>深夜帯の障害対応におけるエンジニアの疲弊と平均復旧時間（MTTR）の遅延</li>
+  <li>トラフィックの急増に対する手動でのPodスケーリングの限界</li>
+  <li>複数メトリクス（CPU、メモリ、ネットワークI/O）の複合的な相関分析の困難さ</li>
+</ul>
+<p>本記事で解説する「n8n」と「Model Context Protocol（MCP）」を組み合わせたAIエージェントの開発手法は、これら一連のプロセスを完全に自動化し、リアルタイムな異常検知からK8sクラスターの自動スケーリング・自己修復までをワンストップで実現します。</p>
+
+<h2>② 仕組み</h2>
+<p>本アーキテクチャの中核は、ワークフロー自動化ツールである「n8n」、LLMのコンテキスト拡張規格である「MCP」、そしてK8s APIサーバーの連携にあります。システム全体のデータフローと役割は以下の通りです。</p>
+<ul>
+  <li><strong>リアルタイム監視（n8n）：</strong> n8nの定期実行トリガーまたはWebhookにより、KubernetesのMetrics ServerやPrometheusから定期的にクラスターメトリクスを収集します。</li>
+  <li><strong>インテリジェント判断（LLM + MCP）：</strong> 異常値を検知した場合、n8nはLLMへコンテキストを送信します。ここでMCP（Model Context Protocol）サーバーが介在し、LLMに対して安全かつ標準化されたインターフェース経由でKubernetesクラスターの状態詳細（kubectl describeやget pods等）を取得・提供します。</li>
+  <li><strong>自動スケーリング・修復（n8n）：</strong> LLMが障害原因の特定と最適なスケーリング計画（Deploymentのレプリカ数変更やリソース制限の調整など）を立案し、n8n経由でK8s APIへ安全にコマンドをパッチ適用します。</li>
+</ul>
+<p>以下は、n8nのCodeノード内でMCPサーバーと連携し、Kubernetesのステータスを評価するロジックの概念的なJavaScriptコードです。</p>
+<pre><code>// n8n Code Node Example: 異常検知とMCPを介したK8sリソース評価
+const metrics = $input.all()[0].json;
+const THRESHOLD_CPU = 85.0;
+
+if (metrics.cpu_usage_percentage > THRESHOLD_CPU) {
+  return {
+    json: {
+      status: "ANOMALY_DETECTED",
+      targetNamespace: metrics.namespace,
+      targetDeployment: metrics.deployment,
+      recommendedAction: "SCALE_UP",
+      currentReplicas: metrics.replicas,
+      suggestedReplicas: metrics.replicas + 2
+    }
+  };
+} else {
+  return {
+    json: { status: "NORMAL" }
+  };
+}
+</code></pre>
+
+<h2>③ 導入手順</h2>
+<p>Kubernetesクラスター上でn8nとMCPを活用した自動スケーリングエージェントを構築する具体的なステップを解説します。</p>
+<h3>Step 1: MCPサーバーのデプロイとK8s権限設定</h3>
+<p>まず、Kubernetesクラスターを安全に操作するためのMCPサーバーを構築します。ServiceAccountを作成し、必要な最小限の権限（RBAC）を付与します。</p>
+<pre><code>apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mcp-k8s-agent
+  namespace: automation
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: mcp-k8s-reader-scaler
+rules:
+  - apiGroups: ["apps"]
+  - resources: ["deployments", "replicasets"]
+  - verbs: ["get", "list", "watch", "update", "patch"]
+  - apiGroups: [""]
+  - resources: ["pods", "nodes"]
+  - verbs: ["get", "list"]
+</code></pre>
+
+<h3>Step 2: n8n環境の構築とワークフロー作成</h3>
+<p>DockerまたはKubernetes上にn8nをデプロイします。その後、以下のノードで構成されるワークフローを作成します。</p>
+<ul>
+  <li><strong>Schedule Trigger:</strong> 1分ごとに実行。</li>
+  <li><strong>HTTP Request Node:</strong> PrometheusまたはK8s Metrics APIからCPU/メモリ使用量を取得。</li>
+  <li><strong>OpenAI / Anthropic Node (with MCP):</strong> 取得データを解析し、MCP経由でクラスターの補足情報を取得した上でアクションを決定。</li>
+  <li><strong>Kubernetes API Node:</strong> 判定結果に基づき、対象デプロイメントのレプリカ数をパッチ。</li>
+</ul>
+
+<h3>Step 3: アラート通知とヒトによる承認プロセスの組み込み</h3>
+<p>完全自動化の前に、SlackやMicrosoft Teamsノードをn8nに組み込み、「重大なスケーリング変更の前に人間の承認（Interactive Messages）を挟む」ハイブリッドな運用設計にすることで、誤作動のリスクを防ぎます。</p>
+
+<h2>④ まとめ</h2>
+<p>本記事では、n8nとMCPを組み合わせたKubernetesクラスターのリアルタイム異常検知と自動スケーリングエージェントの開発手法について解説しました。</p>
+<p>n8nの柔軟なワークフロー自動化能力と、MCPによる安全かつ構造化されたAIのインフラ操作を融合させることで、従来の静的なオートスケーリング（HPAなど）では対応しきれない複雑な障害や予兆検知、動的なリソース最適化が可能になります。</p>
+<p>インフラ運用の工数を大幅に削減しつつ、システムの可用性と信頼性を最高水準に引き上げるために、ぜひ本手法を次世代のDevOps基盤として導入してみてください。</p><div class="ad-box">
+<p class="ad-label">SPONSOR / RECOMMENDED</p>
+<h4>🚀 n8n・AIエージェントを24時間自動で稼働させるなら</h4>
+<p>初期費用0円・月額605円〜（2週間無料トライアル付き）の高速VPS「ミライサーバー」が最適です。</p>
+<div style="margin:16px 0;"><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" target="_blank" rel="nofollow noopener"><img src="https://image.moshimo.com/af-img/0437/000000060627.png" style="max-width:100%;height:auto;border-radius:8px;"></a></div>
+<a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" class="ad-btn" target="_blank" rel="nofollow noopener">【2週間無料】ミライサーバーVPSの詳細を見る →</a>
+<img src="https://i.moshimo.com/af/i/impression?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" width="1" height="1" style="border:none;">
+</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div></main><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>

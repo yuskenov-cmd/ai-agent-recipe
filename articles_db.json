@@ -1,5 +1,21 @@
 [
   {
+    "title": "DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法",
+    "date": "2026-12-06",
+    "stars": 405,
+    "repo_name": "DifyとMCP連携による社内esa・Notion横断型の自律型リサーチ＆レポート自動生成AIエージェント構築法",
+    "repo_url": "https://github.com202612060031-1",
+    "path": "articles/2026-12-06-18.html"
+  },
+  {
+    "title": "n8n MCP Kubernetes 異常検知 自動スケーリング 開発手法",
+    "date": "2026-12-06",
+    "stars": 116,
+    "repo_name": "n8nとMCPを用いたKubernetesクラスターのリアルタイム異常検知と自動スケーリングエージェントの開発手法",
+    "repo_url": "https://github.com202612060031-0",
+    "path": "articles/2026-12-06-17.html"
+  },
+  {
     "title": "n8nとMCPの連携によるクラウドインフラ監視と自動障害復旧エージェントの実践ガイド",
     "date": "2026-12-06",
     "stars": 404,

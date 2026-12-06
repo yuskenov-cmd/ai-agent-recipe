@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><main class="container article-content"><div class="meta">公開日: 2026-12-06 | 🔥 注目度: 405</div><h1>DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法</h1><div class="source-box">参照: <a href="https://github.com202612060031-1" target="_blank" rel="noopener">DifyとMCP連携による社内esa・Notion横断型の自律型リサーチ＆レポート自動生成AIエージェント構築法</a></div><h2>①解決できる課題</h2>
+<p>現代のビジネスシーンにおいて、社内情報はesaやNotionなどのドキュメントツールに分散しがちです。そのため、従業員が必要な情報を探すために複数のツールを行き来し、多くの時間を費やしているという課題があります。また、集めた情報をもとにレポートや企画書を作成する作業も手動で行われており、業務効率化のボトルネックになっています。</p>
+<p>本記事で紹介する「DifyとMCP（Model Context Protocol）連携による自律型リサーチ＆レポート自動生成AIエージェント」を導入することで、以下の課題を一気に解決できます。</p>
+<ul>
+  <li><strong>情報のサイロ化の解消：</strong>esaとNotionに点在するデータをAIが横断的に一括検索・参照します。</li>
+  <li><strong>リサーチ時間の劇的な短縮：</strong>人間が手動で行っていた情報収集をAIが自律的に行い、数分で完了させます。</li>
+  <li><strong>アウトプットの標準化：</strong>収集したデータを元に、指定したフォーマットで質の高いレポートを自動生成します。</li>
+</ul>
+
+<h2>②仕組み</h2>
+<p>本システムは、LLMアプリ開発プラットフォームである「Dify」と、AIモデルと外部データソースを安全に接続するオープン標準プロトコル「MCP」を組み合わせることで実現します。全体のアーキテクチャとデータフローは以下の通りです。</p>
+<ul>
+  <li><strong>Dify（オーケストレーション層）：</strong>ユーザーからのプロンプトを受け取り、AIエージェントの思考プロセス（タスク分解、実行判断）を制御します。</li>
+  <li><strong>MCPサーバー（連携層）：</strong>esaおよびNotionのAPIと安全通信を行い、Difyからの指示に応じて社内ドキュメントの読み込み・書き込みを実行します。</li>
+  <li><strong>自律型AIエージェントの動作フロー：</strong>ユーザーが「今月のプロジェクトAの進捗レポートを作成して」と指示すると、Dify上のエージェントがMCP経由でesaとNotionの該当ページを自律的に横断検索し、情報を抽出・統合して最終的なレポートを自動生成します。</li>
+</ul>
+
+<h2>③導入手順</h2>
+<p>実際にDifyとMCPを連携させ、社内情報を横断するリサーチエージェントを構築する手順を解説します。</p>
+
+<h3>ステップ1：Difyの環境準備とエージェント作成</h3>
+<p>まずはDify（クラウド版またはセルフホスト版）にログインし、新規の「Agent（エージェント）」アプリを作成します。プロンプトには、社内リサーチ専門のアシスタントとしての役割や、出力フォーマットの指示をあらかじめ設定しておきます。</p>
+
+<h3>ステップ2：esaおよびNotion用MCPサーバーの構築</h3>
+<p>各ツールのMCPサーバーを用意します。Anthropic社などが提供する標準的なMCPの仕様に則り、esa用およびNotion用のAPIキーを設定したMCPサーバーをローカル環境またはクラウドサーバー上に立ち上げます。</p>
+<pre><code># 例: Notion MCPサーバーの設定用JSONイメージ
+{
+  "mcpServers": {
+    "notion": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-notion"],
+      "env": {
+        "NOTION_API_KEY": "secret_your_notion_api_key"
+      }
+    }
+  }
+}
+</code></pre>
+
+<h3>ステップ3：DifyとMCPサーバーの連携</h3>
+<p>Difyのツール連携機能（カスタムツールやAPI設定）を利用し、立ち上げたMCPサーバーのエンドポイントを登録します。これにより、DifyのLLMがMCPのプロトコルを介して、esaやNotionのデータを動的に呼び出せるようになります。</p>
+
+<h3>ステップ4: ワークフローのテストと運用開始</h3>
+<p>Difyのプレビュー画面から実際に「esaの議事録とNotionのロードマップを比較してレポートを作成して」といったプロンプトを入力し、正しく横断検索とレポート生成が行われるかテストします。動作確認ができたら、社内メンバーがアクセスできるように公開設定を行います。</p>
+
+<h2>④まとめ</h2>
+<p>DifyとMCPを連携させた社内esa・Notion横断型の自律型リサーチ＆レポート自動生成AIエージェントの構築により、分散した社内情報の検索コストをゼロにし、ナレッジワーカーの生産性を爆発的に向上させることができます。MCPの普及により、多様なツールとAIの連携はさらに容易になっています。ぜひ本記事を参考に自社環境への導入を進め、AI駆動型のスマートなナレッジマネジメントを実現してください。</p><div class="ad-box">
+<p class="ad-label">SPONSOR / RECOMMENDED</p>
+<h4>🚀 n8n・AIエージェントを24時間自動で稼働させるなら</h4>
+<p>初期費用0円・月額605円〜（2週間無料トライアル付き）の高速VPS「ミライサーバー」が最適です。</p>
+<div style="margin:16px 0;"><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" target="_blank" rel="nofollow noopener"><img src="https://image.moshimo.com/af-img/0437/000000060627.png" style="max-width:100%;height:auto;border-radius:8px;"></a></div>
+<a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" class="ad-btn" target="_blank" rel="nofollow noopener">【2週間無料】ミライサーバーVPSの詳細を見る →</a>
+<img src="https://i.moshimo.com/af/i/impression?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" width="1" height="1" style="border:none;">
+</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div></main><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>

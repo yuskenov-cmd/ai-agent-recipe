@@ -3,7 +3,7 @@ from google import genai
 from google.genai import types
 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=types.HttpOptions(timeout=15000))
-SITE_URL = "https://github.io"
+SITE_URL = "https://yuskenov-cmd.github.io/ai-agent-recipe"
 os.makedirs("docs/articles", exist_ok=True)
 DB_FILE = "articles_db.json"
 

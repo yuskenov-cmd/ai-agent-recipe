@@ -113,21 +113,19 @@ art_sidebar_html = (
     '<h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3>'
     f'<ul style="list-style:none;padding:0;margin:0;">{art_rank}</ul></div></aside>'
 )
-giscus_html = (
-    '<div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;">'
-    '<h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3>'
-    '<script src="https://giscus.app" data-repo="yuskenov-cmd/ai-agent-recipe" '
-    'data-repo-id="R_kgDOWH8Ydw" data-category="General" data-category-id="DIC_kwDOWH8Yd84DMxmH" '
-    'data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" '
-    'data-input-position="top" data-theme="dark" data-lang="ja" crossorigin="anonymous" async></script></div>'
-)
+giscus_html = '<div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://giscus.app" data-repo="yuskenov-cmd/ai-agent-recipe" data-repo-id="R_kgDOWH8Ydw" data-category="General" data-category-id="DIC_kwDOWH8Yd84DMxmH" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="dark" data-lang="ja" crossorigin="anonymous" async></script></div>'
+
 for a in articles_db:
     p = f"docs/{a['path']}"
     if os.path.exists(p):
         t = open(p, encoding="utf-8").read()
-        if '<aside class="sidebar"' not in t and '<main class="container article-content">' in t:
-            t = t.replace('<main class="container article-content">', '<div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;">')
-            t = t.replace('</main>', f'{giscus_html}</main>{art_sidebar_html}</div>')
+        if '<div style="margin-top:32px;' in t:
+            s = t.find('<div style="margin-top:32px;')
+            e = t.find('</main>')
+            t = t[:s] + giscus_html + t[e:]
+            open(p, "w", encoding="utf-8").write(t)
+        elif '<aside class="sidebar"' not in t and '<main class="container article-content">' in t:
+            t = t.replace('<main class="container article-content">', '<div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;">').replace('</main>', f'{giscus_html}</main>{art_sidebar_html}</div>')
             open(p, "w", encoding="utf-8").write(t)
 
 today = datetime.datetime.now().strftime("%Y-%m-%d")

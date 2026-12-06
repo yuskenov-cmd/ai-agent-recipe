@@ -105,75 +105,46 @@ for repo in get_topics():
     articles_db.insert(0, {"title": title, "date": today, "stars": repo["stars"], "repo_name": repo["name"], "repo_url": repo["url"], "path": fname})
 
 json.dump(articles_db, open(DB_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-# --- 右サイドバー（プロフィール・TOP5・用語集リンク） ---
+# --- 右サイドバー（パターンA自己紹介・TOP5・2大辞典リンク） ---
 top5 = sorted(articles_db, key=lambda x: x["stars"], reverse=True)[:5]
-rank_html = "".join([
-    f'<li style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #30363d;">'
-    f'<span style="background:#238636;color:#fff;font-size:0.75rem;font-weight:bold;padding:2px 6px;border-radius:4px;margin-right:6px;">{idx}位</span>'
-    f'<span style="font-size:0.8rem;color:#ff7b72;">🔥 {a["stars"]}</span><br>'
-    f'<a href="{a["path"]}" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;display:inline-block;margin-top:4px;line-height:1.4;">{a["title"]}</a></li>'
-    for idx, a in enumerate(top5, 1)
-])
+rank_html = "".join([f'<li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">{idx}位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 {a["stars"]}</span><br><a href="{a["path"]}" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">{a["title"]}</a></li>' for idx, a in enumerate(top5, 1)])
 
 sidebar_html = f'''<aside class="sidebar" style="width:310px;flex-shrink:0;">
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
-    <img src="avatar.png" alt="運営者アイコン" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
-    <h3 style="margin:0 0 8px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
-    <p style="font-size:0.85rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCP自動化ワークフローを毎日自動解析＆日本語化する技術メディア。</p>
-    <a href="glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.9rem;">📖 AI自動化用語集＆検索</a>
+    <img src="avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
+    <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
+    <p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p>
+    <p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p>
+    <a href="glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a>
+    <a href="ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a>
   </div>
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
     <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3>
     <ul style="list-style:none;padding:0;margin:0;">{rank_html}</ul>
   </div>
 </aside>'''
+def build_dict(db_file, html_file, page_title, role_desc, init_data):
+    db = json.load(open(db_file, encoding="utf-8")) if os.path.exists(db_file) else init_data
+    known = {x["term"].lower() for x in db}
+    for art in articles_db[:2]:
+        try:
+            raw = ask_gemini(f"{role_desc}を1つ選びJSONのみ出力(```不要)。既存({','.join(list(known)[:25])})除外。形式:{{\"term\":\"用語\",\"cat\":\"分類\",\"kw\":\"検索語\",\"desc\":\"80文字解説\"}}\n記事:{art['title']}")
+            item = json.loads(raw.replace("```json", "").replace("```", "").strip())
+            if item.get("term") and item["term"].lower() not in known:
+                db.append(item); known.add(item["term"].lower())
+        except Exception: pass
+    json.dump(db, open(db_file, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    c_html = "".join([f'<div class="g-card" style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong style="color:#58a6ff;">{x["term"]}</strong><span style="background:#21262d;color:#8b949e;font-size:0.75rem;padding:2px 8px;border-radius:10px;">{x["cat"]}</span></div><p style="margin:0 0 8px;color:#c9d1d9;font-size:0.9rem;">{x["desc"]}</p><a href="index.html?q={x["kw"]}" style="font-size:0.82rem;color:#58a6ff;text-decoration:none;">🔍 「{x["kw"]}」の関連記事を見る →</a></div>' for x in reversed(db)])
+    h = f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{page_title} | AI Agent Lab JP</title><link rel="stylesheet" href="style.css"></head><body><header><div class="container" style="display:flex;justify-content:space-between;"><a href="index.html" class="logo">⚡ AI Agent Lab JP</a><a href="index.html" style="color:#58a6ff;text-decoration:none;">← 記事一覧へ</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main style="flex:1;min-width:300px;"><h1 style="margin-top:0;font-size:1.4rem;">{page_title}（全{len(db)}語・自動更新）</h1><input id="gq" placeholder="🔍 リアルタイム検索..." style="width:100%;box-sizing:border-box;padding:12px;background:#0d1117;color:#f0f6fc;border:1px solid #58a6ff;border-radius:8px;margin-bottom:20px;"><div id="glist">{c_html}</div></main>{sidebar_html}</div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script>document.getElementById("gq").oninput=e=>{{const v=e.target.value.toLowerCase();document.querySelectorAll(".g-card").forEach(c=>c.style.display=c.innerText.toLowerCase().includes(v)?"":"none")}};</script></body></html>'
+    open(f"docs/{html_file}", "w", encoding="utf-8").write(h)
 
-# --- 用語集＆リアルタイム検索ページ（docs/glossary.html）生成 ---
-terms = [
-    ("MCP (Model Context Protocol)", "プロトコル", "AIモデルと外部データ（ローカルファイル、DB、Slack、GitHub等）を標準化された方法で安全に接続するオープンプロトコル。"),
-    ("n8n", "自動化ツール", "ノードベースでワークフローを構築できるオープンソース自動化基盤。セルフホスト可能でAIエージェント連携に最適。"),
-    ("Dify", "AI開発基盤", "LLMアプリやAIエージェント、RAGをノーコード・ローコードで視覚的に構築・運用できるオープンソースプラットフォーム。"),
-    ("AIエージェント", "概念", "自律的にタスクを計画し、外部ツール（APIやブラウザ、DB）を操作してゴールを達成するAIシステム。"),
-    ("RAG (検索拡張生成)", "技術", "社内文書やDBから関連情報を検索して回答を生成し、AIのハルシネーション（誤情報）を防ぐ技術。"),
-    ("Webhook", "連携", "特定イベント発生時に別システムへリアルタイム通知を送る仕組み。n8nやDifyの自動起動トリガーとして必須。"),
-    ("VPS (仮想専用サーバー)", "インフラ", "n8nやDify、MCPサーバーを24時間365日クラウド上で安価にセルフホストするための専用サーバー環境。"),
-    ("マルチエージェント", "設計", "調査役・執筆役・検証役など異なる役割の複数AIが協調して複雑な業務を自動完結させるアーキテクチャ。")
-]
-g_cards = "".join([
-    f'<div class="g-card" style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:14px;">'
-    f'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong style="color:#58a6ff;font-size:1.08rem;">{t}</strong>'
-    f'<span style="background:#21262d;color:#8b949e;font-size:0.75rem;padding:2px 8px;border-radius:10px;">{c}</span></div>'
-    f'<p style="margin:0;color:#c9d1d9;font-size:0.9rem;line-height:1.6;">{d}</p></div>'
-    for t, c, d in terms
-])
-g_html = f'''<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AI自動化用語集＆検索 | AI Agent Lab JP</title><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="container" style="display:flex;justify-content:space-between;align-items:center;"><a href="index.html" class="logo">⚡ AI Agent Lab JP</a><a href="index.html" style="color:#58a6ff;text-decoration:none;font-size:0.9rem;">← 記事一覧へ</a></div></header>
-<div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;">
-  <main style="flex:1;min-width:300px;">
-    <h1 style="margin-top:0;font-size:1.5rem;">📖 AI自動化用語集＆リアルタイム検索</h1>
-    <input id="gq" placeholder="🔍 用語をリアルタイム検索 (MCP, n8n, Dify, VPS...)" style="width:100%;box-sizing:border-box;padding:12px;background:#0d1117;color:#f0f6fc;border:1px solid #58a6ff;border-radius:8px;margin-bottom:20px;">
-    <div id="glist">{g_cards}</div>
-  </main>{sidebar_html}
-</div>
-<footer><div class="container">© 2026 AI Agent Lab JP</div></footer>
-<script>document.getElementById("gq").oninput=e=>{{const v=e.target.value.toLowerCase();document.querySelectorAll(".g-card").forEach(c=>c.style.display=c.innerText.toLowerCase().includes(v)?"":"none")}};</script>
-</body></html>'''
-open("docs/glossary.html", "w", encoding="utf-8").write(g_html)
+build_dict("glossary_db.json", "glossary.html", "⚙️ AI自動化・MCP用語辞典", "n8n, Dify, MCP, Webhook等の自動化ツール専門用語", [{"term": "MCP (Model Context Protocol)", "cat": "プロトコル", "kw": "MCP", "desc": "AIモデルと外部データ（ローカルファイルやDB等）を標準化された方法で安全に接続するプロトコル。"}, {"term": "n8n", "cat": "自動化ツール", "kw": "n8n", "desc": "ノードベースでワークフローを構築できるオープンソース自動化基盤。セルフホストも可能。"}, {"term": "Dify", "cat": "AI開発基盤", "kw": "Dify", "desc": "LLMアプリやAIエージェント、RAGをノーコード・ローコードで構築・運用できる開発基盤。"}])
+build_dict("ai_dict_db.json", "ai-dict.html", "🧠 最新AI・LLM基礎用語辞典", "LLM, RAG, トークン, マルチモーダル, 推論モデル等のAI基礎・トレンド用語", [{"term": "RAG (検索拡張生成)", "cat": "技術", "kw": "ナレッジ", "desc": "社内文書やDBから関連情報を検索して回答を生成し、AIの誤情報（ハルシネーション）を防ぐ技術。"}, {"term": "AIエージェント", "cat": "概念", "kw": "エージェント", "desc": "自律的にタスクを計画し、外部ツールやAPIを操作してゴールを達成するAIシステム。"}, {"term": "ローカルLLM", "cat": "モデル", "kw": "ローカル", "desc": "外部クラウドにデータを送らず、自社サーバーや手元のPC環境で動作させる大規模言語モデル。"}])
 
-# --- トップページ（2カラム対応 docs/index.html）生成 ---
 cards = "\n".join([f'<article class="card" data-s="{a["stars"]}" data-i="{i}"><div class="meta">{a["date"]} | 🔥 {a["stars"]} | {a["repo_name"]}</div><h2><a href="{a["path"]}">{a["title"]}</a></h2></article>' for i, a in enumerate(articles_db)])
 ui = '<div style="background:#161b22;padding:16px;border-radius:10px;border:1px solid #30363d;margin-bottom:20px;"><input id="q" placeholder="🔍 キーワード検索 (n8n, MCP, Dify, GitHub...)" style="width:100%;box-sizing:border-box;padding:10px;background:#0d1117;color:#f0f6fc;border:1px solid #30363d;border-radius:6px;margin-bottom:10px;"><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;"><div><button class="tb" data-t="">すべて</button> <button class="tb" data-t="n8n">n8n</button> <button class="tb" data-t="MCP">MCP</button> <button class="tb" data-t="Dify">Dify</button> <button class="tb" data-t="Gemini">Gemini</button></div><div><span id="cnt" style="font-size:0.85rem;color:#8b949e;margin-right:6px;"></span><button id="sN">新着順</button> <button id="sH">🔥人気順</button></div></div></div>'
-js = '<script>const q=document.getElementById("q"),l=document.getElementById("list"),cs=[...l.querySelectorAll(".card")],cnt=document.getElementById("cnt");function f(){const v=q.value.toLowerCase();let n=0;cs.forEach(c=>{const m=c.innerText.toLowerCase().includes(v);c.style.display=m?"":"none";if(m)n++});cnt.textContent=n+"件"}q.oninput=f;document.querySelectorAll(".tb").forEach(b=>b.onclick=()=>{q.value=b.dataset.t;f()});document.getElementById("sN").onclick=()=>{cs.sort((a,b)=>a.dataset.i-b.dataset.i).forEach(c=>l.appendChild(c))};document.getElementById("sH").onclick=()=>{cs.sort((a,b)=>b.dataset.s-a.dataset.s).forEach(c=>l.appendChild(c))};f();</script>'
+js = '<script>const q=document.getElementById("q"),l=document.getElementById("list"),cs=[...l.querySelectorAll(".card")],cnt=document.getElementById("cnt");function f(){const v=q.value.toLowerCase();let n=0;cs.forEach(c=>{const m=c.innerText.toLowerCase().includes(v);c.style.display=m?"":"none";if(m)n++});cnt.textContent=n+"件"}q.oninput=f;document.querySelectorAll(".tb").forEach(b=>b.onclick=()=>{q.value=b.dataset.t;f()});document.getElementById("sN").onclick=()=>{cs.sort((a,b)=>a.dataset.i-b.dataset.i).forEach(c=>l.appendChild(c))};document.getElementById("sH").onclick=()=>{cs.sort((a,b)=>b.dataset.s-a.dataset.s).forEach(c=>l.appendChild(c))};const uq=new URLSearchParams(location.search).get("q");if(uq)q.value=uq;f();</script>'
+open("docs/index.html", "w", encoding="utf-8").write(f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AI Agent Lab JP | 最新AIエージェント・自動化レシピ</title><link rel="stylesheet" href="style.css"></head><body><header><div class="container"><a href="index.html" class="logo">⚡ AI Agent Lab JP</a><p style="margin:6px 0 0;font-size:0.9rem;color:#8b949e;">海外の最新AIエージェント・n8n・MCP自動化ワークフローを毎日自動解析＆日本語化</p></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main style="flex:1;min-width:300px;">{ui}<div id="list">{cards}</div></main>{sidebar_html}</div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{js}</body></html>')
 
-index_html = f'''<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AI Agent Lab JP | 最新AIエージェント・自動化レシピ</title><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="container"><a href="index.html" class="logo">⚡ AI Agent Lab JP</a><p style="margin:6px 0 0;font-size:0.9rem;color:#8b949e;">海外の最新AIエージェント・n8n・MCP自動化ワークフローを毎日自動解析＆日本語化</p></div></header>
-<div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;">
-  <main style="flex:1;min-width:300px;">{ui}<div id="list">{cards}</div></main>
-  {sidebar_html}
-</div>
-<footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{js}</body></html>'''
-open("docs/index.html", "w", encoding="utf-8").write(index_html)
-
-# --- サイトマップ（docs/sitemap.xml）生成 ---
-urls = [f"<url><loc>{SITE_URL}/</loc></url>", f"<url><loc>{SITE_URL}/glossary.html</loc></url>"] + [f"<url><loc>{SITE_URL}/{a['path']}</loc></url>" for a in articles_db]
+urls = [f"<url><loc>{SITE_URL}/</loc></url>", f"<url><loc>{SITE_URL}/glossary.html</loc></url>", f"<url><loc>{SITE_URL}/ai-dict.html</loc></url>"] + [f"<url><loc>{SITE_URL}/{a['path']}</loc></url>" for a in articles_db]
 open("docs/sitemap.xml", "w", encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://sitemaps.org">' + "".join(urls) + "</urlset>")

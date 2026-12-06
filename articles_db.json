@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCPの連携によるクラウドインフラ監視と自動障害復旧エージェントの実践ガイド",
+    "date": "2026-12-06",
+    "stars": 404,
+    "repo_name": "n8nとMCPの連携によるクラウドインフラ監視と自動障害復旧エージェントの実践ガイド",
+    "repo_url": "https://github.com202612060007-1",
+    "path": "articles/2026-12-06-16.html"
+  },
+  {
+    "title": "DifyとMCPで構築するセキュアな社内ローカルファイル検索AIエージェント活用法",
+    "date": "2026-12-06",
+    "stars": 324,
+    "repo_name": "DifyとMCPを活用したセキュアな社内ローカルファイル検索AIエージェントの構築手法",
+    "repo_url": "https://github.com202612060007-0",
+    "path": "articles/2026-12-06-15.html"
+  },
+  {
     "title": "n8nとMCPの連携によるGitHubリポジトリ自動コードレビュー手法",
     "date": "2026-12-05",
     "stars": 454,

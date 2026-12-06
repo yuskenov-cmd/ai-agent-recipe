@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>DifyとMCPで構築するセキュアな社内ローカルファイル検索AIエージェント活用法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><main class="container article-content"><div class="meta">公開日: 2026-12-06 | 🔥 注目度: 324</div><h1>DifyとMCPで構築するセキュアな社内ローカルファイル検索AIエージェント活用法</h1><div class="source-box">参照: <a href="https://github.com202612060007-0" target="_blank" rel="noopener">DifyとMCPを活用したセキュアな社内ローカルファイル検索AIエージェントの構築手法</a></div><h2>①解決できる課題</h2>
+<p>多くの企業において、社内規程、マニュアル、過去の提案書など、膨大なローカルファイルや社内サーバーのデータがサイロ化し、情報の探索に膨大な時間がかかっているという課題があります。従来のクラウド型SaaSに社内データをアップロードする手法では、情報漏洩のリスクやプライバシー規程の観点から導入が困難でした。また、従来のRAG（検索拡張生成）システムは構築のハードルが高く、最新の社内ドキュメントの変更にリアルタイムで追従することが難しいという問題点がありました。DifyとMCP（Model Context Protocol）を組み合わせることで、データを外部のクラウドに預けることなく、セキュアな環境下で高精度なローカルファイル検索AIエージェントを構築し、これらの課題を同時に解決することが可能になります。</p>
+<h2>②仕組み</h2>
+<p>本アーキテクチャの核となるのは、LLMのアプリケーション開発プラットフォームである「Dify」と、Anthropic社が提唱するオープン標準プロトコル「MCP（Model Context Protocol）」の連携です。MCPは、AIモデルとデータソースを安全かつ標準化された方法で接続するためのインターフェースを提供します。全体の仕組みは以下の通りです。</p>
+<ul>
+<li><strong>Difyオーケストレーション層：</strong>ユーザーからの自然言語による質問を受け付け、対話フローの制御やLLMへのプロンプト管理を行います。</li>
+<li><strong>MCPサーバー層：</strong>社内ローカル環境に配置されたMCPサーバーが、指定されたディレクトリ内のファイル（PDF、Word、Markdown等）へのアクセスを安全に制御・中継します。</li>
+<li><strong>セキュアなローカル検索：</strong>外部のベクトルデータベースに社内データを同期する必要がなく、MCPを介してローカルファイルを直接、またはローカルの検索エンジン（FAISSやChroma等）経由でリアルタイムに検索します。</li>
+<li><strong>プライバシーの担保：</strong>すべてのデータ処理が社内ネットワークまたはセキュアなローカル環境内で完結するため、機密情報が外部のAIベンダーの学習等に利用されるリスクを完全に排除します。</li>
+</ul>
+<h2>③導入手順</h2>
+<p>DifyとMCPを活用したセキュアな社内ローカルファイル検索AIエージェントの具体的な構築手順を解説します。</p>
+<h3>ステップ1: ローカル環境でのDifyの立ち上げ</h3>
+<p>Dockerを使用して、オンプレミスまたは社内セキュアサーバー上にDify環境を構築します。</p>
+<pre><code>git clone https://github.com/langgenius/dify.git
+cd dify/docker
+cp .env.example .env
+docker compose up -d</code></pre>
+<h3>ステップ2: MCPサーバーの準備と設定</h3>
+<p>ローカルファイルシステムにアクセスするためのMCPサーバー（ファイルシステム用MCPなど）をデプロイし、対象となる社内共有フォルダのパスを指定します。設定ファイル（例: <code>mcp_config.json</code>）を以下のように記述します。</p>
+<pre><code>{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/path/to/your/secure/internal/docs"
+      ]
+    }
+  }
+}</code></pre>
+<h3>ステップ3: DifyとMCPの連携設定</h3>
+<p>Difyの管理画面にログインし、「ツール」または「外部API連携」メニューから、立ち上げたMCPサーバーのエンドポイントを登録します。これにより、Difyのワークフロー内からMCP経由でローカルファイルの読み込みや検索ツールを呼び出せるようになります。</p>
+<h3>ステップ4: AIエージェントのワークフロー構築</h3>
+<p>Difyの「アプリを作成する」から「チャットボット」または「エージェント」を選択します。プロンプトに社内検索AIとしての役割を定義し、ステップ3で連携したMCPツールをエージェントにアタッチします。テストチャットを行い、ローカルファイルの内容に基づいた正確な回答が生成されることを確認して公開します。</p>
+<h2>④まとめ</h2>
+<p>DifyとMCPを組み合わせたセキュアな社内ローカルファイル検索AIエージェントの構築手法について解説しました。従来のクラウド依存型RAGにおける情報漏洩リスクやデータ同期のタイムラグといった課題を、MCPの標準化された安全なプロトコルとDifyの柔軟なオーケストレーション機能によって見事にクリアできます。社内のナレッジワーカーが抱える情報探索の非効率を解消しつつ、厳格なセキュリティガバナンスを維持したい企業にとって、本手法は今すぐ採用すべき強力なソリューションとなります。</p><div class="ad-box">
+<p class="ad-label">SPONSOR / RECOMMENDED</p>
+<h4>⚡ AI自動化ボット・専用メディアを高速サーバーで公開するなら</h4>
+<p>初期費用無料・月額最大2ヶ月無料＆独自ドメイン実質0円の「お名前.com」なら低コストでAI基盤を構築できます。</p>
+<div style="margin:16px 0;"><a href="https://moshimo.com" target="_blank" rel="nofollow noopener"><img src="https://moshimo.com" style="max-width:100%;height:auto;border-radius:8px;"></a></div>
+<a href="https://moshimo.com" class="ad-btn" target="_blank" rel="nofollow noopener">【最大2ヶ月無料】お名前.com サーバーの詳細を見る →</a>
+<img src="https://moshimo.com" width="1" height="1" style="border:none;">
+</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div></main><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>

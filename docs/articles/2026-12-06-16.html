@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCPの連携によるクラウドインフラ監視と自動障害復旧エージェントの実践ガイド | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><main class="container article-content"><div class="meta">公開日: 2026-12-06 | 🔥 注目度: 404</div><h1>n8nとMCPの連携によるクラウドインフラ監視と自動障害復旧エージェントの実践ガイド</h1><div class="source-box">参照: <a href="https://github.com202612060007-1" target="_blank" rel="noopener">n8nとMCPの連携によるクラウドインフラ監視と自動障害復旧エージェントの実践ガイド</a></div><h2>① 解決できる課題</h2>
+<p>現代のクラウドインフラ運用において、システムの巨大化と複雑化に伴い、障害検知から復旧までのタイムラグ（MTTR）の短縮が最大の課題となっています。従来の監視ツールでは、アラート検知後にエンジニアがログを解析し、手動で復旧スクリプトを実行する必要があり、深夜の対応や人的ミスのリスクが常に伴っていました。</p>
+<p>本ガイドで解説する「n8nとMCP（Model Context Protocol）を連携させた自動障害復旧エージェント」を導入することで、この課題を根本から解決できます。AIがリアルタイムでインフラの状態をコンテキストとして理解し、n8nのワークフローを通じて瞬時に適切な復旧アクションを自律実行するため、人間の介入なしに数秒単位での自動復旧が可能になります。</p>
+
+<h2>② 仕組み</h2>
+<p>本システムは、ワークフロー自動化ツールの「n8n」と、LLMと外部ツールを標準化されたプロトコルで接続する「MCP」の組み合わせによって駆動します。全体のアーキテクチャとデータフローは以下の通りです。</p>
+<ul>
+<li><strong>インフラ監視（トリガー）:</strong> PrometheusやAWS CloudWatchなどの監視ツールのWebhookをn8nが常時受信します。</li>
+<li><strong>コンテキスト収集（MCPサーバー）:</strong> 障害アラートを検知したn8nは、MCPプロトコルを介してインフラストラクチャのAPIやログサーバーにアクセスし、詳細なシステム状態（エラーログ、リソース使用率など）を構造化データとして取得します。</li>
+<li><strong>AIによる原因分析と判断:</strong> 取得したコンテキストをLLM（Claudeなど）に渡し、MCP経由で提供されるツール群を用いて障害の原因特定と最適な復旧手順を生成します。</li>
+<li><strong>自動修復の実行（アクション）:</strong> n8nがAIの判断に基づき、Kubernetesのポッド再起動やサーバーのスケールアウト、キャッシュのクリアなどの修復コマンドをクラウド環境へ安全に実行します。</li>
+<li><strong>通知とレポート:</strong> 復旧結果をSlackやMicrosoft Teamsへ自動通知し、インシデントレポートをドキュメント化します。</li>
+</ul>
+
+<h2>③ 導入手順</h2>
+<p>n8nとMCPを連携させたクラウドインフラ監視・自動復旧エージェントを構築する具体的なステップを解説します。ここでは前提として、n8n環境（セルフホストまたはクラウド版）と、MCP対応のLLM環境が準備されているものとします。</p>
+
+<h3>ステップ1: MCPサーバーの構築と設定</h3>
+<p>インフラリソース（例：AWS EC2やKubernetes）を操作するためのMCPサーバーをデプロイします。これにより、AIが安全にインフラへアクセスするためのインターフェースが提供されます。</p>
+<pre><code># MCPサーバーのサンプル設定 (mcp-config.json)
+{
+  "mcpServers": {
+    "cloud-infrastructure": {
+      "command": "node",
+      "args": ["/path/to/mcp-server-cloud/index.js"],
+      "env": {
+        "AWS_REGION": "ap-northeast-1",
+        "KUBECONFIG": "/path/to/kubeconfig.yaml"
+      }
+    }
+  }
+}
+</code></pre>
+
+<h3>ステップ2: n8nでのWebhookトリガーと監視設定</h3>
+<p>n8n上に新しいワークフローを作成し、監視ツールからのアラートを受け取るWebhookノードを配置します。</p>
+<ul>
+<li>n8nで「Webhook Node」を追加し、POSTリクエストを受け付けるURLを発行。</li>
+<li>監視ツール（DatadogやPrometheus Alertmanager）の通知先として、発行されたn8nのWebhook URLを設定。</li>
+</ul>
+
+<h3>ステップ3: Advanced AIノードとMCPの統合</h3>
+<p>n8nの高度なAI機能（Advanced AI）を活用し、LLMとMCPサーバーを接続します。</p>
+<ul>
+<li>ワークフローに「AI Agent」ノードを配置。</li>
+<li>LLMとして「OpenAI Chat Model」または「Anthropic Chat Model」を接続。</li>
+<li>MCPクライアント機能を持つカスタムツールまたはHTTP Requestノードを設定し、ステップ1で構築したMCPサーバーのエンドポイントと連携させる。</li>
+</ul>
+
+<h3>ステップ4: 復旧アクションの定義とテスト</h3>
+<p>AIエージェントに与えるプロンプト（System Prompt）を記述し、実行可能な修復アクションを定義します。</p>
+<pre><code># AIエージェントのシステムプロンプト例
+あなたは高度なクラウドインフラ運用AIエージェントです。
+アラートを受信したら、MCP経由でログとメトリクスを取得し、原因を分析してください。
+障害が明確で安全に修復可能な場合（例: メモリリークによるPodのクラッシュ）、MCPツールを使用して該当リソースの再起動や修正を実行し、その結果をSlackに報告してください。
+</code></pre>
+<p>最後に、意図的にテストアラートを送信し、n8nのログ画面でAIがMCP経由で正しくインフラ状況を把握し、自動復旧コマンドを実行するかテストを行います。</p>
+
+<h2>④ まとめ</h2>
+<p>n8nとMCPを連携させたクラウドインフラ監視・自動障害復旧エージェントの導入は、従来の属人的で時間のかかる運用オペレーションを、完全自動化された次世代のセルフヒーリングインフラへと進化させます。n8nの柔軟なワークフローオーケストレーション能力と、MCPによるAIと外部ツールの標準化された接続により、開発チームはインフラの監視や定型的な障害対応から解放され、本来のプロダクト開発やコア業務に集中することが可能になります。ぜひ本ガイドを参考に、信頼性の高い自律型インフラ運用の構築に挑戦してみてください。</p><div class="ad-box">
+<p class="ad-label">SPONSOR / RECOMMENDED</p>
+<h4>⚡ AI自動化ボット・専用メディアを高速サーバーで公開するなら</h4>
+<p>初期費用無料・月額最大2ヶ月無料＆独自ドメイン実質0円の「お名前.com」なら低コストでAI基盤を構築できます。</p>
+<div style="margin:16px 0;"><a href="https://moshimo.com" target="_blank" rel="nofollow noopener"><img src="https://moshimo.com" style="max-width:100%;height:auto;border-radius:8px;"></a></div>
+<a href="https://moshimo.com" class="ad-btn" target="_blank" rel="nofollow noopener">【最大2ヶ月無料】お名前.com サーバーの詳細を見る →</a>
+<img src="https://moshimo.com" width="1" height="1" style="border:none;">
+</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div></main><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>

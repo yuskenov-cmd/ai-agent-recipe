@@ -13,16 +13,16 @@ existing_titles = [x["title"] for x in articles_db[:30]]
 
 def get_ad_html(choice):
     if choice == 1:
-        url = "https://moshimo.com"
-        img = "https://moshimo.com"
-        imp = "https://moshimo.com"
+        url = "https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627"
+        img = "https://image.moshimo.com/af-img/0437/000000060627.png"
+        imp = "https://i.moshimo.com/af/i/impression?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627"
         title = "🚀 n8n・AIエージェントを24時間自動で稼働させるなら"
         desc = "初期費用0円・月額605円〜（2週間無料トライアル付き）の高速VPS「ミライサーバー」が最適です。"
         btn = "【2週間無料】ミライサーバーVPSの詳細を見る →"
     else:
-        url = "https://moshimo.com"
-        img = "https://moshimo.com"
-        imp = "https://moshimo.com"
+        url = "https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528"
+        img = "https://image.moshimo.com/af-img/0045/000000002528.gif"
+        imp = "https://i.moshimo.com/af/i/impression?a_id=5962686&p_id=110&pc_id=110&pl_id=2528"
         title = "⚡ AI自動化ボット・専用メディアを高速サーバーで公開するなら"
         desc = "初期費用無料・月額最大2ヶ月無料＆独自ドメイン実質0円の「お名前.com」なら低コストでAI基盤を構築できます。"
         btn = "【最大2ヶ月無料】お名前.com サーバーの詳細を見る →"
@@ -105,9 +105,10 @@ for repo in get_topics():
 
 json.dump(articles_db, open(DB_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
-cards = "\n".join([f'<article class="card"><div class="meta">{a["date"]} | 🔥 {a["stars"]} | {a["repo_name"]}</div><h2><a href="{a["path"]}">{a["title"]}</a></h2></article>' for a in articles_db])
-idx_html = f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AI Agent Lab JP | 最新AIエージェント・自動化レシピ</title><link rel="stylesheet" href="style.css"></head><body><header><div class="container"><a href="index.html" class="logo">⚡ AI Agent Lab JP</a><p class="subtitle">海外の最新AIエージェント・n8n・MCP自動化ワークフローを毎日自動解析＆日本語化</p></div></header><main class="container"><div class="article-list">{cards}</div></main><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>'
-open("docs/index.html", "w", encoding="utf-8").write(idx_html)
-
+cards = "\n".join([f'<article class="card" data-s="{a["stars"]}" data-i="{i}"><div class="meta">{a["date"]} | 🔥 {a["stars"]} | {a["repo_name"]}</div><h2><a href="{a["path"]}">{a["title"]}</a></h2></article>' for i, a in enumerate(articles_db)])
+ui = '<div style="background:#f8fafc;padding:16px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:20px;"><input id="q" placeholder="🔍 キーワード検索 (n8n, MCP, Dify, GitHub...)" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;"><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;"><div><button class="tb" data-t="">すべて</button> <button class="tb" data-t="n8n">n8n</button> <button class="tb" data-t="MCP">MCP</button> <button class="tb" data-t="Dify">Dify</button> <button class="tb" data-t="Gemini">Gemini</button></div><div><span id="cnt" style="font-size:0.85rem;color:#64748b;margin-right:6px;"></span><button id="sN">新着順</button> <button id="sH">🔥人気順</button></div></div></div>'
+js = '<script>const q=document.getElementById("q"),l=document.getElementById("list"),cs=[...l.querySelectorAll(".card")],cnt=document.getElementById("cnt");function f(){const v=q.value.toLowerCase();let n=0;cs.forEach(c=>{const m=c.innerText.toLowerCase().includes(v);c.style.display=m?"":"none";if(m)n++});cnt.textContent=n+"件"}q.oninput=f;document.querySelectorAll(".tb").forEach(b=>b.onclick=()=>{q.value=b.dataset.t;f()});document.getElementById("sN").onclick=()=>{cs.sort((a,b)=>a.dataset.i-b.dataset.i).forEach(c=>l.appendChild(c))};document.getElementById("sH").onclick=()=>{cs.sort((a,b)=>b.dataset.s-a.dataset.s).forEach(c=>l.appendChild(c))};f();</script>'
+open("docs/index.html", "w", encoding="utf-8").write(f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AI Agent Lab JP | 最新AIエージェント・自動化レシピ</title><link rel="stylesheet" href="style.css"></head><body><header><div class="container"><a href="index.html" class="logo">⚡ AI Agent Lab JP</a><p class="subtitle">海外の最新AIエージェント・n8n・MCP自動化ワークフローを毎日自動解析＆日本語化</p></div></header><main class="container">{ui}<div class="article-list" id="list">{cards}</div></main><footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{js}</body></html>')
 s_urls = [f"<url><loc>{SITE_URL}/</loc><lastmod>{today}</lastmod></url>"] + [f"<url><loc>{SITE_URL}/{a['path']}</loc><lastmod>{a['date']}</lastmod></url>" for a in articles_db]
 open("docs/sitemap.xml", "w", encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://sitemaps.org">\n' + "\n".join(s_urls) + "\n</urlset>")
+

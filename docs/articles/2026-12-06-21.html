@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Difyとn8n、MCPを活用したマルチクラウドコスト最適化と自動リソース削減エージェントの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><main class="container article-content"><div class="meta">公開日: 2026-12-06 | 🔥 注目度: 398</div><h1>Difyとn8n、MCPを活用したマルチクラウドコスト最適化と自動リソース削減エージェントの構築手法</h1><div class="source-box">参照: <a href="https://github.com202612060149-0" target="_blank" rel="noopener">Difyとn8n、MCPを活用したマルチクラウドコスト最適化と自動リソース削減エージェントの構築手法</a></div><h2>①解決できる課題</h2>
+<p>マルチクラウド環境（AWS、Google Cloud、Microsoft Azureなど）の運用において、最大の課題の一つが無駄なリソースによるコストの肥大化です。開発環境の切り忘れ、過剰プロビジョニングされたインスタンス、放置された孤立ボリュームなど、人的ミスや監視の目が届かない場所でコストが浪費されています。</p>
+<p>従来のスクリプトによる静的な自動化では、複雑な依存関係や例外処理に対応しきえず、誤って本番環境のリソースを停止してしまうリスクがありました。本記事で解説するDify、n8n、MCP（Model Context Protocol）を組み合わせたエージェント構築手法により、LLMの文脈理解力と柔軟なワークフロー自動化を融合させ、安全かつ高度なクラウドコストの最適化と自動リソース削減を実現します。</p>
+
+<h2>②仕組み</h2>
+<p>本アーキテクチャは、LLMオーケストレーションの「Dify」、データ連携とプロセス自動化の「n8n」、そしてAIと外部ツールを安全に接続するプロトコル「MCP」の3つの要素で構成されています。</p>
+<p>全体的なデータの流れは以下の通りです。</p>
+<ul>
+  <li><strong>Dify:</strong> ユーザーからの指示や定期実行トリガーを受け取り、LLMが「どのクラウド環境のどのリソースを確認・削減すべきか」の判断を下す頭脳として機能します。</li>
+  <li><strong>MCP (Model Context Protocol):</strong> Difyと各クラウドプロバイダーのAPIやコスト管理ツールを標準化されたプロトコルで安全に接続します。AIが直接クラウド環境の状態を照会し、操作するためのインターフェースを提供します。</li>
+  <li><strong>n8n:</strong> Difyからの指示を受け、Slackへの承認リクエスト送信、Jiraチケットの作成、あるいは安全装置としてのガードレール処理など、非同期かつ堅牢なバックグラウンドワークフローを実行します。</li>
+</ul>
+<p>この仕組みにより、単なる定型的な削除スクリプトではなく、「このインスタンスは過去7日間CPU使用率が1%未満ですが、停止してもよろしいですか？」といったコンテキストを考慮したエージェント運用が可能になります。</p>
+
+<h2>③導入手順</h2>
+<p>マルチクラウドコスト最適化エージェントを構築するための具体的なステップを解説します。</p>
+
+<h3>ステップ1: MCPサーバーの設定とクラウドAPIの接続</h3>
+<p>まず、各クラウド環境（AWS、GCP等）のコスト情報やリソース情報を取得・操作するためのMCPサーバーを準備します。これにより、LLMが安全にクラウドインフラへアクセスできるようになります。</p>
+<pre><code># MCPサーバーの基本設定例 (Node.js環境)
+{
+  "mcpServers": {
+    "aws-cost-optimizer": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-aws"],
+      "env": {
+        "AWS_PROFILE": "cost-optimizer",
+        "AWS_REGION": "us-east-1"
+      }
+    }
+  }
+}
+</code></pre>
+
+<h3>ステップ2: n8nでのワークフローとWebhookの構築</h3>
+<p>次に、n8nを使用してエージェントの外部連携フローを作成します。コスト削減対象の検出から、担当者への承認フロー、最終的な実行までのパイプラインを構築します。</p>
+<pre><code># n8nワークフローの処理概要（JSON構造の概念）
+{
+  "nodes": [
+    {
+      "name": "Webhook Trigger from Dify",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": { "path": "cost-alert" }
+    },
+    {
+      "name": "Send Approval to Slack",
+      "type": "n8n-nodes-base.slack",
+      "parameters": { "text": "以下の未使用リソースを削除しますか？" }
+    }
+  ]
+}
+</code></pre>
+
+<h3>ステップ3: DifyでのAIエージェントのオーケストレーション</h3>
+<p>Difyの「Agent」モードを使用し、ステップ1のMCPツールとステップ2のn8nのエンドポイントを組み込みます。システムプロンプトにコスト削減ポリシー（例：「タグに 'Environment: Production' があるリソースは絶対に削除しない」など）を厳格に定義します。</p>
+<pre><code># Difyシステムプロンプトの例
+あなたはマルチクラウドコスト最適化の専門AIエージェントです。
+MCPツールを使用してAWSおよびGCPの使用率とコストを分析し、最適化提案を行ってください。
+ただし、本番環境タグが付与されているリソースに対しては、いかなる場合も削除・停止の提案を行ってはなりません。
+</code></pre>
+
+<h2>④まとめ</h2>
+<p>Dify、n8n、MCPを統合したマルチクラウドコスト最適化エージェントの構築により、クラウド運用の効率化とコスト削減を劇的に前進させることができます。LLMの高度な判断力とMCPによる安全なツール連携、そしてn8nによる堅牢なワークフロー制御を組み合わせることで、これまで手作業や単純なスクリプトでは難しかった「文脈を理解した安全な自動リソース削減」が現実のものとなります。クラウドの無駄な支出に悩む企業にとって、今すぐ導入を検討すべき強力なアーキテクチャと言えるでしょう。</p><div class="ad-box"><p class="ad-label">RECOMMENDED INFRASTRUCTURE / PR</p><h4>⚡ AIボット・自動化メディアの高速公開なら「お名前.com サーバー」</h4><p>このn8nワークフローやWebhook連携をPCを閉じたまま24時間自動稼働させるには、常時起動の専用サーバーが必須です。 初期費用無料・月額最大2ヶ月無料＆独自ドメイン実質0円で低コスト構築が可能です。</p><div style="margin:14px 0;"><a href="https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" target="_blank" rel="nofollow noopener"><img src="https://image.moshimo.com/af-img/0045/000000002528.gif" style="max-width:100%;height:auto;border-radius:8px;"></a></div><a href="https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" class="ad-btn" target="_blank" rel="nofollow noopener">【最大2ヶ月無料】お名前.com サーバーの詳細を見る →</a><img src="https://i.moshimo.com/af/i/impression?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" width="1" height="1" style="border:none;"></div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div></main><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>

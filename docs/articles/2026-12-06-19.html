@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>DifyとMCPを活用したレガシーシステム画面操作・UIテスト自動化エージェント構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><main class="container article-content"><div class="meta">公開日: 2026-12-06 | 🔥 注目度: 197</div><h1>DifyとMCPを活用したレガシーシステム画面操作・UIテスト自動化エージェント構築手法</h1><div class="source-box">参照: <a href="https://github.com202612060116-0" target="_blank" rel="noopener">DifyとMCPを活用したマルチモーダルなレガシーシステム画面操作・UIテスト自動化エージェントの構築手法</a></div><h2>① 解決できる課題</h2>
+<p>多くの企業において、メインフレームや古い専用クライアントなどのレガシーシステムは、ビジネスの根幹を支えながらも、モダンなAPIやテスト自動化ツールが存在しないという大きな課題を抱えています。特にUIテストの自動化においては、座標指定の脆弱性、画面解像度の依存、仕様変更に伴う頻繁なテストスクリプトの破綻がエンジニアを悩ませてきました。さらに、レガシー画面特有の複雑なレイアウトや非標準的なUIコンポーネントは、従来のOCRや単純な画像認識技術だけでは正確な操作が困難でした。</p>
+<p>本記事で解説する「Dify」と「MCP（Model Context Protocol）」を組み合わせたマルチモーダルAIエージェントの構築手法は、この課題を根本から解決します。視覚情報を高度に理解するマルチモーダルLLMの能力と、外部ツールを安全かつ柔軟に連携させるMCPのアーキテクチャを融合させることで、人間のように画面を目視し、意図を理解して正確にレガシーシステムを操作・検証する次世代の自動化環境を実現します。</p>
+
+<h2>② 仕組み</h2>
+<p>本アーキテクチャの中核を担うのは、LLMアプリケーション開発プラットフォームの「Dify」と、AIモデルと外部環境を接続する標準プロトコル「MCP」です。全体の仕組みは以下のコンポーネントの連携によって成り立っています。</p>
+<ul>
+  <li><strong>Dify（オーケストレーション層）：</strong> テストシナリオの管理、ワークフローの制御、ユーザーからの指示受付を担当します。マルチモーダルLLMを組み込むことで、画面のスクリーンショットを直接解釈し、次にどの操作を行うべきかを判断します。</li>
+  <li><strong>MCPサーバー（ツール実行層）：</strong> レガシー画面を操作するための具体的な機能（画面キャプチャの取得、マウスのクリック、キーボード入力、要素の検証など）をカプセル化し、標準化されたインターフェースとして提供します。</li>
+  <li><strong>マルチモーダルAI（視覚・認知層）：</strong> レガシーシステムのUI画面を画像として入力受け取り、「どのボタンを押すべきか」「入力欄に何を入れるべきか」をピクセル座標やセマンティックな位置情報として導き出します。</li>
+</ul>
+<p>テスト実行時、DifyのワークフローがMCPサーバー経由でレガシーシステムの画面キャプチャを取得します。その画像データをマルチモーダルLLMが解析し、「ログインボタンをクリックする」「エラーメッセージが表示されていないか確認する」といった次のアクションを決定します。このプロセスをループさせることで、動的かつ柔軟なUIテスト自動化が可能になります。</p>
+
+<h2>③ 導入手順</h2>
+<p>DifyとMCPを活用したレガシーシステム画面操作・UIテスト自動化エージェントの構築手順を、具体的なステップに沿って解説します。</p>
+<h3>ステップ1：MCPサーバーの構築とレガシー操作ツールの定義</h3>
+<p>まずは、レガシーシステムの画面操作を担うMCPサーバーをPythonなどで実装します。ここではデスクトップ自動化ライブラリ（PyAutoGUIなど）をラップし、AIが呼び出せるツールとして定義します。</p>
+<pre><code>from mcp.server import Server
+import pyautogui
+import base64
+import io
+
+app = mcp.server.Server("legacy-ui-automation")
+
+@app.tool()
+def capture_screen() -> str:
+    """レガシーシステムの画面キャプチャを撮影し、Base64エンコードして返却する"""
+    screenshot = pyautogui.screenshot()
+    buffered = io.BytesIO()
+    screenshot.save(buffered, format="PNG")
+    return base64.b64encode(buffered.getvalue()).decode("utf-8")
+
+@app.tool()
+def click_element(x: int, y: int) -> str:
+    """指定された座標をクリックする"""
+    pyautogui.click(x, y)
+    return f"Clicked at coordinates: X={x}, Y={y}"
+
+@app.tool()
+def type_text(text: str) -> str:
+    """アクティブな要素にテキストを入力する"""
+    pyautogui.write(text, interval=0.05)
+    return f"Typed text: {text}"
+
+if __name__ == "__main__":
+    app.run()
+</code></pre>
+<h3>ステップ2：DifyへのMCPサーバーの統合</h3>
+<p>次に、Difyの環境設定を行い、作成したMCPサーバーを外部ツールとして登録します。Difyのエージェントモード設定画面から、MCPのエンドポイントを指定し、利用可能なツール（画面キャプチャ、クリック、入力）をAIに認識させます。</p>
+<h3>ステップ3：Difyワークフロー（エージェント）のプロンプト設計</h3>
+<p>Dify上で「レガシーUIテスト自動化エージェント」のプロンプトを作成します。マルチモーダルモデル（例：GPT-4oなど）を選択し、システムプロンプトに役割と手順を定義します。</p>
+<pre><code># システムプロンプト例
+あなたはレガシーシステムの画面操作とUIテストを自動化する高度なAIエージェントです。
+提供されたテストシナリオに基づき、以下の手順を繰り返してください。
+1. `capture_screen`ツールを使用して現在の画面状態を取得する。
+2. 画像を分析し、目的のボタンや入力欄の位置（ピクセル座標）を特定する。
+3. `click_element`や乾燥した入力ツールを使用して操作を実行する。
+4. 期待値通りに画面が遷移したか検証し、結果をログに記録する。
+</code></pre>
+<h3>ステップ4：テストシナリオの実行と検証</h3>
+<p>DifyのチャットインターフェースまたはAPI経由で「顧客マスタ登録画面の入力テストを実行して」といった自然言語のテストシナリオを投入します。エージェントが自律的に画面を確認しながら操作を進め、最終的なテストレポートを出力することを確認します。</p>
+
+<h2>④ まとめ</h2>
+<p>本記事では、DifyとMCPを組み合わせたマルチモーダルなレガシーシステム画面操作・UIテスト自動化エージェントの構築手法について解説しました。従来の自動化ツールでは対応が難しかったレガシーシステムのUIに対しても、マルチモーダルLLMの視覚的理解力とMCPの拡張性を掛け合わせることで、堅牢かつ柔軟な自動化基盤を構築できることがお分かりいただけたかと思います。</p>
+<p>このアプローチを採用することで、スクリプトの保守コストの大幅な削減、属人化していたレガシー操作の標準化、そしてシステム移行期における品質保証の強力なバックアップが可能になります。APIを持たない古いシステムにお悩みの開発チームやQA担当者の方は、ぜひDifyとMCPを活用した次世代の自動化エージェントの導入を検討してみてください。</p><div class="ad-box"><p class="ad-label">RECOMMENDED INFRASTRUCTURE / PR</p><h4>🚀 24時間稼働のAIエージェント基盤なら「ミライサーバー VPS」</h4><p>MCPサーバーや自律型AIエージェントをローカルPCの負荷なく安定稼働させるなら、高速VPS環境の導入が最適です。 初期費用0円・月額605円〜、2週間の無料トライアルですぐに検証できます。</p><div style="margin:14px 0;"><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" target="_blank" rel="nofollow noopener"><img src="https://image.moshimo.com/af-img/0437/000000060627.png" style="max-width:100%;height:auto;border-radius:8px;"></a></div><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" class="ad-btn" target="_blank" rel="nofollow noopener">【2週間無料】ミライサーバーVPSで環境を作る →</a><img src="https://i.moshimo.com/af/i/impression?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" width="1" height="1" style="border:none;"></div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div></main><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>

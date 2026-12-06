@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8n MCP 連携 SaaS リード獲得 CRM 自動スコアリング エージェント 開発",
+    "date": "2026-12-06",
+    "stars": 311,
+    "repo_name": "n8nとMCPの連携による複数SaaSを横断したリアルタイムリード獲得・CRM自動スコアリングエージェントの開発手法",
+    "repo_url": "https://github.com202612060116-1",
+    "path": "articles/2026-12-06-20.html"
+  },
+  {
+    "title": "DifyとMCPを活用したレガシーシステム画面操作・UIテスト自動化エージェント構築手法",
+    "date": "2026-12-06",
+    "stars": 197,
+    "repo_name": "DifyとMCPを活用したマルチモーダルなレガシーシステム画面操作・UIテスト自動化エージェントの構築手法",
+    "repo_url": "https://github.com202612060116-0",
+    "path": "articles/2026-12-06-19.html"
+  },
+  {
     "title": "DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法",
     "date": "2026-12-06",
     "stars": 405,

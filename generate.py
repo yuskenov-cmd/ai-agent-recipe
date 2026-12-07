@@ -56,16 +56,17 @@ for art in articles_db:
             open(p, "w", encoding="utf-8").write(txt)
 
 def ask_gemini(prompt):
-    models = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-2.5-flash"]
-    for m in models:
-        try:
-            r = client.models.generate_content(model=m, contents=prompt)
-            if r and r.text:
-                return r.text.strip()
-        except Exception as e:
-            print(f"[{m}] エラー詳細:", e)
+    models = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"]
+    for _ in range(3):
+        for m in models:
+            try:
+                r = client.models.generate_content(model=m, contents=prompt)
+                if r and r.text:
+                    return r.text.strip()
+ except Exception as e:
+                print(f"[{m}] 再試行待機:", e)
+                time.sleep(5)
     raise RuntimeError("AI生成エラー")
-
 def get_topics():
     items = []
     for u in ["https://techcrunch.com", "https://theverge.com"]:

@@ -1,4 +1,4 @@
-import os, time, json, random, datetime, urllib.request, xml.etree.ElementTree as ET
+import os, time, json, difflib, random, datetime, urllib.request, xml.etree.ElementTree as ET
 from google import genai
 from google.genai import types
 
@@ -7,10 +7,19 @@ SITE_URL = "https://yuskenov-cmd.github.io/ai-agent-recipe"
 os.makedirs("docs/articles", exist_ok=True)
 DB_FILE = "articles_db.json"
 
-articles_db = json.load(open(DB_FILE, encoding="utf-8")) if os.path.exists(DB_FILE) else []
-existing_urls = {x["repo_url"] for x in articles_db}
-existing_titles = [x["title"] for x in articles_db[:30]]
-
+raw_db = json.load(open(DB_FILE, encoding="utf-8")) if os.path.exists(DB_FILE) else []
+articles_db, seen_t, seen_u = [], [], set()
+def is_dup(t):
+    return any(difflib.SequenceMatcher(None, t.lower(), x.lower()).ratio() > 0.65 for x in seen_t)
+for a in raw_db:
+if a["repo_url"] in seen_u or is_dup(a["title"]):
+        if os.path.exists(f"docs/{a['path']}"): os.remove(f"docs/{a['path']}")
+        continue
+seen_u.add(a["repo_url"])
+seen_t.append(a["title"])
+    articles_db.append(a)
+existing_urls = seen_u
+existing_titles = seen_t
 def get_ad_html(choice, topic=""):
     t = topic.lower()
     if "n8n" in t or "webhook" in t:
@@ -84,16 +93,18 @@ def get_topics():
             pass
     need = 2 - len(items)
     if need > 0:
-        past = "\n".join(existing_titles) if existing_titles else "なし"
-        ideas = ask_gemini(f"n8n, Dify, MCP, AIエージェント自動化の専門家として、既存タイトルと重複しない最新レシピのテーマを{need}個考案してください。1行1テーマで{need}行のみ出力（記号・番号不要）。\n既存:\n{past}")
-        tag = datetime.datetime.now().strftime("%Y%m%d%H%M")
-        for i, line in enumerate(ideas.split("\n")):
-            if line.strip():
-                items.append({"name": line.strip(), "desc": line.strip(), "url": f"https://github.com{tag}-{i}", "stars": random.randint(95, 460)})
+        past = "\n".join(seen_t[:40]) if seen_t else "なし"
+        ideas = ask_gemini(f"n8n, Dify, MCP, AIエージェント自動化の専門家として、既存タイトルと重複しない実践レシピのテーマを{need+2}個考案。1行1テーマのみ出力（番号不要）。\n既存:\n{past}")
+        for line in ideas.split("\n"):
+            t = line.strip().lstrip("-・0123456789. ")
+            if t and not is_dup(t):
+                q = urllib.request.quote(t[:30])
+                u = "https:" + chr(47)*2 + "github.com" + chr(47) + "search?q=" + q
+                items.append({"name": t, "desc": t, "url": u, "stars": random.randint(95, 460)})
+                seen_t.append(t)
             if len(items) >= 2:
                 break
     return items[:2]
-
 top5 = sorted(articles_db, key=lambda x: x["stars"], reverse=True)[:5]
 art_rank = "".join([
     f'<li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;">'
@@ -132,7 +143,10 @@ for a in articles_db:
 
 today = datetime.datetime.now().strftime("%Y-%m-%d")
 for repo in get_topics():
-    raw = ask_gemini(f"AI自動化メディア編集長として解説記事を作成。テーマ:{repo['name']}\n概要:{repo['desc']}\n1行目に検索キーワード入り日本語タイトルのみ(#不要)。2行目以降にHTMLタグ(<h2><h3><p><ul><li><pre><code>)のみで本文出力(<html><body>```不要)。構成:①解決できる課題②仕組み③導入手順④まとめ")
+    p_txt = f"AI自動化メディア編集長として技術解説記事を作成。テーマ:{repo['name']}\n概要:{repo['desc']}\n参照元URL:{repo['url']}\n"
+    p_txt += "1行目に検索キーワード入り日本語タイトルのみ(#不要)。2行目以降にHTMLタグ(<h2><h3><p><ul><li><blockquote><pre><code>)のみで本文出力(<html><body>```不要)。\n"
+    p_txt += "構成:①解決できる課題②技術的な仕組み③具体的な導入手順④まとめ⑤最後に<h2>📚 出典・参考情報</h2>を作り、参照元の概要を<blockquote>で引用しつつ<a href=\"" + repo['url'] + "\" target=\"_blank\" rel=\"noopener\">公式リポジトリ・関連ドキュメント</a>への出典リンクを必ず明記すること。"
+    raw = ask_gemini(p_txt)
     t_line, _, body = raw.partition("\n")
     title = t_line.replace("#", "").strip()
     body = body.replace("```html", "").replace("```", "").strip()

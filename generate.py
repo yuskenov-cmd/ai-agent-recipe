@@ -12,11 +12,11 @@ articles_db, seen_t, seen_u = [], [], set()
 def is_dup(t):
     return any(difflib.SequenceMatcher(None, t.lower(), x.lower()).ratio() > 0.65 for x in seen_t)
 for a in raw_db:
-if a["repo_url"] in seen_u or is_dup(a["title"]):
+    if a["repo_url"] in seen_u or is_dup(a["title"]):
         if os.path.exists(f"docs/{a['path']}"): os.remove(f"docs/{a['path']}")
         continue
-seen_u.add(a["repo_url"])
-seen_t.append(a["title"])
+    seen_u.add(a["repo_url"])
+    seen_t.append(a["title"])
     articles_db.append(a)
 existing_urls = seen_u
 existing_titles = seen_t

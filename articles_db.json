@@ -1,43 +1,27 @@
 [
   {
+    "title": "Dify・n8n・MCPを活用した海外進出企業のグローバル法務・税務リサーチ自動化エージェント構築手法",
+    "date": "2026-12-07",
+    "stars": 416,
+    "repo_name": "Difyとn8n、MCPを活用した海外進出企業のグローバル法務・税務リサーチ自動化エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
+    "path": "articles/2026-12-07-35.html"
+  },
+  {
+    "title": "n8nとMCPを活用した次世代スマートビルディング空調照明制御とエネルギー最適化基盤の開発手法",
+    "date": "2026-12-07",
+    "stars": 379,
+    "repo_name": "n8nとMCPを活用した次世代スマートビルディングの空調・照明制御とエネルギー最適化基盤の開発手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-07-34.html"
+  },
+  {
     "title": "n8nとMCPを活用した洋上風力発電所の気象データ解析とブレードピッチ自動制御基盤の開発手法",
     "date": "2026-12-07",
     "stars": 270,
     "repo_name": "n8nとMCPを活用した洋上風力発電所の気象データ解析とブレードピッチ自動制御基盤の開発手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP",
     "path": "articles/2026-12-07-37.html"
-  },
-  {
-    "title": "n8n MCP 活用スマートシティ交通信号制御・緊急車両優先ルート自動化基盤の開発手法",
-    "date": "2026-12-07",
-    "stars": 421,
-    "repo_name": "n8nとMCPを活用した次世代スマートシティの交通信号制御と緊急車両優先ルート自動化基盤の開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-07-36.html"
-  },
-  {
-    "title": "n8nとMCPを活用した都市ガスの管網圧力異常予測と自動バルブ調整基盤の開発手法",
-    "date": "2026-12-07",
-    "stars": 407,
-    "repo_name": "n8nとMCPを活用した都市ガスの管網圧力異常予測と自動バルブ調整基盤の開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-07-35.html"
-  },
-  {
-    "title": "n8nとMCPを活用した半導体クリーンルームの微粒子環境異常検知と自動空調制御基盤の開発手法",
-    "date": "2026-12-07",
-    "stars": 447,
-    "repo_name": "n8nとMCPを活用した半導体クリーンルームの微粒子環境異常検知と自動空調制御基盤の開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-07-34.html"
-  },
-  {
-    "title": "n8nとMCPを活用した宇宙ごみ（デブリ）軌道予測と衛星回避マヌーバ自動化基盤の開発手法",
-    "date": "2026-12-07",
-    "stars": 364,
-    "repo_name": "n8nとMCPを活用した宇宙ごみ（デブリ）軌道予測と衛星回避マヌーバ自動化基盤の開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-07-33.html"
   },
   {
     "title": "Difyとn8n、MCPを活用した港湾コンテナターミナル動線最適化と自動クレーン制御エージェントの構築手法",

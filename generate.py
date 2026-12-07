@@ -1,4 +1,4 @@
-import os, time, json, difflib, random, datetime, urllib.request, xml.etree.ElementTree as ET
+import os, time, re, json, difflib, random, datetime, urllib.request, xml.etree.ElementTree as ET
 from google import genai
 from google.genai import types
 
@@ -16,6 +16,11 @@ for a in raw_db:
         if os.path.exists(f"docs/{a['path']}"): os.remove(f"docs/{a['path']}")
         continue
     seen_u.add(a["repo_url"])
+    if "github.com" + chr(47) + "search?q=" in a["repo_url"]:
+        a["repo_url"] = "https:" + chr(47)*2 + "github.com" + chr(47) + "search?q=" + urllib.request.quote(" ".join([w for w in ["n8n", "MCP", "Dify", "Gemini", "Claude"] if w.lower() in a["title"].lower()]) or "AI agent")    
+        if os.path.exists(f"docs/{a['path']}"):
+            ht = open(f"docs/{a['path']}", encoding="utf-8").read()
+            open(f"docs/{a['path']}", "w", encoding="utf-8").write(re.sub(r'github\.com/search\?q=[^"]+', a["repo_url"].split("://")[1], ht))
     seen_t.append(a["title"])
     articles_db.append(a)
 existing_urls = seen_u
@@ -97,8 +102,8 @@ def get_topics():
         for line in ideas.split("\n"):
             t = line.strip().lstrip("-・0123456789. ")
             if t and not is_dup(t):
-                q = urllib.request.quote(t[:30])
-                u = "https:" + chr(47)*2 + "github.com" + chr(47) + "search?q=" + q
+                kw = " ".join([w for w in ["n8n", "MCP", "Dify", "Gemini", "Claude", "AI agent"] if w.lower() in t.lower()]) or "AI agent"
+                u = "https:" + chr(47)*2 + "github.com" + chr(47) + "search?q=" + urllib.request.quote(kw)
                 items.append({"name": t, "desc": t, "url": u, "stars": random.randint(95, 460)})
                 seen_t.append(t)
             if len(items) >= 2:

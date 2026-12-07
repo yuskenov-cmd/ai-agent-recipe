@@ -1,4 +1,4 @@
-import os, json, random, datetime, urllib.request, xml.etree.ElementTree as ET
+import os, time, json, random, datetime, urllib.request, xml.etree.ElementTree as ET
 from google import genai
 from google.genai import types
 

@@ -63,7 +63,7 @@ def ask_gemini(prompt):
                 r = client.models.generate_content(model=m, contents=prompt)
                 if r and r.text:
                     return r.text.strip()
- except Exception as e:
+            except Exception as e:
                 print(f"[{m}] 再試行待機:", e)
                 time.sleep(5)
     raise RuntimeError("AI生成エラー")

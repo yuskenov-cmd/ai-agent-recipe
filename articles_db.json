@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCP、Difyを活用した不動産物件のAI適正価格査定・自動入居審査エージェント構築手法",
+    "date": "2026-12-08",
+    "stars": 270,
+    "repo_name": "Difyとn8n、MCPを活用した不動産物件のAI適正価格査定と自動入居審査エージェント構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
+    "path": "articles/2026-12-08-35.html"
+  },
+  {
+    "title": "n8nとMCPで構築する通関書類の自動監査とHSコード判定・関税試算基盤の開発手法",
+    "date": "2026-12-08",
+    "stars": 362,
+    "repo_name": "n8nとMCPを活用した貿易実務の通関書類自動監査とHSコード判定・関税試算基盤の開発手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-08-34.html"
+  },
+  {
     "title": "n8nとMCPを活用した建設現場の安全点検画像解析と不具合是正指示書自動発行基盤の開発手法",
     "date": "2026-12-08",
     "stars": 411,
@@ -14,22 +30,6 @@
     "repo_name": "Difyとn8n、MCPを活用した金融機関向け反社会的勢力・KYCチェックと自動疑わしい取引モニタリングエージェント構築手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
     "path": "articles/2026-12-08-34.html"
-  },
-  {
-    "title": "Dify・n8n・MCPを活用した海外進出企業のグローバル法務・税務リサーチ自動化エージェント構築手法",
-    "date": "2026-12-07",
-    "stars": 416,
-    "repo_name": "Difyとn8n、MCPを活用した海外進出企業のグローバル法務・税務リサーチ自動化エージェントの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
-    "path": "articles/2026-12-07-35.html"
-  },
-  {
-    "title": "n8nとMCPを活用した次世代スマートビルディング空調照明制御とエネルギー最適化基盤の開発手法",
-    "date": "2026-12-07",
-    "stars": 379,
-    "repo_name": "n8nとMCPを活用した次世代スマートビルディングの空調・照明制御とエネルギー最適化基盤の開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-07-34.html"
   },
   {
     "title": "n8n MCP スマート農業 土壌環境モニタリング 自動灌水 肥料制御 開発手法",

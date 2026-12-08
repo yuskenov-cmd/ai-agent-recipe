@@ -1,60 +1,76 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCPを活用した建設現場の安全点検画像解析と不具合是正指示書自動発行基盤の開発手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-08 | 🔥 注目度: 411</div><h1>n8nとMCPを活用した建設現場の安全点検画像解析と不具合是正指示書自動発行基盤の開発手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用した建設現場の安全点検画像解析と不具合是正指示書自動発行基盤の開発手法</a></div><h2>1. 解決できる課題</h2>
-<p>建設現場における安全管理業務では、毎日大量の点検写真の撮影・確認が行われていますが、現場監督者の目視による不具合検出には時間と労力がかかり、判定のバラつきや報告漏れのリスクが常に存在します。</p>
-<p>本基盤を導入することで、以下の課題を解決できます。</p>
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCP、Difyを活用した不動産物件のAI適正価格査定・自動入居審査エージェント構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-08 | 🔥 注目度: 270</div><h1>n8nとMCP、Difyを活用した不動産物件のAI適正価格査定・自動入居審査エージェント構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP%20Dify" target="_blank" rel="noopener">Difyとn8n、MCPを活用した不動産物件のAI適正価格査定と自動入居審査エージェント構築手法</a></div><h2>① 解決できる課題</h2>
+<p>不動産業界におけるバックオフィス業務や査定業務は、長年「手作業によるデータ収集」と「担当者の経験則」に依存してきました。これにより、以下のような課題が発生しています。</p>
 <ul>
-<li><strong>点検・確認作業の膨大な工数削減:</strong> 画像の確認から不具合箇所の特定、レポート作成までの手作業を自動化します。</li>
-<li><strong>安全点検の精度向上と標準化:</strong> マルチモーダルAIを活用することで、ヘルメットや安全帯の未着用、足場の設置不備などの不具合を一定基準で精度高く抽出します。</li>
-<li><strong>是正措置のスピード化:</strong> 異常検知から「不具合是正指示書」の生成・関係者への通知までが即座に行われるため、事故未然防止に向けた対応速度が飛躍的に向上します。</li>
+<li><strong>査定業務の属人化と時間コスト：</strong>周辺相場データや過去取引事例の収集、築年数・駅距離などを加味した適正賃料・売却価格の算出に、1物件あたり数時間以上を要する。</li>
+<li><strong>入居審査の遅延と表記表記ブレ：</strong>申込者の年収・勤務先・反社会的勢力チェック・信用情報の精査を目視で行うため、回答までに数日を要し、契約機会損失（離脱）を引き起こす。</li>
+<li><strong>システム間の分断：</strong>基幹システム、ポータルサイト、顧客連絡用ツール（LINEやメール）が分断されており、転記ミスや対応漏れが発生する。</li></li>
 </ul>
+<p>Dify（AIエージェント構築基盤）、n8n（iPaaS/ワークフロー自動化ツール）、MCP（Model Context Protocol）を組み合わせることで、外部不動産データベースや社内システムとリアルタイムに連携し、高精度な「AI査定」と「自動入居審査」を数秒〜数分で完結させる自動化パイプラインが構築可能です。</p>
 
-<h2>2. 技術的な仕組み</h2>
-<p>本システムは、ワークフロー自動化ツールである<strong>n8n</strong>と、LLM（大規模言語モデル）が外部データやツールと連携するための標準規格<strong>MCP（Model Context Protocol）</strong>を組み合わせて構築します。</p>
-<h3>システム全体の連携フロー</h3>
-<p>現場で撮影された画像データを起点に、解析から通知までをシームレスに自動連携します。</p>
+<h2>② 技術的な仕組み</h2>
+<p>本システムは、3つのコア技術を連携させて自律型ワークフローを構成します。</p>
+<h3>各技術の役割</h3>
 <ul>
-<li><strong>画像入力（n8n）:</strong> 現場作業員がクラウドストレージ（Google Drive、S3等）やチャットツール（Slack等）にアップロードした写真をn8nのトリガーで検知。</li>
-<li><strong>画像解析・判断（MCP × LLM）:</strong> n8nがMCPクライアントとして機能し、画像解析用ツールを備えたMCPサーバーと連携。Vision機能を持つLLMが安全基準違反箇所を解析・判定。</li>
-<li><strong>指示書出力・配信（n8n）:</strong> AIの解析結果（JSONデータ）を元に、PDF形式の「不具合是正指示書」を自動作成し、担当者へメールやチャットで即時送信。</li>
+<li><strong>Dify：</strong>高度なプロンプトエンジニアリングとLLMオーケストレーションを担います。査定ロジックの実行、入居リスクのスコアリング、査定レポート・回答文面の自動生成を行います。</li>
+<li><strong>MCP（Model Context Protocol）：</strong>LLMが外部データソースやツールと安全に接続するためのオープン規格です。不動産データベースAPIや社内の顧客管理システム（CRM）、ローカルファイルサーバーへ安全にアクセスするインターフェースとして機能します。</li>
+<li><strong>n8n：</strong>システム全体のハブとして動作します。フォーム送信やメール受信をトリガーとし、MCP経由でのデータ取得、Difyへの処理リクエスト、Slack/LINEへの通知、データベース更新を一連のワークフローとして制御します。</li>
 </ul>
+<h3>アーキテクチャの流れ</h3>
+<p>1. エンドユーザーや営業担当者がWebフォームやLINEから物件情報・申込者情報を送信（Trigger）。<br>
+2. n8nがリクエストを受信し、MCPサーバー経由で国土交通省の売買実績APIやレインズ類似データ、信用情報DBから関連データを自動取得。<br>
+3. 取得したコンテキスト情報を付与してDify APIへ送信。<br>
+4. Dify上のAIエージェントが「相場価格の適正値算出」および「入居審査リスクスコアリング」を実行。<br>
+5. n8nが結果を受け取り、査定書PDFの生成・CRMへのデータ登録・関係者への自動通知（Slack/メール）を一括処理。</p>
 
-<h2>3. 具体的な導入手順</h2>
-<p>開発から実運用へ進めるための具体的なステップは以下の通りです。</p>
+<h2>③ 具体的な導入手順</h2>
 
-<h3>ステップ1: MCPサーバーとツールプロバイダーのセットアップ</h3>
-<p>画像解析プロンプトや安全点検ルールを定義したMCPサーバーを用意します。LLMが安全基準データベースや画像前処理ツールにアクセスできる環境を整備します。</p>
-<pre><code>// MCPサーバーにおける安全点検解析ツールの定義例
-{
-  "name": "analyze_site_safety",
-  "description": "建設現場の画像を解析し、安全不具合箇所と改善指示を抽出する",
-  "parameters": {
-    "type": "object",
-    "properties": {
-      "imageUrl": { "type": "string" },
-      "inspectionCategory": { "type": "string" }
-    },
-    "required": ["imageUrl"]
+<h3>ステップ1：MCPサーバーの設定とデータソース接続</h3>
+<p>不動産データや周辺環境データを取得するためのMCPサーバーをセットアップします。以下は、n8nやDifyから呼び出すためのMCPツール定義の概念コード例です。</p>
+
+<pre><code>{
+  "mcpServers": {
+    "real-estate-db": {
+      "command": "node",
+      "args": ["./build/index.js"],
+      "env": {
+        "PROPERTY_API_KEY": "your-api-key-here"
+      }
+    }
   }
-}
-</code></pre>
+}</code></pre>
 
-<h3>ステップ2: n8nにおけるワークフローの構築</h3>
-<p>n8n上で以下のノードを接続し、自動化ラインを構築します。</p>
+<h3>ステップ2：Difyでの査定・審査プロンプト＆エージェント構築</h3>
+<p>Dify上で「ワークフロー」または「エージェント」アプリケーションを作成し、LLMに与えるシステムプロンプトを設定します。構造化出力（JSON）を指定することで、後続のn8n処理をスムーズにします。</p>
+
+<pre><code>入力変数: {property_details}, {market_data}, {applicant_info}
+
+指示:
+提供された情報をもとに、以下のJSON形式で査定結果と審査スコアを出力してください。
+
+{
+  "estimated_price": 賃料または売却想定価格（数値）,
+  "price_range": {"min": 最小値, "max": 最大値},
+  "appraisal_reason": "査定理由の要約",
+  "screening_score": 100点満点中のリスクスコア（数値）,
+  "screening_status": "APPROVED" | "FLAGGED" | "REJECTED",
+  "risk_factors": ["リスク要因1", "リスク要因2"]
+}</code></pre>
+
+<h3>ステップ3：n8nワークフローの構築</h3>
+<p>n8n上でノードを配置し、全体のパイプラインを接続します。</p>
 <ul>
-<li><strong>Webhook / Cloud Storage Node:</strong> 新しい点検画像ファイルの格納をトリガーに設定。</li>
-<li><strong>MCP Node (HTTP / Node execution):</strong> MCP経由でLLMに画像URLと指示（「危険箇所の特定と是正文言の作成」）を伝達。</li>
-<li><strong>HTML / PDF Node:</strong> AIが返した解析結果をテンプレートに流し込み、是正指示書PDFを自動生成。</li>
-<li><strong>Messaging / Email Node:</strong> 該当エリアの施工担当者宛に指示書を添付して自動送付。</li>
+<li><strong>Webhook Node:</strong> 外部フォーム（Typeformや自社Webサイト）からのデータを受信。</li>
+<li><strong>MCP Tools / HTTP Request Node:</strong> 取得した物件住所から周辺取引相場データを取得。</li>
+<li><strong>Dify Node:</strong> DifyのREST API（<code>/v1/workflows/run</code>）を叩き、査定＆審査ロジックを実行。</li>
+<li><strong>Switch Node:</strong> 審査ステータス（<code>screening_status</code>）に応じて分岐。APPROVEDなら自動契約案内、FLAGGEDなら担当者へ手動確認アラートを発信。</li>
+<li><strong>Gmail / Slack Node:</strong> 担当者や顧客へ結果を自動送信。</li>
 </ul>
 
-<h3>ステップ3: 判定プロンプトと出力フォーマットのチューニング</h3>
-<p>実際の現場写真（明暗の差がある写真や遠景写真など）を用いてテストを実施し、不具合の見落としや誤検知を減らすようにMCP側のプロンプトや画像前処理ロジックを調整します。</p>
-
-<h2>4. まとめ</h2>
-<p>n8nの強力なワークフロー統合能力と、MCPが提供する高度なAIツール連携機構を融合させることで、従来は人手に頼っていた建設現場の安全点検から是正指示までのプロセスを完全に自動化できます。これにより現場監督者の事務負担を大幅に削減し、現場全体の安全レベルを底上げする次世代の施工管理基盤が実現します。</p>
+<h2>④ まとめ</h2>
+<p>Difyの強力なAI推論・文章生成能力、n8nの柔軟なAPI連携・自動化能力、そしてMCPによる安全かつ標準化されたデータ接続を組み合わせることで、従来は数日を要していた不動産査定および入居審査業務を即時に自動化できます。これにより、業務効率の大幅な向上だけでなく、顧客体験（CX）の劇的な改善と成約率の最大化が実現します。</p>
 
 <h2>📚 出典・参考情報</h2>
-<p>本記事で紹介したn8nとMCPの連携手法や関連技術実装については、以下の公式リポジトリおよび開発コミュニティの情報を参考にしています。</p>
 <blockquote>
-<p>GitHubにおける「n8n MCP」の検索結果一覧です。n8nワークフロー内でModel Context Protocolを利用するためのカスタムノード、MCPサーバー実装例、AIエージェント統合プロジェクトなどのオープンソースコードや関連ドキュメントが掲載されています。</p>
+n8n、Dify、およびModel Context Protocol（MCP）の統合に関するオープンソース実装やコミュニティワークフローでは、LLMを中心としたエンタープライズ向け自律型ワークフロー構築の標準化が進められています。MCPを活用することで、API記述の標準化とコンテキスト取得の高速化が実現されています。
 </blockquote>
-<p><a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">公式リポジトリ・関連ドキュメント</a></p><div class="ad-box"><p class="ad-label">RECOMMENDED INFRASTRUCTURE / PR</p><h4>⚡ AIボット・自動化メディアの高速公開なら「お名前.com サーバー」</h4><p>このn8nワークフローやWebhook連携をPCを閉じたまま24時間自動稼働させるには、常時起動の専用サーバーが必須です。 初期費用無料・月額最大2ヶ月無料＆独自ドメイン実質0円で低コスト構築が可能です。</p><div style="margin:14px 0;"><a href="https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" target="_blank" rel="nofollow noopener"><img src="https://image.moshimo.com/af-img/0045/000000002528.gif" style="max-width:100%;height:auto;border-radius:8px;"></a></div><a href="https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" class="ad-btn" target="_blank" rel="nofollow noopener">【最大2ヶ月無料】お名前.com サーバーの詳細を見る →</a><img src="https://i.moshimo.com/af/i/impression?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" width="1" height="1" style="border:none;"></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;"><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;"><img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;"><h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3><p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p><p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p><a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a><a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a></div><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;"><h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3><ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 470</span><br><a href="../articles/2026-12-05-6.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">MCP (Model Context Protocol) とは？ローカルファイルとAIを連携させる実践ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 458</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 454</span><br><a href="../articles/2026-12-05-14.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPの連携によるGitHubリポジトリ自動コードレビュー手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 446</span><br><a href="../articles/2026-12-06-38.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを活用したスマートグリッドの需給予測と蓄電池制御によるピークカット自動化基盤の開発手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 432</span><br><a href="../articles/2026-12-07-40.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP スマート農業 土壌環境モニタリング 自動灌水 肥料制御 開発手法</a></li></ul></div></aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>
+<p><a href="https://github.com/search?q=n8n%20MCP%20Dify" target="_blank" rel="noopener">公式リポジトリ・関連ドキュメント</a></p><div class="ad-box"><p class="ad-label">RECOMMENDED INFRASTRUCTURE / PR</p><h4>⚡ AIボット・自動化メディアの高速公開なら「お名前.com サーバー」</h4><p>このn8nワークフローやWebhook連携をPCを閉じたまま24時間自動稼働させるには、常時起動の専用サーバーが必須です。 初期費用無料・月額最大2ヶ月無料＆独自ドメイン実質0円で低コスト構築が可能です。</p><div style="margin:14px 0;"><a href="https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" target="_blank" rel="nofollow noopener"><img src="https://image.moshimo.com/af-img/0045/000000002528.gif" style="max-width:100%;height:auto;border-radius:8px;"></a></div><a href="https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" class="ad-btn" target="_blank" rel="nofollow noopener">【最大2ヶ月無料】お名前.com サーバーの詳細を見る →</a><img src="https://i.moshimo.com/af/i/impression?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" width="1" height="1" style="border:none;"></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;"><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;"><img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;"><h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3><p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p><p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p><a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a><a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a></div><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;"><h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3><ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 470</span><br><a href="../articles/2026-12-05-6.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">MCP (Model Context Protocol) とは？ローカルファイルとAIを連携させる実践ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 458</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 454</span><br><a href="../articles/2026-12-05-14.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPの連携によるGitHubリポジトリ自動コードレビュー手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 453</span><br><a href="../articles/2026-12-08-34.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8n、MCPを活用した金融機関向け反社会的勢力・KYCチェックと自動疑わしい取引モニタリングエージェント構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 446</span><br><a href="../articles/2026-12-06-38.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを活用したスマートグリッドの需給予測と蓄電池制御によるピークカット自動化基盤の開発手法</a></li></ul></div></aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>

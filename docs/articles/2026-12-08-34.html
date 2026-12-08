@@ -1,43 +1,81 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Difyとn8n、MCPを活用した金融機関向け反社会的勢力・KYCチェックと自動疑わしい取引モニタリングエージェント構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-08 | 🔥 注目度: 453</div><h1>Difyとn8n、MCPを活用した金融機関向け反社会的勢力・KYCチェックと自動疑わしい取引モニタリングエージェント構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP%20Dify" target="_blank" rel="noopener">Difyとn8n、MCPを活用した金融機関向け反社会的勢力・KYCチェックと自動疑わしい取引モニタリングエージェント構築手法</a></div><h2>1. 解決できる課題</h2>
-<p>金融機関におけるコンプライアンス業務（KYC：顧客確認、反社会的勢力チェック、疑わしい取引のモニタリング）は、手作業による膨大なリスク照会や高度な判断が求められ、人件費の高騰や業務遅延が深刻な課題となっています。また、従来のキーワードマッチングを中心としたシステムでは目視確認が必要な偽陽性（False Positive）が多発し、確認漏れや判定基準の揺らぎといったリスクも存在します。</p>
-<p>Dify（LLMオーケストレーション基盤）、n8n（ワークフロー自動化ツール）、およびMCP（Model Context Protocol）を組み合わせることで、以下の課題を解決します。</p>
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCPで構築する通関書類の自動監査とHSコード判定・関税試算基盤の開発手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-08 | 🔥 注目度: 362</div><h1>n8nとMCPで構築する通関書類の自動監査とHSコード判定・関税試算基盤の開発手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用した貿易実務の通関書類自動監査とHSコード判定・関税試算基盤の開発手法</a></div><h2>① 解決できる課題</h2>
+<p>国際貿易実務において、通関書類（インボイス、パッキングリスト、船荷証券など）の作成および点検作業は、高度な専門知識と多大な手作業を要するボトルネックとなっています。従来の手作業によるプロセスでは、以下のような課題が発生していました。</p>
 <ul>
-  <li><strong>確認作業の高速化・完全自動化：</strong>反社データベースやニュース検索、登記情報APIとの照合および一次スクリーニングを自動化します。</li>
-  <li><strong>高度な推論による誤検知の削減：</strong>単なる一致検索ではなく、LLMが文脈や取引背景を解釈して真のリスクを正確に評価・抽出します。</li>
-  <li><strong>システム間連携の標準化と安全性の確保：</strong>MCPを活用することで、既存のコアシステムやデータベース、AIエージェント間のデータ共有とツール呼び出しを安全かつ柔軟に統合します。</li>
+<li><strong>目視監査によるヒューマンエラー：</strong> 複数書類間にまたがる記載内容（品名、数量、単価、契約条件など）の不一致の見落としによる、通関遅延やペナルティの発生。</li>
+<li><strong>HSコード判定の高度化と標準化の難しさ：</strong> 商品仕様書から適切なHSコード（統計品目番号）を特定する作業は熟練者の経験に依存しており、誤判定による追徴課税リスクが常につきまとう。</li>
+<li><strong>関税試算・EPA/FTA適用の複雑さ：</strong> 経済連携協定ごとの譲許税率の調査や原産地規則の検証作業が手作業であり、最適な税率の適用漏れが発生する。</li>
 </ul>
+<p>ワークフロー自動化ツールである<strong>n8n</strong>と、LLM（大規模言語モデル）へ外部データやツールの操作権限を標準化されたプロトコルで提供する<strong>MCP（Model Context Protocol）</strong>を組み合わせることで、これらの課題を解決し、書類監査からHSコード推論・関税試算までを完全自動化する基盤を構築できます。</p>
 
-<h2>2. 技術的な仕組み</h2>
-<p>本システムは、生成AIの柔軟な自然言語処理・推論能力と、確実で再現性の高いワークフロー制御を統合したアーキテクチャで構成されています。</p>
-<h3>各コンポーネントの役割</h3>
+<h2>② 技術的な仕組み</h2>
+<p>本システムは、n8nをオーケストレーション層、MCPサーバーをデータ・ロジック提供層、LLM（Claudeなど）を推論エンジンとして配置するアーキテクチャを採用しています。</p>
+<p>各コンポーネントの役割とデータの流れは以下の通りです。</p>
 <ul>
-  <li><strong>Dify：</strong>高度なコンテキスト理解とリスク判定を担当するAIエージェント基盤。顧客プロフィールの深層分析や、取引履歴における不審なパターンの判定を行います。</li>
-  <li><strong>n8n：</strong>社内勘定系システム、外部KYC/反社データ照会API、Webスクレイピング、通知ツールなどのパイプライン制御を担う連携エンジンです。</li>
-  <li><strong>MCP（Model Context Protocol）：</strong>LLM（Dify）と外部ツール・データソース（n8n経由のAPIやDB）を統一された規約で接続するプロトコル。これにより、AIが必要な時に必要なデータへ直接かつ安全にアクセス可能となります。</li>
+<li><strong>n8n ワークフロー：</strong> 通関書類（PDFや画像）を受信し、OCRおよび構造化データ変換を実行。データフローの制御や外部システム（ERP、SaaS）との連携を担当します。</li>
+<li><strong>MCP Server（Model Context Protocol）：</strong> HSコードの辞書データベース、過去の通関履歴、関税率API、通関法規ナレッジベースをLLMが安全かつコンテキストに応じて参照できるようにインターフェース化します。</li>
+<li><strong>AI Agent Node（n8n上）：</strong> MCPクライアントとして機能し、入力された書類データとMCP経由で取得した税関の分類基準・品目情報を照らし合わせ、書類間の整合性チェックおよび最適HSコードの推論・関税試算を行います。</li>
 </ul>
-<p>新規顧客登録や一定閾値を超える取引が発生すると、n8nがイベントを検知。MCP経由で必要な文脈情報を収集し、Dify上のコンプライアンス評価エージェントへ引き渡します。Difyは明確な根拠を添えたリスクスコアリングと自動レポートを生成し、判定結果をn8n経由で基幹システムに返却します。</p>
+<p>MCPを挟むことで、LLMに直接データベース接続を持たせることなく、標準化された安全なプロトコルを介して、常に最新の関税率や通関規則に則った高度な意思決定が可能になります。</p>
 
-<h2>3. 具体的な導入手順</h2>
-<h3>ステップ1: システム環境とMCPサーバーのセットアップ</h3>
-<p>n8nおよびDifyの実行環境を準備し、顧客データベースや反社照合用DBにアクセスするためのMCPサーバーを配置します。</p>
-<pre><code># Postgresデータベース用MCPサーバーの起動例
-npx -y @modelcontextprotocol/server-postgres postgresql://user:password@localhost:5432/kyc_db
+<h2>③ 具体的な導入手順</h2>
+<h3>ステップ1: MCPサーバーの開発と連携機能の実装</h3>
+<p>まず、HSコードの検索および関税率計算を行うMCPサーバーを構築します。以下は、品名からHSコード候補を検索し関税率を取得する処理を登録するTypeScriptでのMCPサーバー記述例です。</p>
+<pre><code>import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+
+const server = new Server({
+  name: "customs-hs-lookup",
+  version: "1.0.0",
+}, {
+  capabilities: { tools: {} },
+});
+
+server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  tools: [{
+    name: "search_hs_code",
+    description: "品目名称と材質・用途から最適HSコードと関税率を検索します",
+    inputSchema: {
+      type: "object",
+      properties: {
+        item_description: { type: "string" },
+        material: { type: "string" }
+      },
+      required: ["item_description"]
+    }
+  }]
+}));
+
+// リクエストハンドラーの実装およびトランスポートの接続
+const transport = new StdioServerTransport();
+await server.connect(transport);
 </code></pre>
 
-<h3>ステップ2: n8nによるデータパイプラインとトリガーの構築</h3>
-<p>取引発生や顧客情報更新をトリガーとするワークフローを作成します。外部の反社リスト照会APIやニュース検索APIと連携するノードをn8n上に配置し、データを事前整形します。</p>
+<h3>ステップ2: n8nにおけるMCP NodeおよびAI Agentの構成</h3>
+<p>n8n上で「AI Agent」ノードを配置し、言語モデル（Claude 3.5 Sonnet等）と接続します。次に、ツール接続ノードとして構築したMCPサーバーを統合し、AI Agentが必要に応じてMCPツールを実行できる設定を行います。</p>
+<ul>
+<li><strong>Trigger:</strong> メール受信またはWebhook（通関書類PDFのアタッチメント）</li>
+<li><strong>Node 1 (OCR/Extract):</strong> Document Loaderノードでインボイスおよびパッキングリストをテキスト化</li>
+<li><strong>Node 2 (AI Agent):</strong> MCP経由で `search_hs_code` ツールを読み込み、プロンプトに従って書類監査を実施</li>
+</ul>
 
-<h3>ステップ3: DifyでのKYC・モニタリングエージェントの構築</h3>
-<p>Dify上でエージェント型アプリケーションを作成し、FATFガイドラインや社内コンプライアンス規程をシステムプロンプトに組み込みます。MCPツールを接続し、必要に応じて過去の取引履歴やWeb検索結果を動的に参照できるように設定します。</p>
+<h3>ステップ3: 監査用システムプロンプトの設定</h3>
+<p>n8nのAI Agentノードに以下のシステムプロンプトを設定し、厳密な監査と計算を行わせます。</p>
+<pre><code>提供されたインボイスデータとパッキングリストデータを監査してください。
+以下の条件を必ず確認してください：
+1. インボイスとパッキングリストの数量・重量・品目名が一致しているか。
+2. 各品目について、MCPツール `search_hs_code` を呼び出し、最も適したHSコード6桁および実行関税率を特定すること。
+3. 関税額（CIF価格 × 関税率）を計算し、監査結果レポートをJSON形式で出力すること。
+</code></pre>
 
-<h3>ステップ4: 自動判定フローとアラート通知の統合</h3>
-<p>Difyが出力するリスクスコア（低・中・高）に応じてn8n側で分岐処理を構築します。低リスクは即時自動承認、中・高リスクは根拠レポートを添付して担当者のSlack/Teamsや社内ワークフローへ自動エスカレーションします。</p>
+<h3>ステップ4: 成果物の出力と通知処理</h3>
+<p>監査結果に差異（ミスマッチ）が検出された場合は社内SlackやTeamsへ即時通知し、問題がない場合は基幹システム（ERP）へ登録する分岐ノード（Switchノード）をn8n上に構築します。</p>
 
-<h2>4. まとめ</h2>
-<p>Dify、n8n、MCPの3技術を組み合わせることで、従来は人手に頼っていた反社チェックや疑わしい取引モニタリングの精度とスピードを飛躍的に向上させることができます。オープンな規格であるMCPを採用することで、将来的なデータソースの追加やAIモデルのアップグレードにも柔軟に対応できる堅牢なコンプライアンス基盤が実現します。</p>
+<h2>④ まとめ</h2>
+<p>n8nとMCPを組み合わせた通関書類の自動監査・HSコード判定基盤により、従来の固定的なRPAや単純なAI OCRでは困難であった「文脈を考慮した書類間チェック」と「法改正に対応した専門的な判断」を自動化できます。MCPの活用により、社内データベースや外部APIの切り替えも容易になり、安全かつ拡張性の高い貿易DXソリューションを短期間で構築することが可能となります。</p>
 
 <h2>📚 出典・参考情報</h2>
 <blockquote>
-  GitHubにおけるn8n、MCP（Model Context Protocol）、およびDifyを組み合わせた各種連携モジュールや自動化エージェント構築に関する公式リポジトリおよび関連プロジェクトの検索結果。
+<p>n8nにおけるModel Context Protocol（MCP）との連携手法や、各種AIエージェントノードを活用した外部ツール連携実装に関するコードリポジトリおよびコミュニティの議論一覧です。</p>
 </blockquote>
-<p><a href="https://github.com/search?q=n8n%20MCP%20Dify" target="_blank" rel="noopener">公式リポジトリ・関連ドキュメント</a></p><div class="ad-box"><p class="ad-label">RECOMMENDED INFRASTRUCTURE / PR</p><h4>🚀 24時間稼働のAIエージェント基盤なら「ミライサーバー VPS」</h4><p>このn8nワークフローやWebhook連携をPCを閉じたまま24時間自動稼働させるには、常時起動の専用サーバーが必須です。 初期費用0円・月額605円〜、2週間の無料トライアルですぐに検証できます。</p><div style="margin:14px 0;"><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" target="_blank" rel="nofollow noopener"><img src="https://image.moshimo.com/af-img/0437/000000060627.png" style="max-width:100%;height:auto;border-radius:8px;"></a></div><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" class="ad-btn" target="_blank" rel="nofollow noopener">【2週間無料】ミライサーバーVPSで環境を作る →</a><img src="https://i.moshimo.com/af/i/impression?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" width="1" height="1" style="border:none;"></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;"><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;"><img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;"><h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3><p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p><p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p><a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a><a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a></div><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;"><h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3><ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 470</span><br><a href="../articles/2026-12-05-6.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">MCP (Model Context Protocol) とは？ローカルファイルとAIを連携させる実践ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 458</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 454</span><br><a href="../articles/2026-12-05-14.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPの連携によるGitHubリポジトリ自動コードレビュー手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 446</span><br><a href="../articles/2026-12-06-38.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを活用したスマートグリッドの需給予測と蓄電池制御によるピークカット自動化基盤の開発手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 432</span><br><a href="../articles/2026-12-07-40.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP スマート農業 土壌環境モニタリング 自動灌水 肥料制御 開発手法</a></li></ul></div></aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>
+<p><a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">公式リポジトリ・関連ドキュメント</a></p><div class="ad-box"><p class="ad-label">RECOMMENDED INFRASTRUCTURE / PR</p><h4>⚡ AIボット・自動化メディアの高速公開なら「お名前.com サーバー」</h4><p>このn8nワークフローやWebhook連携をPCを閉じたまま24時間自動稼働させるには、常時起動の専用サーバーが必須です。 初期費用無料・月額最大2ヶ月無料＆独自ドメイン実質0円で低コスト構築が可能です。</p><div style="margin:14px 0;"><a href="https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" target="_blank" rel="nofollow noopener"><img src="https://image.moshimo.com/af-img/0045/000000002528.gif" style="max-width:100%;height:auto;border-radius:8px;"></a></div><a href="https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" class="ad-btn" target="_blank" rel="nofollow noopener">【最大2ヶ月無料】お名前.com サーバーの詳細を見る →</a><img src="https://i.moshimo.com/af/i/impression?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" width="1" height="1" style="border:none;"></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;"><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;"><img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;"><h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3><p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p><p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p><a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a><a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a></div><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;"><h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3><ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 470</span><br><a href="../articles/2026-12-05-6.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">MCP (Model Context Protocol) とは？ローカルファイルとAIを連携させる実践ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 458</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 454</span><br><a href="../articles/2026-12-05-14.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPの連携によるGitHubリポジトリ自動コードレビュー手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 453</span><br><a href="../articles/2026-12-08-34.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8n、MCPを活用した金融機関向け反社会的勢力・KYCチェックと自動疑わしい取引モニタリングエージェント構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 446</span><br><a href="../articles/2026-12-06-38.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを活用したスマートグリッドの需給予測と蓄電池制御によるピークカット自動化基盤の開発手法</a></li></ul></div></aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>

@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCPで構築するBIM/CIMデータ連動型安全リスク診断と施工計画修正自動化基盤の開発手法",
+    "date": "2026-12-09",
+    "stars": 151,
+    "repo_name": "n8nとMCPを活用した建設現場のBIM/CIMデータ連動型安全リスク診断と施工計画修正自動化基盤の開発手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-09-35.html"
+  },
+  {
+    "title": "Dify、n8n、MCPを活用した次世代アンチマネーロンダリング（AML）異常取引検知とSTR自動作成エージェント構築手法",
+    "date": "2026-12-09",
+    "stars": 417,
+    "repo_name": "Difyとn8n、MCPを活用したアンチマネーロンダリング（AML）異常取引検知と疑わしい取引の届出（STR）自動作成エージェント構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
+    "path": "articles/2026-12-09-34.html"
+  },
+  {
     "title": "n8nとMCP、Difyを活用した不動産物件のAI適正価格査定・自動入居審査エージェント構築手法",
     "date": "2026-12-08",
     "stars": 270,
@@ -13,22 +29,6 @@
     "stars": 362,
     "repo_name": "n8nとMCPを活用した貿易実務の通関書類自動監査とHSコード判定・関税試算基盤の開発手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-08-34.html"
-  },
-  {
-    "title": "n8nとMCPを活用した建設現場の安全点検画像解析と不具合是正指示書自動発行基盤の開発手法",
-    "date": "2026-12-08",
-    "stars": 411,
-    "repo_name": "n8nとMCPを活用した建設現場の安全点検画像解析と不具合是正指示書自動発行基盤の開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-08-35.html"
-  },
-  {
-    "title": "Difyとn8n、MCPを活用した金融機関向け反社会的勢力・KYCチェックと自動疑わしい取引モニタリングエージェント構築手法",
-    "date": "2026-12-08",
-    "stars": 453,
-    "repo_name": "Difyとn8n、MCPを活用した金融機関向け反社会的勢力・KYCチェックと自動疑わしい取引モニタリングエージェント構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
     "path": "articles/2026-12-08-34.html"
   },
   {

@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCPで構築するBIM/CIMデータ連動型安全リスク診断と施工計画修正自動化基盤の開発手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-09 | 🔥 注目度: 151</div><h1>n8nとMCPで構築するBIM/CIMデータ連動型安全リスク診断と施工計画修正自動化基盤の開発手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用した建設現場のBIM/CIMデータ連動型安全リスク診断と施工計画修正自動化基盤の開発手法</a></div><h2>① 解決できる課題</h2>
+<p>建設現場における施工計画の策定や安全管理は、BIM/CIM（Building/Construction Information Modeling/Management）データの普及に伴い高度化しているものの、多くの課題が存在します。</p>
+<ul>
+<li><strong>熟練技術者の知見への依存とヒューマンエラー:</strong> 複雑な3D構造物データや4D工程表から安全リスク（重機の干渉、高所作業での開口部リスク、仮設足場の干渉など）を目視で抽出し施工計画へ反映する作業は熟練度に左右されます。</li>
+<li><strong>データ連携の分断と手動更新の手間:</strong> 3Dモデルデータ、工程表、現場の安全基準ドキュメントがツールごとに孤立しており、リスク判明時に施工計画の修正・手配を行うプロセスが手動で行われ、タイムラグや伝達漏れが発生します。</li>
+<li><strong>変化する現場環境への迅速な対応不足:</strong> 現場の気象条件や工程遅延に伴う施工手順の変更が発生した際、リアルタイムでの安全リスク自動再診断および代替施工パターンの生成が困難です。</li>
+</ul>
+<p>本手法では、オープンソースのワークフロー自動化ツールである<strong>n8n</strong>と、LLM（大規模言語モデル）に外部コンテキストを安全に提供する標準規格<strong>MCP（Model Context Protocol）</strong>を組み合わせることで、BIM/CIMデータからリスクを自動検知し、施工計画の修正案生成から関係者への合意形成までを完全自動化する基盤を開発します。</p>
+
+<h2>② 技術的な仕組み</h2>
+<p>本システムのコアアーキテクチャは、データ集約とビジネスロジックの統合を担う「n8n」、BIM/CIMツールや安全基準データベースとの接続を担当する「MCPサーバー」、およびリスク分析・修正アルゴリズムを実行する「LLMコンポーネント」で構成されます。</p>
+
+<h3>1. ワークフロー制御エンジン（n8n）</h3>
+<p>n8nはイベント駆動型のオーケストレーション層として機能します。BIM/CIMデータの変更通知（WebHook）や定期実行トリガーを受信し、MCPサーバー経由でデータを収集、LLMによるリスク診断ロジックを実行後、Slack/Teams/メール通知やBIM/CIMツールへの修正提案データの書き戻しを統括します。</p>
+
+<h3>2. BIM/CIM・コンテキスト仲介層（MCP: Model Context Protocol）</h3>
+<p>MCPを利用することで、IFC形式などのBIM/CIMモデル解析データ、作業安全標準（労働安全衛生規則）、および過去の事故データベースをLLMが理解可能なリソース・ツールとして動的に提供します。MCPサーバーは以下のリソースとツールを露出させます。</p>
+<ul>
+<li><strong>BIM/CIM Context Provider:</strong> 3Dオブジェクトの空間座標、干渉チェック結果、使用重機、作業高さをコンテキストとして抽出。</li>
+<li><strong>Safety Standard Provider:</strong> 施工内容に応じた関係法規や安全基準ガイドラインを検索・抽出。</li>
+<li><strong>Schedule Modifying Tool:</strong> リスク回避のための工程並び替えやクリティカルパスの自動再計算を実行。</li>
+</ul>
+
+<h3>3. MCPプロトコル連携データフローのコードイメージ</h3>
+<p>以下は、n8nのCustom NodeまたはCode NodeからMCP経由でBIM/CIMオブジェクト情報と安全リスク診断を実行する際のリクエスト・レスポンス構成の概念コードです。</p>
+
+<pre><code>// n8n Code Node: MCPサーバー経由でのBIMデータ取得とリスク解析プロンプトの組み立て
+const mcpClient = require('@modelcontextprotocol/sdk');
+
+async function analyzeBimSafetyRisk(modelId, stepId) {
+  // 1. MCPツール呼び出し: BIMモデルから特定工程の作業空間データを取得
+  const bimContext = await mcpClient.callTool({
+    name: "get_bim_spatial_context",
+    arguments: { model_id: modelId, step_id: stepId }
+  });
+
+  // 2. MCPツール呼び出し: 関連する安全基準の抽出
+  const safetyRules = await mcpClient.callTool({
+    name: "search_safety_regulations",
+    arguments: { work_type: bimContext.work_type, height: bimContext.working_height }
+  });
+
+  // 3. n8n内部のLLMノード（Anthropic Claude / OpenAI）に引き渡す構造化ペイロードの作成
+  return {
+    json: {
+      modelId: modelId,
+      stepId: stepId,
+      spatialData: bimContext,
+      regulations: safetyRules,
+      prompt: `以下のBIMオブジェクト環境における安全リスクを診断し、危険度が中以上の場合は施工計画（工程・重機配置）の修正案を出力してください。`
+    }
+  };
+}
+
+return analyzeBimSafetyRisk($input.item.json.modelId, $input.item.json.stepId);
+</code></pre>
+
+<h2>③ 具体的な導入手順</h2>
+
+<h3>ステップ1: n8nおよびMCPサーバー環境のセットアップ</h3>
+<p>セキュアかつスケーラブルなインフラ上にn8n環境を構築し、BIM/CIM連携用MCPサーバーをセットアップします。</p>
+<ul>
+<li>Docker Composeを用いて、n8nおよびPostgreSQLデータベースを起動します。</li>
+<li>Node.jsまたはPython環境上で、BIM/CIM API（Autodesk Construction Cloud APIやIFCパースライブラリ）と通信するカスタムMCPサーバー（<code>bim-mcp-server</code>）を構築します。</li>
+</ul>
+
+<h3>ステップ2: MCP経由でのBIM/CIM・安全基準リソースの定義</h3>
+<p>MCPサーバー側にツールとリソースを定義し、LLMがBIMデータ構造にアクセスできるインターフェースを実装します。</p>
+<ul>
+<li><code>get_bim_spatial_context</code>: 指定された工程の3Dバウンディングボックス、使用重機、作業員の作業位置を取得するAPIを定義。</li>
+<li><code>get_clash_detection_results</code>: 干渉チェック結果から、重機動線と仮設足場の重複情報を取得。</li>
+<li><code>update_construction_plan</code>: 提案された施工計画修正案をBIM/CIM工程管理ツールへ反映するAPIを定義。</li>
+</ul>
+
+<h3>ステップ3: n8n上でのリスク診断・施工計画修正ワークフロー構築</h3>
+<p>n8nのWeb UI上で直感的に自動化ワークフローをデザインします。</p>
+<ul>
+<li><strong>トリガーノード:</strong> BIMモデルの修正時または毎朝の定期実行（Schedule Trigger）を設定。</li>
+<li><strong>MCPノード:</strong> 前述のMCPサーバーを呼び出し、最新のモデル状態と安全規程をコンテキストとして取得。</li>
+<li><strong>AI Agentノード（n8n LangChain integration）:</strong> LLM（例: Claude 3.5 Sonnet）を用いて、コンテキストに基づくリスク評価スコア（高・中・低）と、高リスク作業の回避策（作業順序の変更、仮設物設置位置の修正等）を自動生成。</li>
+<li><strong>条件分岐（If/Switchノード）:</strong> リスクスコアが一定値以上の場合、自動で施工計画の修正案を作成し、現場監督の承認用メッセージをSlack/Teamsへ送信。</li>
+<li><strong>承認フィードバック処理:</strong> 現場監督が「承認」ボタンを押下すると、n8nがMCPツール経由でBIM/CIMデータ内の工程表を更新。</li>
+</ul>
+
+<h2>④ まとめ</h2>
+<p>n8nによる柔軟なワークフロー設計機能と、MCPが提供する高度なコンテキスト接続能力を統合することで、従来は熟練者の経験と手作業に頼っていた「BIM/CIM安全リスク診断」および「施工計画の最適化」を自律型システムへと進化させることができます。</p>
+<p>本基盤の導入により、現場の安全性が飛躍的に向上するだけでなく、リスク発覚時の施工計画修正の手間が大幅に削減され、建設業界が抱える2024年問題（時間外労働上限規制）や人手不足に対する強力なソリューションとなります。</p>
+
+<h2>📚 出典・参考情報</h2>
+<blockquote>
+n8nとMCP（Model Context Protocol）を組み合わせることで、プログラマブルなワークフロー自動化基盤上にLLMが各種外部データソースやツールへ安全・迅速にアクセスできるエコシステムを構築可能です。GitHub上の関連リポジトリやオープンソースコミュニティでは、n8nノードからMCPサーバーを直接呼び出す実装や、各種ドメイン特化型MCPのオープンソース開発が活発に進められています。
+</blockquote>
+<p><a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">公式リポジトリ・関連ドキュメント</a></p><div class="ad-box"><p class="ad-label">RECOMMENDED INFRASTRUCTURE / PR</p><h4>🚀 24時間稼働のAIエージェント基盤なら「ミライサーバー VPS」</h4><p>このn8nワークフローやWebhook連携をPCを閉じたまま24時間自動稼働させるには、常時起動の専用サーバーが必須です。 初期費用0円・月額605円〜、2週間の無料トライアルですぐに検証できます。</p><div style="margin:14px 0;"><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" target="_blank" rel="nofollow noopener"><img src="https://image.moshimo.com/af-img/0437/000000060627.png" style="max-width:100%;height:auto;border-radius:8px;"></a></div><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" class="ad-btn" target="_blank" rel="nofollow noopener">【2週間無料】ミライサーバーVPSで環境を作る →</a><img src="https://i.moshimo.com/af/i/impression?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" width="1" height="1" style="border:none;"></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;"><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;"><img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;"><h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3><p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p><p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p><a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a><a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a></div><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;"><h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3><ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 470</span><br><a href="../articles/2026-12-05-6.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">MCP (Model Context Protocol) とは？ローカルファイルとAIを連携させる実践ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 458</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 454</span><br><a href="../articles/2026-12-05-14.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPの連携によるGitHubリポジトリ自動コードレビュー手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 446</span><br><a href="../articles/2026-12-06-38.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを活用したスマートグリッドの需給予測と蓄電池制御によるピークカット自動化基盤の開発手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 432</span><br><a href="../articles/2026-12-07-40.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP スマート農業 土壌環境モニタリング 自動灌水 肥料制御 開発手法</a></li></ul></div></aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>

@@ -1,5 +1,13 @@
 [
   {
+    "title": "DifyとMCPを活用した競合他社の特許・商標自動監視と知財侵害リスク判定AIエージェントの構築手法",
+    "date": "2026-12-10",
+    "stars": 212,
+    "repo_name": "DifyとMCPを活用した競合他社の特許・商標自動監視と知財侵害リスク判定AIエージェントの構築手法",
+    "repo_url": "https://github.com/search?q=MCP%20Dify",
+    "path": "articles/2026-12-10-23.html"
+  },
+  {
     "title": "Difyとn8nによる採用応募者レジュメの自動適合度判定と面接質問票自動作成AIエージェントの構築方法",
     "date": "2026-12-10",
     "stars": 250,

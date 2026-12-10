@@ -1,5 +1,13 @@
 [
   {
+    "title": "Difyとn8n、MCPを活用したアパレルブランドのトレンド予測型自動テキスタイル発注基盤の開発手法",
+    "date": "2026-12-10",
+    "stars": 253,
+    "repo_name": "Difyとn8n、MCPを活用したアパレルブランドのトレンド予測型自動テキスタイル発注基盤の開発手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
+    "path": "articles/2026-12-10-34.html"
+  },
+  {
     "title": "n8nとMCPを活用した宇宙機テレメトリーデータ監視と軌道制御アラート自動化基盤の開発手法",
     "date": "2026-12-10",
     "stars": 311,
@@ -12,22 +20,6 @@
     "date": "2026-12-10",
     "stars": 333,
     "repo_name": "Difyとn8n、MCPを活用した港湾コンテナターミナル動線最適化とクレーン自動制御基盤の開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
-    "path": "articles/2026-12-10-34.html"
-  },
-  {
-    "title": "n8nとMCPを活用した物流配送ルートリアルタイム最適化とトラック配車指示自動化基盤の開発手法",
-    "date": "2026-12-10",
-    "stars": 450,
-    "repo_name": "n8nとMCPを活用した物流配送ルートリアルタイム最適化とトラック配車指示自動化基盤の開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-10-35.html"
-  },
-  {
-    "title": "Difyとn8n、MCPを活用した高度金融取引モニタリングとAML・反社スクリーニング自動化AIエージェント構築手法",
-    "date": "2026-12-10",
-    "stars": 450,
-    "repo_name": "Difyとn8n、MCPを活用した高度金融取引モニタリングとAML・反社スクリーニング自動化AIエージェント構築手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
     "path": "articles/2026-12-10-34.html"
   },

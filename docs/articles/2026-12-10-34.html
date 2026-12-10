@@ -1,32 +1,46 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Difyとn8n、MCPを活用した港湾コンテナターミナル動線最適化とクレーン自動制御基盤の開発手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-10 | 🔥 注目度: 333</div><h1>Difyとn8n、MCPを活用した港湾コンテナターミナル動線最適化とクレーン自動制御基盤の開発手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP%20Dify" target="_blank" rel="noopener">Difyとn8n、MCPを活用した港湾コンテナターミナル動線最適化とクレーン自動制御基盤の開発手法</a></div><h2>① 解決できる課題</h2>
-<p>港湾コンテナターミナルにおけるコンテナ配置の最適化やクレーン稼働効率化の現場では、動線データの分散や手動でのスケジューリング調整により、作業遅延や管理コストの増大が課題となっています。実際の大型物理クレーンや制御インフラに直接アクセスせずとも、個人PCやVPS上で動作する検証環境を構築することで、LLM（Dify）、ワークフローエンジン（n8n）、標準プロトコル（MCP: Model Context Protocol）を組み合わせた安全な最適化シミュレーションと実務自動化（Notionでの動線・在庫管理、Slackへの遅延アラート通知、GitHubでのスケジューリングログ管理）を短期間で実現できます。</p>
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Difyとn8n、MCPを活用したアパレルブランドのトレンド予測型自動テキスタイル発注基盤の開発手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-10 | 🔥 注目度: 253</div><h1>Difyとn8n、MCPを活用したアパレルブランドのトレンド予測型自動テキスタイル発注基盤の開発手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP%20Dify" target="_blank" rel="noopener">Difyとn8n、MCPを活用したアパレルブランドのトレンド予測型自動テキスタイル発注基盤の開発手法</a></div><h2>① 解決できる課題</h2>
+<p>アパレル業界におけるテキスタイル（生地）の発注業務では、トレンドの推移を見極めた緻密な在庫コントロールが求められます。しかし、従来の需要予測や発注作業には以下の課題が存在していました。</p>
+<ul>
+  <li><strong>データ収集と分析の遅延:</strong> SNSやWebメディアのトレンド分析を手動で行っており、生地の調達リードタイムに予測が間に合わない。</li>
+  <li><strong>発注予測精度のばらつき:</strong> 担当者の経験則に依存しており、過大発注による不良在庫や、過小発注による機会損失が発生している。</li>
+  <li><strong>システム間の分断と転記ミス:</strong> トレンド分析、在庫確認、社内承認（Slack）、発注書登録（Notion / Google Sheets）のフローが手動で分断されている。</li>
+</ul>
+<p>本手法を導入することで、DifyのLLM分析力、MCP（Model Context Protocol）によるデータ参照・コンテキスト共有、n8nの強力な自動化機能を組み合わせ、小規模なVPSやPC環境上で「トレンド予測からテキスタイル自動発注ノミネート・Slack承認・DB登録」までの一連のDX基盤をローコードで構築可能です。</p>
 
 <h2>② 技術的な仕組み</h2>
-<p>DifyがLLMによる動線最適化やタスク優先度の判断を行い、n8nがデータパイプラインおよび外部連携の実行を制御します。さらにMCP（Model Context Protocol）を活用することで、LLMと外部ツール（Notion、Slack、GitHub等）の相互作用を標準化し、コンテナ搬入データの分析から最適化指示の通知・記録までを自動化します。</p>
+<p>全体の処理フローは、n8nをオーケストレーターとし、DifyでAIトレンド分析を行い、MCPを通じてデータベースや外部コンテキストと安全に連携します。</p>
 
 <div class="mermaid">
 graph TD
-    A[コンテナ搬入/動線シミュレーションデータ] --> B(n8n ワークフロー)
-    B --> C[Dify LLMエージェント]
-    C -->|MCP経由| D[MCP Server]
-    D --> E[Notion コンテナ・クレーン動線管理表]
-    D --> F[Slack 作業指示・アラート通知]
-    D --> G[GitHub スケジュール変更履歴ログ]
-    C -->|最適化結果| B
+    A[定期トリガー: n8n Cron] --> B[Web/SNSトレンドデータ取得]
+    B --> C[Dify API: LLMによる需要予測・トレンドスコア化]
+    C --> D[MCP Server: 現在庫データおよび仕様情報の同期参照]
+    D --> E[n8n: テキスタイル必要発注量の自動計算]
+    E --> F[Slack: 承認リクエスト通知送信]
+    F -->|承認ボタン押下| G[Notion / Google Sheets: 自動発注データ書き込み]
+    F -->|却下| H[ログ記録・処理終了]
 </div>
 
-<p>重機や現場センサーから想定されるデータをn8nが受信し、Dify上のLLMが動線最適化ロジックを評価します。その判定結果はMCP経由でNotionやGitHubへ記録され、現場オペレーターへはSlackを通じてリアルタイムにフィードバックされます。</p>
+<h3>コンポーネントの役割</h3>
+<ul>
+  <li><strong>Dify (LLM Agent):</strong> トレンドテキストや画像タグ情報を分析し、来期の注目素材・カラー・必要数量の需要予測スコアを出力します。</li>
+  <li><strong>MCP (Model Context Protocol):</strong> Difyやn8nのコンテキスト内で、基幹の在庫情報や過去の仕入れ価格データを統一的なインターフェースで参照・操作します。</li>
+  <li><strong>n8n (Workflow Automation):</strong> 定期実行トリガーの管理、API間の仲介、Slackでの承認インタラクション処理、最終的なデータベース（Notion等）へのレコード追加を一括制御します。</li>
+</ul>
 
 <h2>③ 具体的な導入手順</h2>
-<h3>1. ローカル/VPS検証環境の構築（docker-compose.yml）</h3>
-<p>Difyやn8nをローカルPCまたはVPS環境上で動作させるための基盤を構築します。</p>
+<p>セルフホスト可能なDocker環境を使用して、n8nおよび関連コンポーネントを迅速に立ち上げる手順です。</p>
+
+<h3>1. 環境構築 (docker-compose.yml)</h3>
+<p>サーバーまたはローカルPC上に以下の <code>docker-compose.yml</code> を作成します。</p>
 
 <pre><code>version: '3.8'
 
 services:
   n8n:
     image: docker.n8n.io/n8nio/n8n:latest
-    container_name: n8n_container
+    container_name: n8n_automation
+    restart: always
     ports:
       - "5678:5678"
     environment:
@@ -34,6 +48,7 @@ services:
       - N8N_PORT=5678
       - N8N_PROTOCOL=http
       - NODE_ENV=production
+      - WEBHOOK_URL=http://localhost:5678/
     volumes:
       - n8n_data:/home/node/.n8n
 
@@ -41,50 +56,36 @@ volumes:
   n8n_data:
 </code></pre>
 
-<h3>2. n8nワークフローの設定（JSON形式）</h3>
-<p>n8nからDify APIを呼び出し、コンテナの動線データやクレーン割り当て要求を送信するワークフローのノード設定例です。</p>
+<h3>2. コンテナの起動</h3>
+<p>端末で以下のコマンドを実行してサービスをバックグラウンド起動します。</p>
+
+<pre><code>docker-compose up -d</code></pre>
+
+<h3>3. n8nとDify APIの連携設定</h3>
+<p>n8nのHTTP Requestノードを使用して、DifyのCompletion/Chat APIへリクエストを送信する際のペイロード構成例（JSON）です。</p>
 
 <pre><code>{
-  "nodes": [
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "http://localhost:5001/v1/chat-messages",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "Bearer YOUR_DIFY_API_KEY"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "{\n  \"inputs\": {\n    \"container_id\": \"CONT-1002\",\n    \"current_bay\": \"Bay-03\",\n    \"target_crane\": \"Crane-A\"\n  },\n  \"query\": \"コンテナ動線およびクレーン配置の最適化計画を作成し、NotionとSlackに記録してください。\",\n  \"response_mode\": \"blocking\",\n  \"user\": \"operator-01\"\n}"
-      },
-      "name": "Dify_Optimization_Request",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
-      "position": [
-        250,
-        300
-      ]
-    }
-  ]
-}
-</code></pre>
+  "inputs": {
+    "target_season": "2025SS",
+    "category": "Textile_Cotton"
+  },
+  "response_mode": "blocking",
+  "user": "n8n_auto_workflow"
+}</code></pre>
 
-<h3>3. MCPを活用した外部ツール連携の定義</h3>
-<p>Difyのエージェント機能にてMCPサーバーを登録し、Notionデータベースへの動線情報の保存やSlackへの即時通知ツールを有効化します。これにより、自然言語による指示から構造化されたAPIリクエストが自動作成され、実業務のタスク整理が完了します。</p>
+<h3>4. n8n ワークフローノード構成の例</h3>
+<p>n8n上で構築する主なノードと設定手順は以下の通りです。</p>
+<ul>
+  <li><strong>Cron Node:</strong> 毎週月曜日の朝9時にワークフローを起動。</li>
+  <li><strong>HTTP Request Node (Dify):</strong> トレンド情報（Webスクレイピング結果等）をPOSTし、予測モデルから「発注推奨生地リスト」を取得。</li>
+  <li><strong>MCP Client Node / Function Node:</strong> Difyの出力と現在のNotion（在庫DB）の在庫数を照合し、差分を発注数量として確定。</li>
+  <li><strong>Slack Node:</strong> 承認ボタン付きのインタラクティブメッセージをアパレル運用担当者のSlackチャンネルへ送信。</li>
+  <li><strong>Webhook Node:</strong> Slackの承認アクションを受け取り、Notionの「発注管理テーブル」に新規レコードを自動挿入。</li>
+</ul>
 
 <h2>④ まとめ</h2>
-<p>Dify、n8n、MCPを組み合わせることで、複雑な港湾コンテナターミナルの動線最適化やクレーン作業スケジューリングのプロトタイプを、個人PCやVPS上で安全かつ迅速に構築・検証できます。実物の大規模インフラに影響を与えることなく、データ連携と判断自動化のロジックを実務レベルで評価・改善することが可能となります。</p>
+<p>Difyの高度なAI解析能力、MCPによる高度な文脈・データ連携、そしてn8nの汎用的な自動化機能を組み合わせることで、従来は人手に頼っていたトレンド予測からテキスタイル発注までの一連の業務フローを自動化できます。大がかりな基幹システムを改修することなく、VPSやDocker環境上で迅速かつ安全に構築できる点が本手法の最大の特徴です。</p>
 
 <h2>📚 出典・参考情報</h2>
-<blockquote>Difyとn8n、MCPを活用した港湾コンテナターミナル動線最適化とクレーン自動制御基盤の開発手法に関する検索結果一覧。</blockquote>
-<a href="https://github.com/search?q=n8n%20MCP%20Dify" target="_blank" rel="noopener">Difyとn8n、MCPを活用した港湾コンテナターミナル動線最適化とクレーン自動制御基盤の開発手法</a><div class="ad-box"><p class="ad-label">RECOMMENDED INFRASTRUCTURE / PR</p><h4>⚡ AIボット・自動化メディアの高速公開なら「お名前.com サーバー」</h4><p>このn8nワークフローやWebhook連携をPCを閉じたまま24時間自動稼働させるには、常時起動の専用サーバーが必須です。 初期費用無料・月額最大2ヶ月無料＆独自ドメイン実質0円で低コスト構築が可能です。</p><div style="margin:14px 0;"><a href="https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" target="_blank" rel="nofollow noopener"><img src="https://image.moshimo.com/af-img/0045/000000002528.gif" style="max-width:100%;height:auto;border-radius:8px;"></a></div><a href="https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" class="ad-btn" target="_blank" rel="nofollow noopener">【最大2ヶ月無料】お名前.com サーバーの詳細を見る →</a><img src="https://i.moshimo.com/af/i/impression?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" width="1" height="1" style="border:none;"></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;"><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;"><img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;"><h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3><p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p><p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p><a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a><a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a></div><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;"><h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3><ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 470</span><br><a href="../articles/2026-12-05-6.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">MCP (Model Context Protocol) とは？ローカルファイルとAIを連携させる実践ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 458</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 454</span><br><a href="../articles/2026-12-05-14.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPの連携によるGitHubリポジトリ自動コードレビュー手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 450</span><br><a href="../articles/2026-12-10-35.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを活用した物流配送ルートリアルタイム最適化とトラック配車指示自動化基盤の開発手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 450</span><br><a href="../articles/2026-12-10-34.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8n、MCPを活用した高度金融取引モニタリングとAML・反社スクリーニング自動化AIエージェント構築手法</a></li></ul></div></aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>
+<blockquote>Difyとn8n、MCPを活用したアパレルブランドのトレンド予測型自動テキスタイル発注基盤の開発手法に関するオープンソースおよび技術情報の検索結果一覧です。</blockquote>
+<p><a href="https://github.com/search?q=n8n%20MCP%20Dify" target="_blank" rel="noopener">Difyとn8n、MCPを活用したアパレルブランドのトレンド予測型自動テキスタイル発注基盤の開発手法</a></p><div class="ad-box"><p class="ad-label">RECOMMENDED INFRASTRUCTURE / PR</p><h4>⚡ AIボット・自動化メディアの高速公開なら「お名前.com サーバー」</h4><p>このn8nワークフローやWebhook連携をPCを閉じたまま24時間自動稼働させるには、常時起動の専用サーバーが必須です。 初期費用無料・月額最大2ヶ月無料＆独自ドメイン実質0円で低コスト構築が可能です。</p><div style="margin:14px 0;"><a href="https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" target="_blank" rel="nofollow noopener"><img src="https://image.moshimo.com/af-img/0045/000000002528.gif" style="max-width:100%;height:auto;border-radius:8px;"></a></div><a href="https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" class="ad-btn" target="_blank" rel="nofollow noopener">【最大2ヶ月無料】お名前.com サーバーの詳細を見る →</a><img src="https://i.moshimo.com/af/i/impression?a_id=5962686&p_id=110&pc_id=110&pl_id=2528" width="1" height="1" style="border:none;"></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;"><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;"><img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;"><h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3><p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p><p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p><a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a><a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a></div><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;"><h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3><ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 470</span><br><a href="../articles/2026-12-05-6.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">MCP (Model Context Protocol) とは？ローカルファイルとAIを連携させる実践ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 458</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 454</span><br><a href="../articles/2026-12-05-14.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPの連携によるGitHubリポジトリ自動コードレビュー手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 446</span><br><a href="../articles/2026-12-06-38.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを活用したスマートグリッドの需給予測と蓄電池制御によるピークカット自動化基盤の開発手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 432</span><br><a href="../articles/2026-12-07-40.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP スマート農業 土壌環境モニタリング 自動灌水 肥料制御 開発手法</a></li></ul></div></aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

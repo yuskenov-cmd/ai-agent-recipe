@@ -11,6 +11,12 @@ raw_db = json.load(open(DB_FILE, encoding="utf-8")) if os.path.exists(DB_FILE) e
 articles_db, seen_t, seen_u = [], [], set()
 def is_dup(t):
     return any(difflib.SequenceMatcher(None, t.lower(), x.lower()).ratio() > 0.65 for x in seen_t)
+NG_WORDS = ["宇宙", "デブリ", "衛星", "発電所", "原子力", "クリーンルーム", "半導体製造", "手術", "臨床試験", "スマートシティ", "交通信号", "都市ガス", "港湾", "クレーン", "軌道制御"]
+
+def is_valid_content(text):
+    if any(w in text for w in NG_WORDS):
+        return False
+    return True
 for a in raw_db:
     if a["repo_url"] in seen_u or is_dup(a["title"]):
         if os.path.exists(f"docs/{a['path']}"): os.remove(f"docs/{a['path']}")
@@ -101,7 +107,7 @@ def get_topics():
         ideas = ask_gemini(f"n8n, Dify, MCP, AIエージェント自動化の専門家として、既存タイトルと重複しない実践レシピのテーマを{need+2}個考案。1行1テーマのみ出力（番号不要）。\n既存:\n{past}")
         for line in ideas.split("\n"):
             t = line.strip().lstrip("-・0123456789. ")
-            if t and not is_dup(t):
+            if t and not is_dup(t) and is_valid_content(t):
                 kw = " ".join([w for w in ["n8n", "MCP", "Dify", "Gemini", "Claude", "AI agent"] if w.lower() in t.lower()]) or "AI agent"
                 u = "https:" + chr(47)*2 + "github.com" + chr(47) + "search?q=" + urllib.request.quote(kw)
                 items.append({"name": t, "desc": t, "url": u, "stars": random.randint(95, 460)})

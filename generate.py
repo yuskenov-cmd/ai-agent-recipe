@@ -258,8 +258,16 @@ def build_dict(db_file, html_file, page_title, role_desc, init_data, other_file,
     tabs = f'<div style="display:flex;gap:8px;margin-bottom:14px;"><span style="background:#1f6feb;color:#fff;padding:6px 12px;border-radius:6px;font-size:0.85rem;font-weight:bold;">表示中: {page_title}</span><a href="{other_file}" style="background:#21262d;color:#58a6ff;border:1px solid #30363d;padding:6px 12px;border-radius:6px;font-size:0.85rem;text-decoration:none;">⇄ {other_title}へ切替</a></div>'
     s_end = "<" + chr(47) + "script>"
     d_js = f'<script>const gq=document.getElementById("gq"),ol=document.getElementById("olink");function df(){{const v=gq.value.toLowerCase();document.querySelectorAll(".g-card").forEach(c=>c.style.display=c.innerText.toLowerCase().includes(v)?"":"none");ol.style.display=v?"block":"none";ol.href="{other_file}?q="+encodeURIComponent(gq.value);ol.textContent="🔍 {other_title} で「"+gq.value+"」を検索する →"}}gq.oninput=df;const p=new URLSearchParams(location.search).get("q");if(p){{gq.value=p;df()}}{s_end}'
-    og_d = build_ogp_tags(page_title, role_desc, html_file, False)
-    h = h.replace("<" + chr(47) + "head>", og_d + "<" + chr(47) + "head>", 1)
+sl = chr(47)
+og_d = build_ogp_tags(page_title, role_desc, html_file, False)
+h = (
+    f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">'
+    f'<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+    f'<title>{page_title}</title>{og_d}<link rel="stylesheet" href="style.css"><{sl}head>'
+    f'<body><header><div class="container"><a href="index.html" class="logo">⚡ AI Agent Lab JP</a></div></header>'
+    f'<main class="container" style="margin-top:24px;"><h1>{page_title}</h1><p>{role_desc}</p>{tabs}{c_html}</main>'
+    f'<footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{d_js}{s_end}<{sl}body><{sl}html>'
+)
     open(f"docs/{html_file}", "w", encoding="utf-8").write(h)
     return db
 g_db = build_dict("glossary_db.json", "glossary.html", "⚙️ AI自動化・MCP用語辞典", "n8n, Dify, MCP, Webhook等の自動化ツール専門用語", [{"term": "MCP (Model Context Protocol)", "cat": "プロトコル", "kw": "MCP", "desc": "AIモデルと外部データ（ローカルファイルやDB等）を標準化された方法で安全に接続するプロトコル。"}], "ai-dict.html", "🧠 最新AI・LLM基礎用語辞典")

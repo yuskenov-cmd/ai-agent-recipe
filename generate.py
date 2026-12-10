@@ -264,9 +264,9 @@ def build_dict(db_file, html_file, page_title, role_desc, init_data, other_file,
         f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">'
         f'<meta name="viewport" content="width=device-width, initial-scale=1.0">'
         f'<title>{page_title}</title>{og_d}<link rel="stylesheet" href="style.css"><{sl}head>'
-        f'<body><header><div class="container"><a href="index.html" class="logo">⚡ AI Agent Lab JP</a></div></header>'
-        f'<main class="container" style="margin-top:24px;"><h1>{page_title}</h1><p>{role_desc}</p>{tabs}{c_html}</main>'
-        f'<footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{d_js}{s_end}<{sl}body><{sl}html>'
+        f'<body><header><div class="container"><a href="index.html" class="logo">⚡ AI Agent Lab JP<{sl}a><{sl}div><{sl}header>'
+        f'<main class="container" style="margin-top:24px;"><h1>{page_title}<{sl}h1><p>{role_desc}<{sl}p>{tabs}{c_html}<{sl}main>'
+        f'<footer><div class="container">© 2026 AI Agent Lab JP | <a href="privacy.html" style="color:#8b949e;">プライバシーポリシー・運営者情報<{sl}a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLScLk33Z-mRRmnLTaGeNw6Wvbgsp-wcXWCmZgnZcE_xLmaPaRQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style="color:#8b949e;">お問い合わせ<{sl}a><{sl}div><{sl}footer>{d_js}{s_end}<{sl}body><{sl}html>'
     )
     open(f"docs/{html_file}", "w", encoding="utf-8").write(h)
     return db

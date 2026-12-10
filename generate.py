@@ -16,6 +16,44 @@ NG_WORDS = ["宇宙", "デブリ", "衛星", "発電所", "原子力", "クリ�
 
 def is_valid_content(text):
     return not any(w in text for w in NG_WORDS)
+def esc_attr(s):
+    return str(s).replace("&", "&amp;").replace('"', "&quot;")
+def build_ogp_tags(title, desc, rel_path="", is_article=False):
+    sl = chr(47)
+    u = f"{SITE_URL}{sl}{rel_path.lstrip(sl)}" if rel_path else f"{SITE_URL}{sl}"
+    og_type = "article" if is_article else "website"
+    t, d = esc_attr(title), esc_attr(desc[:120])
+    tags = [
+        f'<meta property="og:title" content="{t}">',
+        f'<meta property="og:description" content="{d}">',
+        f'<meta property="og:type" content="{og_type}">',
+        f'<meta property="og:url" content="{esc_attr(u)}">',
+    ]
+    return "".join(tags)
+def build_json_ld(title, date_str, url_str):
+    sl = chr(47)
+    data = {"@context": f"https:{sl*2}schema.org", "@type": "TechArticle"}
+    data.update({"headline": title, "datePublished": date_str, "url": url_str})
+    js = json.dumps(data, ensure_ascii=False)
+    return f'<script type="application{sl}ld+json">{js}<{sl}script>'
+def get_related_html(curr_title, curr_path, db, prefix="../"):
+    words = ["n8n", "mcp", "dify", "gemini", "claude", "webhook", "rag"]
+    hits = [w for w in words if w in curr_title.lower()]
+    pool = [x for x in db if x.get("path") != curr_path]
+    scored = []
+    for x in pool:
+        tl = x.get("title", "").lower()
+        sc = sum(1 for w in hits if w in tl)
+        scored.append((sc, x))
+    scored.sort(key=lambda pair: pair[0], reverse=True)
+    picks = [x for _, x in scored[:3]]
+    if not picks:
+        return ""
+    lis = "".join([
+        f'<li style="margin-bottom:8px;"><a href="{prefix}{x["path"]}" style="color:#58a6ff;text-decoration:none;">{esc_attr(x["title"])}</a></li>'
+        for x in picks
+    ])
+    return f'<div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;">{lis}</ul></div>'
 
 for a in raw_db:
     if a["repo_url"] in seen_u or is_dup(a["title"]) or not is_valid_content(a["title"]):
@@ -173,9 +211,14 @@ for repo in get_topics():
     m_cdn = "https:" + chr(47)*2 + "cdn.jsdelivr.net" + chr(47) + "npm" + chr(47) + "mermaid" + chr(47) + "dist" + chr(47) + "mermaid.min.js"
     m_js = f'<script src="{m_cdn}">{s_close}<script>mermaid.initialize({{startOnLoad:true,theme:"dark"}});{s_close}'
     h_head = f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{title} | AI Agent Lab JP</title><link rel="stylesheet" href="..' + chr(47) + 'style.css"></head>'
+    og_art = build_ogp_tags(title, repo["desc"], fname, True)
+    ld_art = build_json_ld(title, today, f"{SITE_URL}{chr(47)}{fname}")
+    h_head = h_head[:-7] + og_art + ld_art + h_head[-7:]
     idx_lnk = ".." + chr(47) + "index.html"
     h_body = f'<body><header><div class="container"><a href="{idx_lnk}" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: {today} | 🔥 注目度: {repo["stars"]}</div><h1>{title}</h1>'
     h_body += f'<div class="source-box">参照: <a href="{repo["url"]}" target="_blank" rel="noopener">{repo["name"]}</a></div>{body}{ad_block}{notice_html}<div class="back-link"><a href="{idx_lnk}">← 最新のAI自動化レシピ一覧へ戻る</a></div>{giscus_html}</main>{art_sidebar_html}</div>'
+    rel_art = get_related_html(title, fname, articles_db, ".." + chr(47))
+    h_body = h_body.replace(notice_html, rel_art + notice_html, 1)
     html = h_head + h_body + f'<footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{m_js}</body></html>'
     if not is_valid_content(title + body) or "<h2>" not in body or 'class="mermaid"' not in body:
         continue    
@@ -215,7 +258,8 @@ def build_dict(db_file, html_file, page_title, role_desc, init_data, other_file,
     tabs = f'<div style="display:flex;gap:8px;margin-bottom:14px;"><span style="background:#1f6feb;color:#fff;padding:6px 12px;border-radius:6px;font-size:0.85rem;font-weight:bold;">表示中: {page_title}</span><a href="{other_file}" style="background:#21262d;color:#58a6ff;border:1px solid #30363d;padding:6px 12px;border-radius:6px;font-size:0.85rem;text-decoration:none;">⇄ {other_title}へ切替</a></div>'
     s_end = "<" + chr(47) + "script>"
     d_js = f'<script>const gq=document.getElementById("gq"),ol=document.getElementById("olink");function df(){{const v=gq.value.toLowerCase();document.querySelectorAll(".g-card").forEach(c=>c.style.display=c.innerText.toLowerCase().includes(v)?"":"none");ol.style.display=v?"block":"none";ol.href="{other_file}?q="+encodeURIComponent(gq.value);ol.textContent="🔍 {other_title} で「"+gq.value+"」を検索する →"}}gq.oninput=df;const p=new URLSearchParams(location.search).get("q");if(p){{gq.value=p;df()}}{s_end}'
-    h = f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{page_title} | AI Agent Lab JP</title><link rel="stylesheet" href="style.css"></head><body><header><div class="container" style="display:flex;justify-content:space-between;"><a href="index.html" class="logo">⚡ AI Agent Lab JP</a><a href="index.html" style="color:#58a6ff;text-decoration:none;">← 記事一覧へ</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main style="flex:1;min-width:300px;"><h1 style="margin-top:0;font-size:1.4rem;">{page_title}（全{len(db)}語・自動更新）</h1>{tabs}<input id="gq" placeholder="🔍 リアルタイム検索..." style="width:100%;box-sizing:border-box;padding:12px;background:#0d1117;color:#f0f6fc;border:1px solid #58a6ff;border-radius:8px;margin-bottom:10px;"><a id="olink" href="{other_file}" style="display:none;background:#161b22;border:1px solid #58a6ff;color:#58a6ff;padding:10px;border-radius:6px;margin-bottom:16px;text-decoration:none;font-size:0.88rem;font-weight:bold;"></a><div id="glist">{c_html}</div></main>{sidebar_html}</div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{d_js}</body></html>'
+    og_d = build_ogp_tags(page_title, role_desc, html_file, False)
+    h = h.replace("<" + chr(47) + "head>", og_d + "<" + chr(47) + "head>", 1)
     open(f"docs/{html_file}", "w", encoding="utf-8").write(h)
     return db
 g_db = build_dict("glossary_db.json", "glossary.html", "⚙️ AI自動化・MCP用語辞典", "n8n, Dify, MCP, Webhook等の自動化ツール専門用語", [{"term": "MCP (Model Context Protocol)", "cat": "プロトコル", "kw": "MCP", "desc": "AIモデルと外部データ（ローカルファイルやDB等）を標準化された方法で安全に接続するプロトコル。"}], "ai-dict.html", "🧠 最新AI・LLM基礎用語辞典")
@@ -230,8 +274,17 @@ ui = '<div style="background:#161b22;padding:16px;border-radius:10px;border:1px 
 t_json = json.dumps(all_terms, ensure_ascii=False)
 s_end = "<" + chr(47) + "script>"
 js = f'<script>const TD={t_json},dh=document.getElementById("dhit"),q=document.getElementById("q"),l=document.getElementById("list"),cs=[...l.querySelectorAll(".card")],cnt=document.getElementById("cnt");function f(){{const v=q.value.toLowerCase();let n=0;cs.forEach(c=>{{const m=c.innerText.toLowerCase().includes(v);c.style.display=m?"":"none";if(m)n++}});cnt.textContent=n+"件";const hs=v?TD.filter(x=>(x.t+x.d).toLowerCase().includes(v)).slice(0,3):[];dh.style.display=hs.length?"block":"none";dh.innerHTML=hs.map(x=>`<a href="${{x.u}}" style="display:block;background:#0d1117;border-left:3px solid #58a6ff;padding:8px 10px;margin-bottom:6px;border-radius:4px;text-decoration:none;"><strong style="color:#58a6ff;font-size:0.85rem;">📖 用語解説: ${{x.t}}</strong><div style="color:#8b949e;font-size:0.8rem;">${{x.d}}</div></a>`).join("")}}q.oninput=f;document.querySelectorAll(".tb").forEach(b=>b.onclick=()=>{{q.value=b.dataset.t;f()}});document.getElementById("sN").onclick=()=>{{cs.sort((a,b)=>a.dataset.i-b.dataset.i).forEach(c=>l.appendChild(c))}};document.getElementById("sH").onclick=()=>{{cs.sort((a,b)=>b.dataset.s-a.dataset.s).forEach(c=>l.appendChild(c))}};const p=new URLSearchParams(location.search).get("q");if(p){{q.value=p;f()}}else{{f()}}{s_end}'
-
-open("docs/index.html", "w", encoding="utf-8").write(f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AI Agent Lab JP | 最新AIエージェント・自動化レシピ</title><link rel="stylesheet" href="style.css"></head><body><header><div class="container"><a href="index.html" class="logo">⚡ AI Agent Lab JP</a><p style="margin:6px 0 0;font-size:0.9rem;color:#8b949e;">海外の最新AIエージェント・n8n・MCP自動化ワークフローを毎日自動解析＆日本語化</p></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main style="flex:1;min-width:300px;">{ui}<div id="list">{cards}</div></main>{sidebar_html}</div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{js}</body></html>')
+sl = chr(47)
+idx_body = (
+    f'<body><header><div class="container"><a href="index.html" class="logo">⚡ AI Agent Lab JP</a>'
+    f'<p style="margin:6px 0 0;font-size:0.9rem;color:#8b949e;">海外の最新AIエージェント・n8n・MCP自動化ワークフローを毎日自動解析＆日本語化</p></div></header>'
+    f'<div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;">'
+    f'<main style="flex:1;min-width:300px;">{ui}<div id="list">{cards}</div></main>{sidebar_html}</div>'
+    f'<footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{js}<{sl}body><{sl}html>'
+)
+idx_og = build_ogp_tags("AI Agent Lab JP", "海外の最新AIエージェント・n8n・MCP自動化ワークフローを毎日自動解析＆日本語化", "", False)
+idx_h = f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AI Agent Lab JP | 最新AIエージェント・自動化レシピ</title>{idx_og}<link rel="stylesheet" href="style.css"><' + chr(47) + 'head>'</head>
+open("docs/index.html", "w", encoding="utf-8").write(idx_h + idx_body)
 
 urls = [f"<url><loc>{SITE_URL}/</loc></url>", f"<url><loc>{SITE_URL}/glossary.html</loc></url>", f"<url><loc>{SITE_URL}/ai-dict.html</loc></url>"] + [f"<url><loc>{SITE_URL}/{a['path']}</loc></url>" for a in articles_db]
 open("docs/sitemap.xml", "w", encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://sitemaps.org">' + "".join(urls) + "</urlset>")

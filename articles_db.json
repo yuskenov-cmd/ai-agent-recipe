@@ -1,5 +1,21 @@
 [
   {
+    "title": "Difyとn8nを活用したプロダクト仕様書からの自動テストシナリオ生成およびCI/CDパイプライン連携手法",
+    "date": "2026-12-10",
+    "stars": 326,
+    "repo_name": "Difyとn8nを活用したプロダクト仕様書からの自動テストシナリオ生成およびCI/CDパイプライン連携手法",
+    "repo_url": "https://github.com/search?q=n8n%20Dify",
+    "path": "articles/2026-12-10-21.html"
+  },
+  {
+    "title": "n8nとMCPを連携させたサプライチェーン在庫切れ予測と自動発注最適化エージェントの開発手法",
+    "date": "2026-12-10",
+    "stars": 455,
+    "repo_name": "n8nとMCPを連携させたサプライチェーン在庫切れ予測と自動発注最適化エージェントの開発手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-10-20.html"
+  },
+  {
     "title": "n8nとMCPを駆使したマルチクラウドコスト最適化および無駄リソース自動削減エージェントの開発手法",
     "date": "2026-12-10",
     "stars": 165,
@@ -22,14 +38,6 @@
     "repo_name": "Difyとn8nによる採用応募者レジュメの自動適合度判定と面接質問票自動作成AIエージェントの構築方法",
     "repo_url": "https://github.com/search?q=n8n%20Dify",
     "path": "articles/2026-12-10-22.html"
-  },
-  {
-    "title": "n8nとMCPを連携させた多言語請求書データ自動抽出と会計システム自動記帳エージェントの開発手法",
-    "date": "2026-12-10",
-    "stars": 348,
-    "repo_name": "n8nとMCPを連携させた多言語請求書データ自動抽出と会計システム自動記帳エージェントの開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-10-21.html"
   },
   {
     "title": "n8n MCP 予兆保全 スマートファクトリー 生産ライン 自動化 開発手法",

@@ -10,15 +10,15 @@ DB_FILE = "articles_db.json"
 raw_db = json.load(open(DB_FILE, encoding="utf-8")) if os.path.exists(DB_FILE) else []
 articles_db, seen_t, seen_u = [], [], set()
 def is_dup(t):
-    return any(difflib.SequenceMatcher(None, t.lower(), x.lower()).ratio() > 0.65 for x in seen_t)
-NG_WORDS = ["宇宙", "デブリ", "衛星", "発電所", "原子力", "クリーンルーム", "半導体製造", "手術", "臨床試験", "スマートシティ", "交通信号", "都市ガス", "港湾", "クレーン", "軌道制御"]
+    return any(difflib.SequenceMatcher(None, t.lower(), x.lower()).ratio() > 0.52 for x in seen_t)
+
+NG_WORDS = ["宇宙", "デブリ", "衛星", "発電所", "原子力", "クリーンルーム", "半導体製造", "手術", "臨床試験", "スマートシティ", "交通信号", "都市ガス", "港湾", "クレーン", "軌道制御", "農業", "土壌", "スマートグリッド", "蓄電池", "物流配送", "トラック配車", "金融取引", "反社", "アパレル", "テキスタイル"]
 
 def is_valid_content(text):
-    if any(w in text for w in NG_WORDS):
-        return False
-    return True
+    return not any(w in text for w in NG_WORDS)
+
 for a in raw_db:
-    if a["repo_url"] in seen_u or is_dup(a["title"]):
+    if a["repo_url"] in seen_u or is_dup(a["title"]) or not is_valid_content(a["title"]):
         if os.path.exists(f"docs/{a['path']}"): os.remove(f"docs/{a['path']}")
         continue
     seen_u.add(a["repo_url"])
@@ -177,6 +177,8 @@ for repo in get_topics():
     h_body = f'<body><header><div class="container"><a href="{idx_lnk}" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: {today} | 🔥 注目度: {repo["stars"]}</div><h1>{title}</h1>'
     h_body += f'<div class="source-box">参照: <a href="{repo["url"]}" target="_blank" rel="noopener">{repo["name"]}</a></div>{body}{ad_block}{notice_html}<div class="back-link"><a href="{idx_lnk}">← 最新のAI自動化レシピ一覧へ戻る</a></div>{giscus_html}</main>{art_sidebar_html}</div>'
     html = h_head + h_body + f'<footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{m_js}</body></html>'
+    if not is_valid_content(title + body) or "<h2>" not in body or 'class="mermaid"' not in body:
+        continue    
     open(f"docs/{fname}", "w", encoding="utf-8").write(html)
     articles_db.insert(0, {"title": title, "date": today, "stars": repo["stars"], "repo_name": repo["name"], "repo_url": repo["url"], "path": fname})
 

@@ -147,9 +147,15 @@ for a in articles_db:
 
 today = datetime.datetime.now().strftime("%Y-%m-%d")
 for repo in get_topics():
-    p_txt = f"AI自動化メディア編集長として技術解説記事を作成。テーマ:{repo['name']}\n概要:{repo['desc']}\n参照元URL:{repo['url']}\n"
-    p_txt += "1行目に検索キーワード入り日本語タイトルのみ(#不要)。2行目以降にHTMLタグ(<h2><h3><p><ul><li><blockquote><pre><code>)のみで本文出力(<html><body>```不要)。\n"
-    p_txt += "構成:①解決できる課題②技術的な仕組み③具体的な導入手順④まとめ⑤最後に<h2>📚 出典・参考情報</h2>を作り、参照元の概要を<blockquote>で引用しつつ<a href=\"" + repo['url'] + "\" target=\"_blank\" rel=\"noopener\">公式リポジトリ・関連ドキュメント</a>への出典リンクを必ず明記すること。"
+    p_txt = "あなたは優秀なAI自動化エンジニア兼テクニカルライターです。\n"
+    p_txt += f"テーマ:{repo['name']}\n概要:{repo['desc']}\n参照元URL:{repo['url']}\n"
+    p_txt += "1行目に検索キーワード入り日本語タイトルのみ(<h2>不要)。2行目以降にHTMLタグ(<h2><h3><p><ul><li><blockquote><pre><code><div>)のみで本文出力(<html><body>```不要)。\n"
+    p_txt += "【厳守ルール】1.現実的なユースケース:架空システムや大規模インフラ制御は禁止。個人やDX担当者がPCやVPS上でn8nとMCP等で再現できる実務自動化(Slack通知,Notion整理,GitHub連携等)に限定。\n"
+    p_txt += "2.コード精度:設定ファイル(YAML/JSON)やコマンドは必ず<pre><code>で囲み、YAMLは適切な改行と半角スペース2つのインデントを厳守。\n"
+    p_txt += "3.図解:システムの仕組みやデータフローはテキスト矢印ではなく必ず <div class=\"mermaid\">graph TD ... </div> 形式でフローチャートを記述。\n"
+    p_txt += "4.一次情報:「出典・参考情報」には提供された参照元URLとタイトルのみ正確に記載し、推測で別リンクを作らないこと。\n"
+    p_txt += "構成:<h2>① 解決できる課題</h2><h2>② 技術的な仕組み</h2>(Mermaid図解と解説)<h2>③ 具体的な導入手順</h2>(コピペで動くdocker-compose.ymlやノード設定)<h2>④ まとめ</h2>\n"
+    p_txt += f"最後に <h2>📚 出典・参考情報</h2> を作り、参照元の概要を<blockquote>で引用しつつ <a href=\"{repo['url']}\" target=\"_blank\" rel=\"noopener\">{repo['name']}</a> への出典リンクを必ず明記すること。"
     raw = ask_gemini(p_txt)
     t_line, _, body = raw.partition("\n")
     title = t_line.replace("#", "").strip()
@@ -157,7 +163,10 @@ for repo in get_topics():
     fname = f"articles/{today}-{len(articles_db)+1}.html"
     ad_block = get_ad_html(random.randint(1, 2), title)
     notice_html = '<div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div>'
-    html = f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{title} | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: {today} | 🔥 注目度: {repo["stars"]}</div><h1>{title}</h1><div class="source-box">参照: <a href="{repo["url"]}" target="_blank" rel="noopener">{repo["name"]}</a></div>{body}{ad_block}{notice_html}<div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div>{giscus_html}</main>{art_sidebar_html}</div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer></body></html>'
+    s_close = "<" + chr(47) + "script>"
+    m_cdn = "https:" + chr(47)*2 + "cdn.jsdelivr.net" + chr(47) + "npm" + chr(47) + "mermaid" + chr(47) + "dist" + chr(47) + "mermaid.min.js"
+    m_js = f'<script src="{m_cdn}">{s_close}<script>mermaid.initialize({{startOnLoad:true,theme:"dark"}});{s_close}'
+    html = f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{title} | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: {today} | 🔥 注目度: {repo["stars"]}</div><h1>{title}</h1><div class="source-box">参照: <a href="{repo["url"]}" target="_blank" rel="noopener">{repo["name"]}</a></div>{body}{ad_block}{notice_html}<div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div>{giscus_html}</main>{art_sidebar_html}</div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{m_js}</body></html>"""
     open(f"docs/{fname}", "w", encoding="utf-8").write(html)
     articles_db.insert(0, {"title": title, "date": today, "stars": repo["stars"], "repo_name": repo["name"], "repo_url": repo["url"], "path": fname})
 

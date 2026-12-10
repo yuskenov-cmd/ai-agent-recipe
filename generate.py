@@ -260,13 +260,13 @@ def build_dict(db_file, html_file, page_title, role_desc, init_data, other_file,
     d_js = f'<script>const gq=document.getElementById("gq"),ol=document.getElementById("olink");function df(){{const v=gq.value.toLowerCase();document.querySelectorAll(".g-card").forEach(c=>c.style.display=c.innerText.toLowerCase().includes(v)?"":"none");ol.style.display=v?"block":"none";ol.href="{other_file}?q="+encodeURIComponent(gq.value);ol.textContent="🔍 {other_title} で「"+gq.value+"」を検索する →"}}gq.oninput=df;const p=new URLSearchParams(location.search).get("q");if(p){{gq.value=p;df()}}{s_end}'
 sl = chr(47)
 og_d = build_ogp_tags(page_title, role_desc, html_file, False)
-h = (
-    f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">'
-    f'<meta name="viewport" content="width=device-width, initial-scale=1.0">'
-    f'<title>{page_title}</title>{og_d}<link rel="stylesheet" href="style.css"><{sl}head>'
-    f'<body><header><div class="container"><a href="index.html" class="logo">⚡ AI Agent Lab JP</a></div></header>'
-    f'<main class="container" style="margin-top:24px;"><h1>{page_title}</h1><p>{role_desc}</p>{tabs}{c_html}</main>'
-    f'<footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{d_js}{s_end}<{sl}body><{sl}html>'
+    h = (
+        f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">'
+        f'<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+        f'<title>{page_title}</title>{og_d}<link rel="stylesheet" href="style.css"><{sl}head>'
+        f'<body><header><div class="container"><a href="index.html" class="logo">⚡ AI Agent Lab JP</a></div></header>'
+        f'<main class="container" style="margin-top:24px;"><h1>{page_title}</h1><p>{role_desc}</p>{tabs}{c_html}</main>'
+        f'<footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{d_js}{s_end}<{sl}body><{sl}html>'
     )
     open(f"docs/{html_file}", "w", encoding="utf-8").write(h)
     return db

@@ -1,5 +1,21 @@
 [
   {
+    "title": "Dify、n8n、MCPを活用したレガシーシステム向け自然言語SQLクエリ発行および自動レポーティング基盤の構築手法",
+    "date": "2026-12-10",
+    "stars": 201,
+    "repo_name": "Difyとn8n、MCPを統合したレガシーシステム向け自然言語SQLクエリ発行・自動レポーティング基盤の作り方",
+    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
+    "path": "articles/2026-12-10-21.html"
+  },
+  {
+    "title": "n8nとMCPを活用したグローバル多言語マーケティングコンテンツの自動生成・CMS一括配信システムの構築手法",
+    "date": "2026-12-10",
+    "stars": 159,
+    "repo_name": "n8nとMCPを用いたグローバル多言語マーケティングコンテンツの自動生成・CMS一括配信システムの開発手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-10-20.html"
+  },
+  {
     "title": "Difyとn8nを活用したプロダクト仕様書からの自動テストシナリオ生成およびCI/CDパイプライン連携手法",
     "date": "2026-12-10",
     "stars": 326,
@@ -16,28 +32,12 @@
     "path": "articles/2026-12-10-20.html"
   },
   {
-    "title": "n8nとMCPを駆使したマルチクラウドコスト最適化および無駄リソース自動削減エージェントの開発手法",
-    "date": "2026-12-10",
-    "stars": 165,
-    "repo_name": "n8nとMCPを駆使したマルチクラウドコスト最適化および無駄リソース自動削減エージェントの開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-10-20.html"
-  },
-  {
     "title": "DifyとMCPを活用した競合他社の特許・商標自動監視と知財侵害リスク判定AIエージェントの構築手法",
     "date": "2026-12-10",
     "stars": 212,
     "repo_name": "DifyとMCPを活用した競合他社の特許・商標自動監視と知財侵害リスク判定AIエージェントの構築手法",
     "repo_url": "https://github.com/search?q=MCP%20Dify",
     "path": "articles/2026-12-10-23.html"
-  },
-  {
-    "title": "Difyとn8nによる採用応募者レジュメの自動適合度判定と面接質問票自動作成AIエージェントの構築方法",
-    "date": "2026-12-10",
-    "stars": 250,
-    "repo_name": "Difyとn8nによる採用応募者レジュメの自動適合度判定と面接質問票自動作成AIエージェントの構築方法",
-    "repo_url": "https://github.com/search?q=n8n%20Dify",
-    "path": "articles/2026-12-10-22.html"
   },
   {
     "title": "n8n MCP 予兆保全 スマートファクトリー 生産ライン 自動化 開発手法",

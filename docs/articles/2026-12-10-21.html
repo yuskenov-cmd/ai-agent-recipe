@@ -1,141 +1,90 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Difyとn8nを活用したプロダクト仕様書からの自動テストシナリオ生成およびCI/CDパイプライン連携手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-10 | 🔥 注目度: 326</div><h1>Difyとn8nを活用したプロダクト仕様書からの自動テストシナリオ生成およびCI/CDパイプライン連携手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20Dify" target="_blank" rel="noopener">Difyとn8nを活用したプロダクト仕様書からの自動テストシナリオ生成およびCI/CDパイプライン連携手法</a></div><h2>① 解決できる課題</h2>
-<p>プロダクト開発現場において、仕様書の変更に追従したテストシナリオの作成と維持には多大な工数がかかります。また、CI/CDパイプラインへのテスト組み込みが手動で行われている場合、リリース前の品質担保にボトルネックが生じます。</p>
-<p>本記事では、個人開発者や企業のDX担当者が、手元のPCや軽量なVPS環境（Docker）上で「Dify」と「n8n」を連携させ、Notion等にあるプロダクト仕様書からLLMを活用して自動でテストシナリオ（JSON）を生成し、GitHubのCI/CDパイプライン（GitHub Actions）と連携して自動実行する実務的な自動化手法を解説します。</p>
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Dify、n8n、MCPを活用したレガシーシステム向け自然言語SQLクエリ発行および自動レポーティング基盤の構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Dify、n8n、MCPを活用したレガシーシステム向け自然言語SQLクエリ発行および自動レポーティング基盤の構築手法"><meta property="og:description" content="Difyとn8n、MCPを統合したレガシーシステム向け自然言語SQLクエリ発行・自動レポーティング基盤の作り方"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-10-21.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dify、n8n、MCPを活用したレガシーシステム向け自然言語SQLクエリ発行および自動レポーティング基盤の構築手法", "datePublished": "2026-12-10", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-10-21.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-10 | 🔥 注目度: 201</div><h1>Dify、n8n、MCPを活用したレガシーシステム向け自然言語SQLクエリ発行および自動レポーティング基盤の構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP%20Dify" target="_blank" rel="noopener">Difyとn8n、MCPを統合したレガシーシステム向け自然言語SQLクエリ発行・自動レポーティング基盤の作り方</a></div><h2>① 解決できる課題</h2>
+<p>多くの現場に残るレガシーシステム（オンプレミス環境の古いデータベースなど）では、データ抽出を行うために複雑なSQLを直接記述する必要があり、非エンジニアや業務担当者が迅速にデータ活用できないという課題があります。また、定例レポートの作成に多大な手作業の時間が割かれているケースも少なくありません。</p>
+<p>本記事では、AIオーケストレーションツールの「Dify」、ワークフロー自動化の「n8n」、そしてModel Context Protocol（MCP）を統合し、ユーザーがSlackなどのチャット上で自然言語で質問するだけで、レガシーDBから安全にデータを取得し、自動で整形されたレポートを生成・通知する実践的な基盤の作り方を解説します。これにより、インフラ改修を行わずに既存システムのモダンなAI活用を実現します。</p>
 
 <h2>② 技術的な仕組み</h2>
-<p>本システムは、仕様書の更新をトリガーにn8nが起動し、DifyのワークフローAPI経由で高度なテキスト解析・テストケース生成を行い、生成されたテストコードをGitHubリポジトリへ自動コミットすることでCI/CDパイプラインを起動します。</p>
-<div class="mermaid">graph TD
-    A[Notion: 仕様書更新] -->|Webhook| B[n8n: ワークフロー]
-    B -->|APIリクエスト| C[Dify: テストシナリオ生成LLM]
-    C -->|テストJSON返却| B
-    B -->|GitHub API| D[GitHub: テストファイル自動コミット]
-    D -->|Push Trigger| E[GitHub Actions: CI/CD実行]
+<p>本基盤は、Difyがユーザーの自然言語入力を解釈し、MCP（Model Context Protocol）サーバーを介してセキュアにレガシーDBへのSQL発行・取得を行い、その結果をn8nワークフローが受け取ってNotionやSlackへ自動レポート配信するアーキテクチャを採用しています。</p>
+<div class="mermaid">
+graph TD
+    User([ユーザー]) -->|Slackで自然言語の質問| Dify[Dify Agent]
+    Dify -->|MCPプロトコル経由| MCPServer[MCP SQL Server]
+    MCPServer -->|安全なSQL実行| LegacyDB[(レガシーDB)]
+    LegacyDB -->|クエリ結果| MCPServer
+    MCPServer -->|JSONデータ| Dify
+    Dify -->|レポートデータ送信| n8n[n8n Webhook]
+    n8n -->|自動整形| Notion[(Notion / Slack)]
+    Notion --> User
 </div>
-<p>データフローとしては、まずNotionの仕様書ページが更新された際にn8nへWebhookが飛びます。n8nはDifyのAPIを呼び出し、LLMに仕様書を読み込ませて網羅的なテストシナリオ（JestやPyTest形式など）を出力させます。その後、n8nのGitHubノードを使用して生成されたコードを指定リポジトリにプッシュし、GitHub Actionsによるテストの自動実行を実現します。</p>
+<p>DifyはLLMの推論能力を活用して自然言語を適切なSQLに変換し、MCPサーバーが不正なクエリをブロックすることでレガシー環境のセキュリティを担保します。さらに、n8nが非同期でのバッチ処理や外部ツール（Notion、Slack、Googleスプレッドシートなど）への連携を担うことで、堅牢かつ柔軟な自動レポーティングパイプラインが完成します。</p>
 
 <h2>③ 具体的な導入手順</h2>
-<p>ローカル環境（PC）またはVPS上でDocker Composeを用いて、n8nおよび必要な環境を構築します。Difyはクラウド版（Dify.ai）またはローカルのDocker版を利用することを想定しています。</p>
-<p>以下は、n8nを立ち上げるための<code>docker-compose.yml</code>のサンプルです。</p>
-<pre><code>version: &#39;3.8&#39;
+<p>PCやVPS上でDocker Composeを用いて、Dify、n8n、MCP連携基盤を構築する手順を説明します。以下の設定ファイルを準備してください。</p>
 
-volumes:
-  n8n_storage:
-  db_storage:
+<h3>1. Docker Compose環境の構築</h3>
+<p>プロジェクトディレクトリを作成し、<code>docker-compose.yml</code>を配置します。YAMLファイルのインデントは半角スペース2つで統一しています。</p>
+<pre><code>version: '3.8'
 
 services:
-  postgres:
-    image: postgres:15-alpine
-    container_name: postgres
-    restart: always
-    environment:
-      - POSTGRES_USER=n8n
-      - POSTGRES_PASSWORD=n8n_password
-      - POSTGRES_DB=n8n
-    volumes:
-      - db_storage:/var/lib/postgresql/data
-    healthcheck:
-      test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U n8n -d n8n&quot;]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
   n8n:
-    image: nsi/n8n:latest
-    container_name: n8n
+    image: n8nio/n8n:latest
+    container_name: n8n-automation
     restart: always
     ports:
-      - &quot;5678:5678&quot;
+      - "5678:5678"
     environment:
-      - DB_TYPE=postgresdb
-      - DB_POSTGRES_HOST=postgres
-      - DB_POSTGRES_PORT=5432
-      - DB_POSTGRES_USER=n8n
-      - DB_POSTGRES_PASSWORD=n8n_password
-      - DB_POSTGRES_DATABASE=n8n
-      - WEBHOOK_URL=http://localhost:5678/
+      - N8N_ENCRYPTION_KEY=your-secure-encryption-key
     volumes:
-      - n8n_storage:/home/node/.n8n
-    depends_on:
-      postgres:
-        condition: service_healthy
+      - n8n_data:/home/node/.n8n
+
+  dify-api:
+    image: langgenius/dify-api:latest
+    container_name: dify-api
+    restart: always
+    ports:
+      - "5001:5001"
+    environment:
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=postgres
+      - DB_DATABASE=dify
+    volumes:
+      - dify_data:/app/api/storage
+
+volumes:
+  n8n_data:
+  dify_data:
 </code></pre>
-<p>上記のファイルを保存した後、以下のコマンドでコンテナを起動します。</p>
-<pre><code>docker compose up -d
-</code></pre>
-<p>次に、n8nのワークフロー設定を行います。以下のJSON設定は、Webhookを受信してDify APIを叩き、GitHubへファイルを保存するフローの骨子です。</p>
+
+<h3>2. MCPサーバーとデータベース接続設定</h3>
+<p>レガシーDB（例: PostgreSQLやMySQL）に安全に接続するためのMCP設定を行います。以下のJSONファイルをMCPクライアント（Dify側）に読み込ませます。</p>
 <pre><code>{
-  &quot;nodes&quot;: [
-    {
-      &quot;parameters&quot;: {},
-      &quot;name&quot;: &quot;Webhook&quot;,
-      &quot;type&quot;: &quot;n8n-nodes-base.webhook&quot;,
-      &quot;typeVersion&quot;: 1,
-      &quot;position&quot;: [250, 300],
-      &quot;webhookId&quot;: &quot;specification-update&quot;
-    },
-    {
-      &quot;parameters&quot;: {
-        &quot;url&quot;: &quot;https://api.dify.ai/v1/workflows/run&quot;,
-        &quot;method&quot;: &quot;POST&quot;,
-        &quot;authentication&quot;: &quot;predefinedCredentialType&quot;,
-        &quot;nodeCredentialType&quot;: &quot;httpHeaderAuth&quot;,
-        &quot;options&quot;: {}
-      },
-      &quot;name&quot;: &quot;Dify API&quot;,
-      &quot;type&quot;: &quot;n8n-nodes-base.httpRequest&quot;,
-      &quot;typeVersion&quot;: 4.2,
-      &quot;position&quot;: [450, 300]
-    }
-  ],
-  &quot;connections&quot;: {
-    &quot;Webhook&quot;: {
-      &quot;main&quot;: [
-        [
-          {
-            &quot;node&quot;: &quot;Dify API&quot;,
-            &quot;type&quot;: &quot;main&quot;,
-            &quot;index&quot;: 0
-          }
-        ]
+  "mcpServers": {
+    "legacy-db": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "postgresql://read_user:password@legacy-db-host:5432/production_db"
       ]
     }
   }
 }
 </code></pre>
-<p>最後に、GitHub Actions側で受け取ったテストコードを実行するワークフロー（<code>.github/workflows/test.yml</code>）の記述例です。</p>
-<pre><code>name: Automated Test Pipeline
 
-on:
-  push:
-    branches:
-      - main
-    paths:
-      - &#39;tests/generated/**&#39;
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: &#39;20&#39;
-
-      - name: Install Dependencies
-        run: npm install
-
-      - name: Run Generated Tests
-        run: npm test
+<h3>3. n8nワークフローの設定</h3>
+<p>n8n上でWebhookノードを作成し、Difyからのデータを受け取ってNotionやSlackへ出力するワークフローを構築します。WebhookのJSONペイロード構造の例は以下の通りです。</p>
+<pre><code>{
+  "report_title": "週次売上レポート",
+  "generated_at": "2023-10-27T10:00:00Z",
+  "query_result": [
+    { "category": "A", "sales": 120000 },
+    { "category": "B", "sales": 95000 }
+  ]
+}
 </code></pre>
 
 <h2>④ まとめ</h2>
-<p>Difyとn8nを組み合わせることで、仕様書の更新からテストシナリオの生成、そしてGitHubを通じたCI/CDパイプラインの実行までを完全に自動化することが可能です。これにより、手動によるテストケース作成の漏れを防ぎ、開発サイクルの高速化とプロダクト品質の継続的な担保を実現できます。ぜひ、ご自身の開発環境やVPS上で構築を試してみてください。</p>
+<p>本記事では、Dify、n8n、MCPを統合してレガシーシステム向けの自然言語SQLクエリ発行および自動レポーティング基盤を構築する方法を解説しました。大掛かりなシステム改修を行わずとも、オープンソースの強力なツール群を組み合わせることで、非エンジニアでも安全にデータを引き出し、業務効率化やDXを加速させることが可能です。ぜひ手元の環境で構築を試してみてください。</p>
 
 <h2>📚 出典・参考情報</h2>
-<blockquote>
-  Difyとn8nを活用したプロダクト仕様書からの自動テストシナリオ生成およびCI/CDパイプライン連携手法に関するGitHub上の検索結果および関連リポジトリ群。
-</blockquote>
-<p><a href="https://github.com/search?q=n8n%20Dify" target="_blank" rel="noopener">Difyとn8nを活用したプロダクト仕様書からの自動テストシナリオ生成およびCI/CDパイプライン連携手法</a></p><div class="ad-box"><p class="ad-label">RECOMMENDED INFRASTRUCTURE / PR</p><h4>🚀 24時間稼働のAIエージェント基盤なら「ミライサーバー VPS」</h4><p>このn8nワークフローやWebhook連携をPCを閉じたまま24時間自動稼働させるには、常時起動の専用サーバーが必須です。 初期費用0円・月額605円〜、2週間の無料トライアルですぐに検証できます。</p><div style="margin:14px 0;"><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" target="_blank" rel="nofollow noopener"><img src="https://image.moshimo.com/af-img/0437/000000060627.png" style="max-width:100%;height:auto;border-radius:8px;"></a></div><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" class="ad-btn" target="_blank" rel="nofollow noopener">【2週間無料】ミライサーバーVPSで環境を作る →</a><img src="https://i.moshimo.com/af/i/impression?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" width="1" height="1" style="border:none;"></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;"><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;"><img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;"><h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3><p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p><p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p><a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a><a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a></div><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;"><h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3><ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 470</span><br><a href="../articles/2026-12-05-6.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">MCP (Model Context Protocol) とは？ローカルファイルとAIを連携させる実践ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 458</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 454</span><br><a href="../articles/2026-12-05-14.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPの連携によるGitHubリポジトリ自動コードレビュー手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 405</span><br><a href="../articles/2026-12-06-18.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 404</span><br><a href="../articles/2026-12-06-16.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPの連携によるクラウドインフラ監視と自動障害復旧エージェントの実践ガイド</a></li></ul></div></aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>
+<blockquote>GitHub上の検索結果より、n8n、MCP、Difyを組み合わせた最新の自動化ソリューションやインテグレーション事例に関するリポジトリ群を参照しています。</blockquote>
+<p><a href="https://github.com/search?q=n8n%20MCP%20Dify" target="_blank" rel="noopener">Difyとn8n、MCPを統合したレガシーシステム向け自然言語SQLクエリ発行・自動レポーティング基盤の作り方</a></p><div class="ad-box"><p class="ad-label">RECOMMENDED INFRASTRUCTURE / PR</p><h4>🚀 24時間稼働のAIエージェント基盤なら「ミライサーバー VPS」</h4><p>このn8nワークフローやWebhook連携をPCを閉じたまま24時間自動稼働させるには、常時起動の専用サーバーが必須です。 初期費用0円・月額605円〜、2週間の無料トライアルですぐに検証できます。</p><div style="margin:14px 0;"><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" target="_blank" rel="nofollow noopener"><img src="https://image.moshimo.com/af-img/0437/000000060627.png" style="max-width:100%;height:auto;border-radius:8px;"></a></div><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" class="ad-btn" target="_blank" rel="nofollow noopener">【2週間無料】ミライサーバーVPSで環境を作る →</a><img src="https://i.moshimo.com/af/i/impression?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" width="1" height="1" style="border:none;"></div><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-05-10.html" style="color:#58a6ff;text-decoration:none;">n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-10-20.html" style="color:#58a6ff;text-decoration:none;">n8nとMCPを活用したグローバル多言語マーケティングコンテンツの自動生成・CMS一括配信システムの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-10-20.html" style="color:#58a6ff;text-decoration:none;">n8nとMCPを連携させたサプライチェーン在庫切れ予測と自動発注最適化エージェントの開発手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;"><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;"><img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;"><h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3><p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p><p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p><a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a><a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a></div><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;"><h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3><ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 470</span><br><a href="../articles/2026-12-05-6.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">MCP (Model Context Protocol) とは？ローカルファイルとAIを連携させる実践ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 458</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 455</span><br><a href="../articles/2026-12-10-20.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを連携させたサプライチェーン在庫切れ予測と自動発注最適化エージェントの開発手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 454</span><br><a href="../articles/2026-12-05-14.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPの連携によるGitHubリポジトリ自動コードレビュー手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 405</span><br><a href="../articles/2026-12-06-18.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法</a></li></ul></div></aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

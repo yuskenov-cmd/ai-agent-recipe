@@ -258,8 +258,8 @@ def build_dict(db_file, html_file, page_title, role_desc, init_data, other_file,
     tabs = f'<div style="display:flex;gap:8px;margin-bottom:14px;"><span style="background:#1f6feb;color:#fff;padding:6px 12px;border-radius:6px;font-size:0.85rem;font-weight:bold;">表示中: {page_title}</span><a href="{other_file}" style="background:#21262d;color:#58a6ff;border:1px solid #30363d;padding:6px 12px;border-radius:6px;font-size:0.85rem;text-decoration:none;">⇄ {other_title}へ切替</a></div>'
     s_end = "<" + chr(47) + "script>"
     d_js = f'<script>const gq=document.getElementById("gq"),ol=document.getElementById("olink");function df(){{const v=gq.value.toLowerCase();document.querySelectorAll(".g-card").forEach(c=>c.style.display=c.innerText.toLowerCase().includes(v)?"":"none");ol.style.display=v?"block":"none";ol.href="{other_file}?q="+encodeURIComponent(gq.value);ol.textContent="🔍 {other_title} で「"+gq.value+"」を検索する →"}}gq.oninput=df;const p=new URLSearchParams(location.search).get("q");if(p){{gq.value=p;df()}}{s_end}'
-sl = chr(47)
-og_d = build_ogp_tags(page_title, role_desc, html_file, False)
+    sl = chr(47)
+    og_d = build_ogp_tags(page_title, role_desc, html_file, False)
     h = (
         f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">'
         f'<meta name="viewport" content="width=device-width, initial-scale=1.0">'

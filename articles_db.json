@@ -1,5 +1,21 @@
 [
   {
+    "title": "Dify、n8n、MCPを活用した採用面談音声のリアルタイム解析とオンボーディングタスク自動発行基盤の開発手法",
+    "date": "2026-12-10",
+    "stars": 167,
+    "repo_name": "Dify、n8n、MCPを活用した採用面談音声のリアルタイム解析とオンボーディングタスク自動発行基盤の開発手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
+    "path": "articles/2026-12-10-22.html"
+  },
+  {
+    "title": "n8nとMCPを活用した貿易書類OCR解析とサプライチェーン在庫・発注自動最適化システムの構築手法",
+    "date": "2026-12-10",
+    "stars": 280,
+    "repo_name": "n8nとMCPを活用した貿易書類OCR解析とサプライチェーン在庫・発注自動最適化システムの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-10-21.html"
+  },
+  {
     "title": "Dify、n8n、MCPを活用したレガシーシステム向け自然言語SQLクエリ発行および自動レポーティング基盤の構築手法",
     "date": "2026-12-10",
     "stars": 201,
@@ -22,14 +38,6 @@
     "repo_name": "Difyとn8nを活用したプロダクト仕様書からの自動テストシナリオ生成およびCI/CDパイプライン連携手法",
     "repo_url": "https://github.com/search?q=n8n%20Dify",
     "path": "articles/2026-12-10-21.html"
-  },
-  {
-    "title": "n8nとMCPを連携させたサプライチェーン在庫切れ予測と自動発注最適化エージェントの開発手法",
-    "date": "2026-12-10",
-    "stars": 455,
-    "repo_name": "n8nとMCPを連携させたサプライチェーン在庫切れ予測と自動発注最適化エージェントの開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-10-20.html"
   },
   {
     "title": "DifyとMCPを活用した競合他社の特許・商標自動監視と知財侵害リスク判定AIエージェントの構築手法",

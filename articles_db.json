@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCPを活用した物流配送ルートリアルタイム最適化とトラック配車指示自動化基盤の開発手法",
+    "date": "2026-12-10",
+    "stars": 450,
+    "repo_name": "n8nとMCPを活用した物流配送ルートリアルタイム最適化とトラック配車指示自動化基盤の開発手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-10-35.html"
+  },
+  {
+    "title": "Difyとn8n、MCPを活用した高度金融取引モニタリングとAML・反社スクリーニング自動化AIエージェント構築手法",
+    "date": "2026-12-10",
+    "stars": 450,
+    "repo_name": "Difyとn8n、MCPを活用した高度金融取引モニタリングとAML・反社スクリーニング自動化AIエージェント構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
+    "path": "articles/2026-12-10-34.html"
+  },
+  {
     "title": "n8nとMCPを活用した国際通関書類の自動作成およびHSコード最適判定・関税計算基盤の構築手法",
     "date": "2026-12-09",
     "stars": 330,
@@ -12,22 +28,6 @@
     "date": "2026-12-09",
     "stars": 355,
     "repo_name": "Dify、n8n、MCPを活用した特許先行技術調査と特許侵害リスク自動判定AIエージェント構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
-    "path": "articles/2026-12-09-34.html"
-  },
-  {
-    "title": "n8nとMCPで構築するBIM/CIMデータ連動型安全リスク診断と施工計画修正自動化基盤の開発手法",
-    "date": "2026-12-09",
-    "stars": 151,
-    "repo_name": "n8nとMCPを活用した建設現場のBIM/CIMデータ連動型安全リスク診断と施工計画修正自動化基盤の開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-09-35.html"
-  },
-  {
-    "title": "Dify、n8n、MCPを活用した次世代アンチマネーロンダリング（AML）異常取引検知とSTR自動作成エージェント構築手法",
-    "date": "2026-12-09",
-    "stars": 417,
-    "repo_name": "Difyとn8n、MCPを活用したアンチマネーロンダリング（AML）異常取引検知と疑わしい取引の届出（STR）自動作成エージェント構築手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
     "path": "articles/2026-12-09-34.html"
   },

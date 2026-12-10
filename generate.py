@@ -267,7 +267,7 @@ h = (
     f'<body><header><div class="container"><a href="index.html" class="logo">⚡ AI Agent Lab JP</a></div></header>'
     f'<main class="container" style="margin-top:24px;"><h1>{page_title}</h1><p>{role_desc}</p>{tabs}{c_html}</main>'
     f'<footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{d_js}{s_end}<{sl}body><{sl}html>'
-)
+    )
     open(f"docs/{html_file}", "w", encoding="utf-8").write(h)
     return db
 g_db = build_dict("glossary_db.json", "glossary.html", "⚙️ AI自動化・MCP用語辞典", "n8n, Dify, MCP, Webhook等の自動化ツール専門用語", [{"term": "MCP (Model Context Protocol)", "cat": "プロトコル", "kw": "MCP", "desc": "AIモデルと外部データ（ローカルファイルやDB等）を標準化された方法で安全に接続するプロトコル。"}], "ai-dict.html", "🧠 最新AI・LLM基礎用語辞典")

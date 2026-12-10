@@ -283,7 +283,14 @@ idx_body = (
     f'<footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{js}<{sl}body><{sl}html>'
 )
 idx_og = build_ogp_tags("AI Agent Lab JP", "海外の最新AIエージェント・n8n・MCP自動化ワークフローを毎日自動解析＆日本語化", "", False)
-idx_h = f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AI Agent Lab JP | 最新AIエージェント・自動化レシピ</title>{idx_og}<link rel="stylesheet" href="style.css"><' + chr(47) + 'head>'</head>
+sl = chr(47)
+idx_h = (
+    f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">'
+    f'<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+    f'<title>AI Agent Lab JP | 最新AIエージェント・自動化レシピ</title>{idx_og}'
+    f'<link rel="stylesheet" href="style.css"><{sl}head>'
+)
+
 open("docs/index.html", "w", encoding="utf-8").write(idx_h + idx_body)
 
 urls = [f"<url><loc>{SITE_URL}/</loc></url>", f"<url><loc>{SITE_URL}/glossary.html</loc></url>", f"<url><loc>{SITE_URL}/ai-dict.html</loc></url>"] + [f"<url><loc>{SITE_URL}/{a['path']}</loc></url>" for a in articles_db]

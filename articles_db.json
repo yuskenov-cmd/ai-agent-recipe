@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCPを活用したレガシーシステムからモダンクラウドへのデータベース移行および整合性検証自動化手法",
+    "date": "2026-12-10",
+    "stars": 278,
+    "repo_name": "n8nとMCPを活用したレガシーシステムからモダンクラウドへのデータベース移行および整合性検証自動化手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-10-22.html"
+  },
+  {
+    "title": "Difyとn8n、MCPを活用したマルチモーダル製品マニュアル自動生成と多言語ドキュメント同期基盤の構築手法",
+    "date": "2026-12-10",
+    "stars": 208,
+    "repo_name": "Difyとn8n、MCPを活用したマルチモーダル製品マニュアル自動生成と多言語ドキュメント同期基盤の構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
+    "path": "articles/2026-12-10-21.html"
+  },
+  {
     "title": "Dify、n8n、MCPを活用した採用面談音声のリアルタイム解析とオンボーディングタスク自動発行基盤の開発手法",
     "date": "2026-12-10",
     "stars": 167,
@@ -14,22 +30,6 @@
     "repo_name": "n8nとMCPを活用した貿易書類OCR解析とサプライチェーン在庫・発注自動最適化システムの構築手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP",
     "path": "articles/2026-12-10-21.html"
-  },
-  {
-    "title": "Dify、n8n、MCPを活用したレガシーシステム向け自然言語SQLクエリ発行および自動レポーティング基盤の構築手法",
-    "date": "2026-12-10",
-    "stars": 201,
-    "repo_name": "Difyとn8n、MCPを統合したレガシーシステム向け自然言語SQLクエリ発行・自動レポーティング基盤の作り方",
-    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
-    "path": "articles/2026-12-10-21.html"
-  },
-  {
-    "title": "n8nとMCPを活用したグローバル多言語マーケティングコンテンツの自動生成・CMS一括配信システムの構築手法",
-    "date": "2026-12-10",
-    "stars": 159,
-    "repo_name": "n8nとMCPを用いたグローバル多言語マーケティングコンテンツの自動生成・CMS一括配信システムの開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-10-20.html"
   },
   {
     "title": "Difyとn8nを活用したプロダクト仕様書からの自動テストシナリオ生成およびCI/CDパイプライン連携手法",

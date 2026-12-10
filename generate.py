@@ -268,8 +268,8 @@ h = (
     f'<main class="container" style="margin-top:24px;"><h1>{page_title}</h1><p>{role_desc}</p>{tabs}{c_html}</main>'
     f'<footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{d_js}{s_end}<{sl}body><{sl}html>'
 )
-open(f"docs/{html_file}", "w", encoding="utf-8").write(h)
-return db
+    open(f"docs/{html_file}", "w", encoding="utf-8").write(h)
+    return db
 g_db = build_dict("glossary_db.json", "glossary.html", "⚙️ AI自動化・MCP用語辞典", "n8n, Dify, MCP, Webhook等の自動化ツール専門用語", [{"term": "MCP (Model Context Protocol)", "cat": "プロトコル", "kw": "MCP", "desc": "AIモデルと外部データ（ローカルファイルやDB等）を標準化された方法で安全に接続するプロトコル。"}], "ai-dict.html", "🧠 最新AI・LLM基礎用語辞典")
 a_db = build_dict("ai_dict_db.json", "ai-dict.html", "🧠 最新AI・LLM基礎用語辞典", "LLM, RAG, トークン, マルチモーダル, 推論モデル等のAI基礎・トレンド用語", [{"term": "RAG (検索拡張生成)", "cat": "技術", "kw": "ナレッジ", "desc": "社内文書やDBから関連情報を検索して回答を生成し、AIの誤情報（ハルシネーション）を防ぐ技術。"}], "glossary.html", "⚙️ AI自動化・MCP用語辞典")
 all_terms = [{"t": x["term"], "d": x["desc"], "u": "glossary.html?q=" + x["term"]} for x in g_db] + [{"t": x["term"], "d": x["desc"], "u": "ai-dict.html?q=" + x["term"]} for x in a_db]

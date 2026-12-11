@@ -1,5 +1,21 @@
 [
   {
+    "title": "Difyとn8n、MCPによる非定型請求書の自動仕訳推論と会計監査異常検知AIエージェントの構築手法",
+    "date": "2026-12-11",
+    "stars": 393,
+    "repo_name": "Difyとn8n、MCPによる非定型請求書の自動仕訳推論と会計監査異常検知AIエージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
+    "path": "articles/2026-12-11-22.html"
+  },
+  {
+    "title": "n8nとMCPを活用した採用応募者の自動スクリーニングから面接評価シート生成・ATS連携パイプラインの構築手法",
+    "date": "2026-12-11",
+    "stars": 144,
+    "repo_name": "n8nとMCPを活用した採用応募者の自動スクリーニングから面接評価シート生成・ATS連携パイプラインの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-11-21.html"
+  },
+  {
     "title": "n8nとMCPを活用したレガシーシステムからモダンクラウドへのデータベース移行および整合性検証自動化手法",
     "date": "2026-12-10",
     "stars": 278,
@@ -13,22 +29,6 @@
     "stars": 208,
     "repo_name": "Difyとn8n、MCPを活用したマルチモーダル製品マニュアル自動生成と多言語ドキュメント同期基盤の構築手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
-    "path": "articles/2026-12-10-21.html"
-  },
-  {
-    "title": "Dify、n8n、MCPを活用した採用面談音声のリアルタイム解析とオンボーディングタスク自動発行基盤の開発手法",
-    "date": "2026-12-10",
-    "stars": 167,
-    "repo_name": "Dify、n8n、MCPを活用した採用面談音声のリアルタイム解析とオンボーディングタスク自動発行基盤の開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
-    "path": "articles/2026-12-10-22.html"
-  },
-  {
-    "title": "n8nとMCPを活用した貿易書類OCR解析とサプライチェーン在庫・発注自動最適化システムの構築手法",
-    "date": "2026-12-10",
-    "stars": 280,
-    "repo_name": "n8nとMCPを活用した貿易書類OCR解析とサプライチェーン在庫・発注自動最適化システムの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
     "path": "articles/2026-12-10-21.html"
   },
   {

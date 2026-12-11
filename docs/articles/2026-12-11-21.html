@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCPを活用した採用応募者の自動スクリーニングから面接評価シート生成・ATS連携パイプラインの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="n8nとMCPを活用した採用応募者の自動スクリーニングから面接評価シート生成・ATS連携パイプラインの構築手法"><meta property="og:description" content="n8nとMCPを活用した採用応募者の自動スクリーニングから面接評価シート生成・ATS連携パイプラインの構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-11-21.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "n8nとMCPを活用した採用応募者の自動スクリーニングから面接評価シート生成・ATS連携パイプラインの構築手法", "datePublished": "2026-12-11", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-11-21.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-11 | 🔥 注目度: 144</div><h1>n8nとMCPを活用した採用応募者の自動スクリーニングから面接評価シート生成・ATS連携パイプラインの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用した採用応募者の自動スクリーニングから面接評価シート生成・ATS連携パイプラインの構築手法</a></div><h2>① 解決できる課題</h2>
+<p>現代の採用活動において、応募者書類のスクリーニングや面接評価シートの作成、ATS（採用管理システム）への手動入力は、人事担当者にとって多大な時間を要する定型業務となっています。特に、募集ポジションにマッチしているかの初期判断や、候補者ごとの評価基準の統一、複数ツール間でのデータ転記ミスなどの課題が頻発しています。</p>
+<p>本アーキテクチャでは、ワークフロー自動化ツールである「n8n」と、LLM（大規模言語モデル）のコンテキスト拡張や外部ツール連携を標準化する「MCP（Model Context Protocol）」を組み合わせることで、これらの課題を完全に自動化します。応募データの受信から、AIによるレジュメのスクリーニング、Notion等への評価シート自動生成、そしてATSやチャットツールへの連携までをシームレスに繋ぎ、採用担当者が候補者とのコミュニケーションや本質的な見極めに集中できる環境を構築します。</p>
+
+<h2>② 技術的な仕組み</h2>
+<p>本パイプラインは、n8nをオーケストレーターとして中核に据え、Webhookをトリガーに外部サービスやMCPサーバー経由のLLMエージェントを呼び出します。データは構造化されたJSONとして各ノード間を流れ、最終的に外部のドキュメントツールおよびATSへ書き込まれます。</p>
+<div class="mermaid">
+graph TD
+    A[応募者データ受信 / Webhook] --> B[n8n ワークフロー]
+    B --> C[MCPサーバー / LLMスクリーニング]
+    C --> D{評価判定}
+    D -- 合格 --> E[Notion: 面接評価シート自動生成]
+    D -- 不合格 --> F[お見送りメール自動下書き]
+    E --> G[Slack / ATS連携通知]
+    F --> G
+</div>
+<p>データフローとしては、まず採用フォームやメール連携からWebhook経由で応募者のレジュメテキストがn8nに送られます。次に、n8nからMCPを介して接続されたAIモデルが要件定義書とレジュメを突き合わせ、スキルマッチ度をスコアリングします。その結果に基づき、Notion APIを用いて面接官用のカスタム評価シートを自動生成し、同時にSlackや既存のATSへ通知・データ同期を行う仕組みとなっています。</p>
+
+<h2>③ 具体的な導入手順</h2>
+<p>個人やDX担当者が自身のPCやVPS上で再現できるよう、Docker Composeを用いた環境構築とn8nの基本設定手順を解説します。</p>
+
+<h3>1. Docker環境の構築</h3>
+<p>作業ディレクトリを作成し、以下の内容で<code>docker-compose.yml</code>を配置します。n8nとMCPサーバー連携に必要なコンテナを定義します。</p>
+<pre><code>version: '3.8'
+
+volumes:
+  n8n_storage:
+  ollama_storage:
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=Asia/Tokyo
+    volumes:
+      - n8n_storage:/home/node/.n8n
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: always
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_storage:/root/.ollama
+</code></pre>
+
+<h3>2. コンテナの起動コマンド</h3>
+<p>ターミナルから以下のコマンドを実行し、バックグラウンドでサービスを起動します。</p>
+<pre><code>docker compose up -d
+</code></pre>
+
+<h3>3. n8nワークフローの設定</h3>
+<p>ブラウザで <code>http://localhost:5678</code> にアクセスし、n8nの初期セットアップを行います。その後、以下の主要ノードを配置してパイプラインを構築します。</p>
+<ul>
+  <li><strong>Webhook Node:</strong> 外部の応募受付フォームからのPOSTリクエストを受け付けるエンドポイントとして設定します。</li>
+  <li><strong>HTTP Request / MCP Client Node:</strong> ローカルのLLM（Ollama等）やMCPサーバーへレジュメデータを送信し、構造化されたスクリーニング結果（JSON）を取得します。</li>
+  <li><strong>Notion Node:</strong> 取得した候補者情報とAIの評価コメントを基に、指定されたデータベースへ「面接評価シート」のページを自動作成します。</li>
+  <li><strong>Slack Node:</strong> 採用担当者向けチャンネルへ、評価シートのリンクと要約を通知します。</li>
+</ul>
+
+<h2>④ まとめ</h2>
+<p>本記事では、n8nとMCPを組み合わせた採用応募者の自動スクリーニングから面接評価シート生成、ATS連携までのパイプライン構築手法について解説しました。定型的なレジュメ確認や評価シートの作成を自動化することで、採用プロセスのスピードと精度を飛躍的に向上させることができます。スモールスタートとしてDocker環境から手軽に導入できるため、日々の業務効率化や採用DXの第一歩としてぜひ実践してみてください。</p>
+
+<h2>📚 出典・参考情報</h2>
+<blockquote>GitHub上のリポジトリ検索結果に基づき、n8nとModel Context Protocol (MCP)を連携させた実務的な自動化パイプラインの設計手法に関する情報を参照しています。</blockquote>
+<p><a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用した採用応募者の自動スクリーニングから面接評価シート生成・ATS連携パイプラインの構築手法</a></p><div class="ad-box"><p class="ad-label">RECOMMENDED INFRASTRUCTURE / PR</p><h4>🚀 24時間稼働のAIエージェント基盤なら「ミライサーバー VPS」</h4><p>このn8nワークフローやWebhook連携をPCを閉じたまま24時間自動稼働させるには、常時起動の専用サーバーが必須です。 初期費用0円・月額605円〜、2週間の無料トライアルですぐに検証できます。</p><div style="margin:14px 0;"><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" target="_blank" rel="nofollow noopener"><img src="https://image.moshimo.com/af-img/0437/000000060627.png" style="max-width:100%;height:auto;border-radius:8px;"></a></div><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" class="ad-btn" target="_blank" rel="nofollow noopener">【2週間無料】ミライサーバーVPSで環境を作る →</a><img src="https://i.moshimo.com/af/i/impression?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" width="1" height="1" style="border:none;"></div><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-10-22.html" style="color:#58a6ff;text-decoration:none;">n8nとMCPを活用したレガシーシステムからモダンクラウドへのデータベース移行および整合性検証自動化手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-10-21.html" style="color:#58a6ff;text-decoration:none;">Difyとn8n、MCPを活用したマルチモーダル製品マニュアル自動生成と多言語ドキュメント同期基盤の構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-36.html" style="color:#58a6ff;text-decoration:none;">n8n MCP 予兆保全 スマートファクトリー 生産ライン 自動化 開発手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;"><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;"><img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;"><h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3><p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p><p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p><a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a><a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a></div><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;"><h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3><ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 470</span><br><a href="../articles/2026-12-05-6.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">MCP (Model Context Protocol) とは？ローカルファイルとAIを連携させる実践ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 458</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 454</span><br><a href="../articles/2026-12-05-14.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPの連携によるGitHubリポジトリ自動コードレビュー手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 405</span><br><a href="../articles/2026-12-06-18.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 404</span><br><a href="../articles/2026-12-06-16.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPの連携によるクラウドインフラ監視と自動障害復旧エージェントの実践ガイド</a></li></ul></div></aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

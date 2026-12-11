@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCPを活用した製造・購買部門向け代替部品自動選定と複数サプライヤー一括見積もり交渉エージェントの開発手法",
+    "date": "2026-12-11",
+    "stars": 369,
+    "repo_name": "n8nとMCPを活用した製造・購買部門向け代替部品自動選定と複数サプライヤー一括見積もり交渉エージェントの開発手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-11-22.html"
+  },
+  {
+    "title": "n8nとMCPで実現するCloudTrail・SIEMログのリアルタイム不審挙動検知と不正IAMアカウント自動一時凍結パイプライン",
+    "date": "2026-12-11",
+    "stars": 95,
+    "repo_name": "n8nとMCPによるCloudTrail・SIEMログのリアルタイム不審挙動検知と不正IAMアカウント自動一時凍結パイプラインの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-11-21.html"
+  },
+  {
     "title": "Difyとn8n、MCPによる非定型請求書の自動仕訳推論と会計監査異常検知AIエージェントの構築手法",
     "date": "2026-12-11",
     "stars": 393,
@@ -14,22 +30,6 @@
     "repo_name": "n8nとMCPを活用した採用応募者の自動スクリーニングから面接評価シート生成・ATS連携パイプラインの構築手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP",
     "path": "articles/2026-12-11-21.html"
-  },
-  {
-    "title": "n8nとMCPを活用したレガシーシステムからモダンクラウドへのデータベース移行および整合性検証自動化手法",
-    "date": "2026-12-10",
-    "stars": 278,
-    "repo_name": "n8nとMCPを活用したレガシーシステムからモダンクラウドへのデータベース移行および整合性検証自動化手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-10-22.html"
-  },
-  {
-    "title": "Difyとn8n、MCPを活用したマルチモーダル製品マニュアル自動生成と多言語ドキュメント同期基盤の構築手法",
-    "date": "2026-12-10",
-    "stars": 208,
-    "repo_name": "Difyとn8n、MCPを活用したマルチモーダル製品マニュアル自動生成と多言語ドキュメント同期基盤の構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
-    "path": "articles/2026-12-10-21.html"
   },
   {
     "title": "Difyとn8nを活用したプロダクト仕様書からの自動テストシナリオ生成およびCI/CDパイプライン連携手法",

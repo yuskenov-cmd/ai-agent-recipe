@@ -1,5 +1,13 @@
 [
   {
+    "title": "n8nとMCPを活用したM&A候補企業スクリーニングと財務デューデリジェンス資料の自動収集・統合手法",
+    "date": "2026-12-12",
+    "stars": 183,
+    "repo_name": "n8nとMCPを活用したM&A候補企業スクリーニングと財務デューデリジェンス資料の自動収集・統合手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-12-21.html"
+  },
+  {
     "title": "n8nとMCP連携によるECマルチチャネル競合価格自動追跡と動的価格設定の自動化手法",
     "date": "2026-12-12",
     "stars": 417,
@@ -12,22 +20,6 @@
     "date": "2026-12-12",
     "stars": 231,
     "repo_name": "DifyとMCPを活用した特許データベース検索と先行技術比較レポートの自動生成エージェント構築手法",
-    "repo_url": "https://github.com/search?q=MCP%20Dify",
-    "path": "articles/2026-12-12-21.html"
-  },
-  {
-    "title": "n8nとMCPを活用した応募者履歴書のスキル自動マッチングと構造化面接質問セット自動作成手法",
-    "date": "2026-12-12",
-    "stars": 321,
-    "repo_name": "n8nとMCPを活用した応募者履歴書のスキル自動マッチングと構造化面接質問セット自動作成手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-12-22.html"
-  },
-  {
-    "title": "DifyとMCP（Model Context Protocol）を活用した営業商談の文字起こしデータからのSFA自動入力とパーソナライズ提案書自動生成の実装手法",
-    "date": "2026-12-12",
-    "stars": 369,
-    "repo_name": "DifyとMCP連携による営業商談文字起こしからのSFA自動入力とパーソナライズ提案書自動生成手法",
     "repo_url": "https://github.com/search?q=MCP%20Dify",
     "path": "articles/2026-12-12-21.html"
   },

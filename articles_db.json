@@ -1,27 +1,27 @@
 [
   {
+    "title": "n8nとMCPを活用した競合他社の決算短信・有価証券報告書からの自動KPI抽出と財務比較レポート作成手法",
+    "date": "2026-12-12",
+    "stars": 416,
+    "repo_name": "n8nとMCPによる競合他社の決算短信・有価証券報告書からの自動KPI抽出と財務比較レポート作成手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-12-22.html"
+  },
+  {
+    "title": "DifyとMCPを活用した契約書リスク自動検知および修正条文・交渉方針の自動生成エージェント構築手法",
+    "date": "2026-12-12",
+    "stars": 434,
+    "repo_name": "DifyとMCPを活用した契約書リスク自動検知および修正条文・交渉方針の自動生成エージェント構築手法",
+    "repo_url": "https://github.com/search?q=MCP%20Dify",
+    "path": "articles/2026-12-12-21.html"
+  },
+  {
     "title": "n8nとMCPを活用したサプライチェーン遅延リスクのリアルタイム予測と代替調達・配送ルート自動選定エージェントの構築手法",
     "date": "2026-12-12",
     "stars": 454,
     "repo_name": "n8nとMCPを活用したサプライチェーン遅延リスクのリアルタイム予測と代替調達・配送ルート自動選定エージェントの構築手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP",
     "path": "articles/2026-12-12-22.html"
-  },
-  {
-    "title": "n8nとMCPによる契約書差分からの潜在リスク抽出と法務交渉修正案自動生成AIエージェントの構築手法",
-    "date": "2026-12-12",
-    "stars": 207,
-    "repo_name": "n8nとMCPによる契約書差分からの潜在リスク抽出と法務交渉修正案自動生成AIエージェントの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-12-21.html"
-  },
-  {
-    "title": "n8nとMCPを活用した勤怠・業務ログからのバーンアウト予兆検知と1on1アジェンダ自動作成エージェントの構築手法",
-    "date": "2026-12-12",
-    "stars": 418,
-    "repo_name": "n8nとMCPを活用した勤怠・業務ログからのバーンアウト予兆検知と1on1アジェンダ自動作成エージェントの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-12-21.html"
   },
   {
     "title": "Difyとn8n、MCPによる非定型請求書の自動仕訳推論と会計監査異常検知AIエージェントの構築手法",

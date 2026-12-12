@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCP連携によるECマルチチャネル競合価格自動追跡と動的価格設定の自動化手法",
+    "date": "2026-12-12",
+    "stars": 417,
+    "repo_name": "n8nとMCP連携によるECマルチチャネルの競合価格自動追跡と動的価格設定（ダイナミックプライシング）実行手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-12-22.html"
+  },
+  {
+    "title": "DifyとMCPを活用した特許データベース検索と先行技術比較レポートの自動生成エージェント構築手法",
+    "date": "2026-12-12",
+    "stars": 231,
+    "repo_name": "DifyとMCPを活用した特許データベース検索と先行技術比較レポートの自動生成エージェント構築手法",
+    "repo_url": "https://github.com/search?q=MCP%20Dify",
+    "path": "articles/2026-12-12-21.html"
+  },
+  {
     "title": "n8nとMCPを活用した応募者履歴書のスキル自動マッチングと構造化面接質問セット自動作成手法",
     "date": "2026-12-12",
     "stars": 321,
@@ -12,22 +28,6 @@
     "date": "2026-12-12",
     "stars": 369,
     "repo_name": "DifyとMCP連携による営業商談文字起こしからのSFA自動入力とパーソナライズ提案書自動生成手法",
-    "repo_url": "https://github.com/search?q=MCP%20Dify",
-    "path": "articles/2026-12-12-21.html"
-  },
-  {
-    "title": "n8nとMCPを活用した競合他社の決算短信・有価証券報告書からの自動KPI抽出と財務比較レポート作成手法",
-    "date": "2026-12-12",
-    "stars": 416,
-    "repo_name": "n8nとMCPによる競合他社の決算短信・有価証券報告書からの自動KPI抽出と財務比較レポート作成手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-12-22.html"
-  },
-  {
-    "title": "DifyとMCPを活用した契約書リスク自動検知および修正条文・交渉方針の自動生成エージェント構築手法",
-    "date": "2026-12-12",
-    "stars": 434,
-    "repo_name": "DifyとMCPを活用した契約書リスク自動検知および修正条文・交渉方針の自動生成エージェント構築手法",
     "repo_url": "https://github.com/search?q=MCP%20Dify",
     "path": "articles/2026-12-12-21.html"
   },

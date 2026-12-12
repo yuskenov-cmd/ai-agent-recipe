@@ -179,7 +179,7 @@ art_sidebar_html = (
     '<a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a></div>'
     '<div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">'
     '<h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3>'
-    f'<ul style="list-style:none;padding:0;margin:0;">{art_rank}</ul></div>art_sidebar_html = (
+f'<ul style="list-style:none;padding:0;margin:0;">{art_rank}</ul></div>'
         '<aside class="sidebar" style="width:310px;flex-shrink:0;">'
         '<div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">'
         '<img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;">'

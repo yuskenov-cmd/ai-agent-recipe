@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCPを活用したサプライチェーン遅延リスクのリアルタイム予測と代替調達・配送ルート自動選定エージェントの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="n8nとMCPを活用したサプライチェーン遅延リスクのリアルタイム予測と代替調達・配送ルート自動選定エージェントの構築手法"><meta property="og:description" content="n8nとMCPを活用したサプライチェーン遅延リスクのリアルタイム予測と代替調達・配送ルート自動選定エージェントの構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-12-22.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "n8nとMCPを活用したサプライチェーン遅延リスクのリアルタイム予測と代替調達・配送ルート自動選定エージェントの構築手法", "datePublished": "2026-12-12", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-12-22.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-12 | 🔥 注目度: 454</div><h1>n8nとMCPを活用したサプライチェーン遅延リスクのリアルタイム予測と代替調達・配送ルート自動選定エージェントの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用したサプライチェーン遅延リスクのリアルタイム予測と代替調達・配送ルート自動選定エージェントの構築手法</a></div><h2>① 解決できる課題</h2>
+<p>近年、悪天候や交通障害、サプライヤーの突発的なトラブルによるサプライチェーンの遅延リスクが増大しています。中小企業のDX担当者やEC事業者において、これらの遅延を手動で監視し、代替となる仕入先や配送ルートを即座に選定・手配するのは膨大な工数がかかり、対応の遅れが機会損失や顧客満足度の低下に直結します。</p>
+<p>本手法を導入することで、PCやVPS上で動作するオープンソースの自動化ツール「n8n」と、AIモデルが外部ツールを標準化されたプロトコルで呼び出す「MCP（Model Context Protocol）」を組み合わせた自律型エージェントを構築できます。これにより、以下の課題を自動で解決できます。</p>
+<ul>
+  <li><strong>リアルタイムの遅延リスク検知：</strong>外部気象・交通情報MCPから定期的にデータを取得し、自社物流への影響をLLMがリアルタイム予測。</li>
+  <li><strong>代替案の即時選定：</strong>遅延が予測される場合、Notion等で管理している代替サプライヤーデータベースおよびルート検索MCPから最適な代替プランを自動算出。</li>
+  <li><strong>担当者への即時通知とDB更新：</strong>決定された代替案をSlackへ詳細通知し、同時にNotionのステータスを自動更新して運用フローをシームレスに完結。</li>
+</ul>
+
+<h2>② 技術的な仕組み</h2>
+<p>n8nのAI Agentノードを中心に、MCP（Model Context Protocol）を通じて外部のデータソース（気象・交通API）および内部データソース（Notion上のサプライヤー情報・在庫DB）を標準インターフェースとして接続します。LLMは取得した状況を分析し、リスクスコアが閾値を超えた場合に自動で代替調達先と配送ルートを選定・実行します。</p>
+
+<div class="mermaid">
+graph TD
+    A[タイマートリガー / 定時実行] --> B[n8n AI Agentノード]
+    B --> C[MCP: 気象・運行リスク取得]
+    B --> D[MCP: Notion仕入先・在庫DB]
+    C -->|気象・遅延情報| B
+    D -->|仕入先・拠点リスト| B
+    B --> E{遅延リスクの評価}
+    E -->|リスク低| F[ログ記録・正常終了]
+    E -->|リスク高| G[MCP: 代替ルート・納期計算]
+    G -->|最適代替案| B
+    B --> H[Slackノード: アラート＆代替案通知]
+    B --> I[Notionノード: 発注ステータス更新]
+</div>
+
+<p>n8n内のAI Agentノードは、MCPサーバー経由で複数のツールを自律的に呼び出します。気象リスクの検出から代替ルートの計算、社内ツールへの共有までを1つのワークフロー内で完結させます。</p>
+
+<h2>③ 具体的な導入手順</h2>
+
+<h3>1. Docker Composeによる環境構築</h3>
+<p>VPSまたはローカルPC上にn8nおよびMCP実行環境を起動するための <code>docker-compose.yml</code> を作成します。以下のコードをコピーし、任意のディレクトリに配置して実行します。</p>
+
+<pre><code>version: '3.8'
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n_mcp_agent
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - NODE_FUNCTION_ALLOW_BUILTIN=*
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
+</code></pre>
+
+<p>ターミナルで以下のコマンドを実行してコンテナを立ち上げます。</p>
+
+<pre><code>docker-compose up -d</code></pre>
+
+<h3>2. MCPサーバーの設定とn8nツール接続</h3>
+<p>n8nからMCP経由で気象・物流データやNotionデータベースを読み込むため、n8nの「HTTP Request Tool」または「Custom Tool」としてMCPエンドポイントを登録します。以下はn8nのAI Agentノードにセットするシステムプロンプトの例です。</p>
+
+<pre><code>あなたはサプライチェーンのリスク管理エージェントです。
+以下の手順を実行してください：
+
+1. 指定された配送ルートおよび調達拠点の気象・遅延情報をMCPツールを使って取得してください。
+2. 遅延リスク（降水・降雪・交通規制等）が確認された場合、Notionの「代替サプライヤーマスター」から最も納期の早い代替先を検索してください。
+3. 最適な代替案と予測される影響時間をまとめ、Slackの #supply-chain-alerts チャンネルに通知してください。
+4. Notion上の該当注文ステータスを「遅延警戒・代替確認中」に更新してください。
+</code></pre>
+
+<h3>3. Slack通知フォーマットの設定</h3>
+<p>n8nのSlackノードでは、LLMが出力した解決案を以下の構文（JSON構造）で送信するように設定します。</p>
+
+<pre><code>{
+  "channel": "#supply-chain-alerts",
+  "text": "⚠️ *サプライチェーン遅延アラート*",
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "⚠️ *サプライチェーン遅延アラート*\n*対象拠点:* 東京第1物流センター\n*リスク原因:* 台風接近による高速道路通行止め\n*代替調達先:* 大阪第2倉庫（追加リードタイム: +6時間）\n*推奨アクション:* 代替配送ルートBへの即時変更"
+      }
+    }
+  ]
+}
+</code></pre>
+
+<h2>④ まとめ</h2>
+<p>n8nとMCPを組み合わせることで、従来は大がかりな企業向けSCMシステムが必要だった「サプライチェーン遅延リスクの予測と代替選定」を、個人やDX担当者レベルの軽量なインフラで構築できるようになります。定期的なデータ監視からAIによるリスク判断、チームへのSlack通知、Notionデータベースの自動更新までを一気通貫で自動化し、サプライチェーンのレジリエンスを大幅に向上させることが可能です。</p>
+
+<h2>📚 出典・参考情報</h2>
+<blockquote>n8nの自動化ワークフローとModel Context Protocol (MCP) を連携させ、外部APIやデータベースを活用したAIエージェント構築に関するリポジトリおよび開発リソースの一覧。</blockquote>
+<p><a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用したサプライチェーン遅延リスクのリアルタイム予測と代替調達・配送ルート自動選定エージェントの構築手法</a></p><div class="ad-box"><p class="ad-label">RECOMMENDED INFRASTRUCTURE / PR</p><h4>🚀 24時間稼働のAIエージェント基盤なら「ミライサーバー VPS」</h4><p>このn8nワークフローやWebhook連携をPCを閉じたまま24時間自動稼働させるには、常時起動の専用サーバーが必須です。 初期費用0円・月額605円〜、2週間の無料トライアルですぐに検証できます。</p><div style="margin:14px 0;"><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" target="_blank" rel="nofollow noopener"><img src="https://image.moshimo.com/af-img/0437/000000060627.png" style="max-width:100%;height:auto;border-radius:8px;"></a></div><a href="https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" class="ad-btn" target="_blank" rel="nofollow noopener">【2週間無料】ミライサーバーVPSで環境を作る →</a><img src="https://i.moshimo.com/af/i/impression?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627" width="1" height="1" style="border:none;"></div><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-12-21.html" style="color:#58a6ff;text-decoration:none;">n8nとMCPによる契約書差分からの潜在リスク抽出と法務交渉修正案自動生成AIエージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-12-21.html" style="color:#58a6ff;text-decoration:none;">n8nとMCPを活用した勤怠・業務ログからのバーンアウト予兆検知と1on1アジェンダ自動作成エージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-11-22.html" style="color:#58a6ff;text-decoration:none;">Difyとn8n、MCPによる非定型請求書の自動仕訳推論と会計監査異常検知AIエージェントの構築手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;"><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;"><img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;"><h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3><p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p><p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p><a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a><a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a></div><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;"><h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3><ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 470</span><br><a href="../articles/2026-12-05-6.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">MCP (Model Context Protocol) とは？ローカルファイルとAIを連携させる実践ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 458</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 454</span><br><a href="../articles/2026-12-05-14.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPの連携によるGitHubリポジトリ自動コードレビュー手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 418</span><br><a href="../articles/2026-12-12-21.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを活用した勤怠・業務ログからのバーンアウト予兆検知と1on1アジェンダ自動作成エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 405</span><br><a href="../articles/2026-12-06-18.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法</a></li></ul></div></aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

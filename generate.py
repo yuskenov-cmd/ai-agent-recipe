@@ -69,38 +69,38 @@ for a in raw_db:
     articles_db.append(a)
 existing_urls = seen_u
 existing_titles = seen_t
-    def get_ad_html(choice, topic=""):
-        t = topic.lower()
-        if "n8n" in t or "webhook" in t:
-            hook = "このn8nワークフローやWebhook連携をPCを閉じたまま24時間自動稼働させるには、常時起動の専用サーバーが必須です。"
-        elif "mcp" in t or "claude" in t:
-            hook = "MCPサーバーや自律型AIエージェントをローカルPCの負荷なく安定稼働させるなら、高速VPS環境の導入が最適です。"
-        elif "dify" in t:
-            hook = "Difyの社内ナレッジボットやAIアプリを安全にチーム・外部へ公開するなら、独自ドメイン対応の高速サーバーが不可欠です。"
-        else:
-            hook = "この記事で解説したAIエージェント・自動化レシピを24時間365日自動で動かし続けるための推奨インフラ環境です。"
-        if choice == 1:
-            url = "https://af.moshimo.com/af/c/click?a_id=5962685&p_id=2540&pc_id=5631&pl_id=61325"
-            img = "https://image.moshimo.com/af-img/1762/000000061325.png"
-            imp = "https://i.moshimo.com/af/i/impression?a_id=5962685&p_id=2540&pc_id=5631&pl_id=61325"
-            title = "🚀 24時間稼働のAIエージェント基盤なら「ConoHa VPS」"
-            desc = f"{hook} 初期費用0円・時間課金/月額プランで思い立ったときにすぐVPS環境を立ち上げられます。"
-            btn = "【公式サイト】ConoHa VPSの詳細を見る →"
-        elif choice == 2:
-            url = "https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627"
-            img = "https://image.moshimo.com/af-img/0437/000000060627.png"
-            imp = "https://i.moshimo.com/af/i/impression?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627"
-            title = "⚡ 24時間稼働のAIエージェント基盤なら「ミライサーバー VPS」"
-            desc = f"{hook} 初期費用0円・月額605円〜、2週間の無料トライアルですぐに検証できます。"
-            btn = "【2週間無料】ミライサーバーVPSで環境を作る →"
-        else:
-            url = "https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528"
-            img = "https://image.moshimo.com/af-img/0045/000000002528.gif"
-            imp = "https://i.moshimo.com/af/i/impression?a_id=5962686&p_id=110&pc_id=110&pl_id=2528"
-            title = "🌐 AIボット・自動化メディアの高速公開なら「お名前.com サーバー」"
-            desc = f"{hook} 初期費用無料・月額最大2ヶ月無料＆独自ドメイン実質0円で低コスト構築が可能です。"
-            btn = "【最大2ヶ月無料】お名前.com サーバーの詳細を見る →"
-    return f'<div class="ad-box"><p class="ad-label">RECOMMENDED INFRASTRUCTURE / PR</p><h4>{title}</h4><p>{desc}</p><div style="margin:14px 0;"><a href="{url}" target="_blank" rel="nofollow noopener"><img src="{img}" style="max-width:100%;height:auto;border-radius:8px;"></a></div><a href="{url}" class="ad-btn" target="_blank" rel="nofollow noopener">{btn}</a><img src="{imp}" width="1" height="1" style="border:none;"></div>'
+def get_ad_html(choice, topic=""):
+    t = topic.lower()
+    if "n8n" in t or "webhook" in t:
+        hook = "このn8nワークフローやWebhook連携をPCを閉じたまま24時間自動稼働させるには、常時起動の専用サーバーが必須です。"
+    elif "mcp" in t or "claude" in t:
+        hook = "MCPサーバーや自律型AIエージェントをローカルPCの負荷なく安定稼働させるなら、高速VPS環境の導入が最適です。"
+    elif "dify" in t:
+        hook = "Difyの社内ナレッジボットやAIアプリを安全にチーム・外部へ公開するなら、独自ドメイン対応の高速サーバーが不可欠です。"
+    else:
+        hook = "この記事で解説したAIエージェント・自動化レシピを24時間365日自動で動かし続けるための推奨インフラ環境です。"
+    if choice == 1:
+        url = "https://af.moshimo.com/af/c/click?a_id=5962685&p_id=2540&pc_id=5631&pl_id=61325"
+        img = "https://image.moshimo.com/af-img/1762/000000061325.png"
+        imp = "https://i.moshimo.com/af/i/impression?a_id=5962685&p_id=2540&pc_id=5631&pl_id=61325"
+        title = "🚀 24時間稼働のAIエージェント基盤なら「ConoHa VPS」"
+        desc = f"{hook} 初期費用0円・時間課金/月額プランで思い立ったときにすぐVPS環境を立ち上げられます。"
+        btn = "【公式サイト】ConoHa VPSの詳細を見る →"
+    elif choice == 2:
+        url = "https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627"
+        img = "https://image.moshimo.com/af-img/0437/000000060627.png"
+        imp = "https://i.moshimo.com/af/i/impression?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627"
+        title = "⚡ 24時間稼働のAIエージェント基盤なら「ミライサーバー VPS」"
+        desc = f"{hook} 初期費用0円・月額605円〜、2週間の無料トライアルですぐに検証できます。"
+        btn = "【2週間無料】ミライサーバーVPSで環境を作る →"
+    else:
+        url = "https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528"
+        img = "https://image.moshimo.com/af-img/0045/000000002528.gif"
+        imp = "https://i.moshimo.com/af/i/impression?a_id=5962686&p_id=110&pc_id=110&pl_id=2528"
+        title = "🌐 AIボット・自動化メディアの高速公開なら「お名前.com サーバー」"
+        desc = f"{hook} 初期費用無料・月額最大2ヶ月無料＆独自ドメイン実質0円で低コスト構築が可能です。"
+        btn = "【最大2ヶ月無料】お名前.com サーバーの詳細を見る →"
+    return f'<div class="ad-box"><p class="ad-label">RECOMMENDED INFRASTRUCTURE / PR</p><h4>{title}</h4><p>{desc}</p><div style="margin:14px 0;"><a href="{url}" rel="nofollow sponsored noopener" target="_blank"><img src="{img}" alt="{title}" style="max-width:100%;height:auto;border:0;"></a></div><p><a href="{url}" rel="nofollow sponsored noopener" target="_blank" class="ad-btn">{btn}</a></p><img src="{imp}" width="1" height="1" alt="" style="border:0;" loading="lazy"></div>'
 
 
 # 既存全記事に広告枠を強制挿入（すでにある場合は最新へ置換）

@@ -288,7 +288,7 @@ idx_body = (
     f'<p style="margin:6px 0 0;font-size:0.9rem;color:#8b949e;">海外の最新AIエージェント・n8n・MCP自動化ワークフローを毎日自動解析＆日本語化</p></div></header>'
     f'<div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;">'
     f'<main style="flex:1;min-width:300px;">{ui}<div id="list">{cards}</div></main>{sidebar_html}</div>'
-    f'<footer><div class="container">© 2026 AI Agent Lab JP</div></footer>{js}<{sl}body><{sl}html>'
+    f'<footer><div class="container">© 2026 AI Agent Lab JP | <a href="privacy.html" style="color:#8b949e;">プライバシーポリシー・運営者情報<{sl}a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLScLk33Z-mRRmnLTaGeNw6Wvbgsp-wcXWCmZgnZcE_xLmaPaRQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style="color:#8b949e;">お問い合わせ<{sl}a><{sl}div><{sl}footer>{js}<{sl}body><{sl}html>'
 )
 idx_og = build_ogp_tags("AI Agent Lab JP", "海外の最新AIエージェント・n8n・MCP自動化ワークフローを毎日自動解析＆日本語化", "", False)
 sl = chr(47)

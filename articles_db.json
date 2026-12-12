@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCPを活用した応募者履歴書のスキル自動マッチングと構造化面接質問セット自動作成手法",
+    "date": "2026-12-12",
+    "stars": 321,
+    "repo_name": "n8nとMCPを活用した応募者履歴書のスキル自動マッチングと構造化面接質問セット自動作成手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-12-22.html"
+  },
+  {
+    "title": "DifyとMCP（Model Context Protocol）を活用した営業商談の文字起こしデータからのSFA自動入力とパーソナライズ提案書自動生成の実装手法",
+    "date": "2026-12-12",
+    "stars": 369,
+    "repo_name": "DifyとMCP連携による営業商談文字起こしからのSFA自動入力とパーソナライズ提案書自動生成手法",
+    "repo_url": "https://github.com/search?q=MCP%20Dify",
+    "path": "articles/2026-12-12-21.html"
+  },
+  {
     "title": "n8nとMCPを活用した競合他社の決算短信・有価証券報告書からの自動KPI抽出と財務比較レポート作成手法",
     "date": "2026-12-12",
     "stars": 416,
@@ -16,14 +32,6 @@
     "path": "articles/2026-12-12-21.html"
   },
   {
-    "title": "n8nとMCPを活用したサプライチェーン遅延リスクのリアルタイム予測と代替調達・配送ルート自動選定エージェントの構築手法",
-    "date": "2026-12-12",
-    "stars": 454,
-    "repo_name": "n8nとMCPを活用したサプライチェーン遅延リスクのリアルタイム予測と代替調達・配送ルート自動選定エージェントの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-12-22.html"
-  },
-  {
     "title": "Difyとn8n、MCPによる非定型請求書の自動仕訳推論と会計監査異常検知AIエージェントの構築手法",
     "date": "2026-12-11",
     "stars": 393,
@@ -38,14 +46,6 @@
     "repo_name": "Difyとn8nを活用したプロダクト仕様書からの自動テストシナリオ生成およびCI/CDパイプライン連携手法",
     "repo_url": "https://github.com/search?q=n8n%20Dify",
     "path": "articles/2026-12-10-21.html"
-  },
-  {
-    "title": "DifyとMCPを活用した競合他社の特許・商標自動監視と知財侵害リスク判定AIエージェントの構築手法",
-    "date": "2026-12-10",
-    "stars": 212,
-    "repo_name": "DifyとMCPを活用した競合他社の特許・商標自動監視と知財侵害リスク判定AIエージェントの構築手法",
-    "repo_url": "https://github.com/search?q=MCP%20Dify",
-    "path": "articles/2026-12-10-23.html"
   },
   {
     "title": "n8n MCP 予兆保全 スマートファクトリー 生産ライン 自動化 開発手法",

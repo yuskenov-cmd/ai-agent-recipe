@@ -301,5 +301,10 @@ idx_h = (
 
 open("docs/index.html", "w", encoding="utf-8").write(idx_h + idx_body)
 
-urls = [f"<url><loc>{SITE_URL}/</loc></url>", f"<url><loc>{SITE_URL}/glossary.html</loc></url>", f"<url><loc>{SITE_URL}/ai-dict.html</loc></url>"] + [f"<url><loc>{SITE_URL}/{a['path']}</loc></url>" for a in articles_db]
-open("docs/sitemap.xml", "w", encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://sitemaps.org">' + "".join(urls) + "</urlset>")
+urls = [
+    f"<url><loc>{SITE_URL}/</loc></url>",
+    f"<url><loc>{SITE_URL}/privacy.html</loc></url>",
+    f"<url><loc>{SITE_URL}/glossary.html</loc></url>",
+    f"<url><loc>{SITE_URL}/ai-dict.html</loc></url>",
+] + [f"<url><loc>{SITE_URL}/{a['path']}</loc></url>" for a in articles_db]
+open("docs/sitemap.xml", "w", encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(urls) + "</urlset>")

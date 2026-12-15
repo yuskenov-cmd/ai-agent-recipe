@@ -1,5 +1,21 @@
 [
   {
+    "title": "DifyとMCPを用いた多言語グローバル契約書の自動レビューおよびリスク条項検知システムの開発手法",
+    "date": "2026-12-15",
+    "stars": 191,
+    "repo_name": "DifyとMCPを用いた多言語グローバル契約書の自動レビューおよびリスク条項検知システムの開発手法",
+    "repo_url": "https://github.com/search?q=MCP%20Dify",
+    "path": "articles/2026-12-15-22.html"
+  },
+  {
+    "title": "n8nとMCPを活用したマルチクラウド環境のコスト最適化と不要リソース自動削除エージェントの構築手法",
+    "date": "2026-12-15",
+    "stars": 451,
+    "repo_name": "n8nとMCPを活用したマルチクラウド環境のコスト最適化と不要リソース自動削除エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-15-21.html"
+  },
+  {
     "title": "n8nとMCPを活用したサプライチェーンにおける貿易書類の整合性チェックと配送遅延検知AIの構築手法",
     "date": "2026-12-15",
     "stars": 259,
@@ -16,28 +32,12 @@
     "path": "articles/2026-12-15-21.html"
   },
   {
-    "title": "n8nとMCPを活用したM&A候補企業スクリーニングと財務デューデリジェンス資料の自動収集・統合手法",
-    "date": "2026-12-12",
-    "stars": 183,
-    "repo_name": "n8nとMCPを活用したM&A候補企業スクリーニングと財務デューデリジェンス資料の自動収集・統合手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-12-21.html"
-  },
-  {
     "title": "DifyとMCPを活用した特許データベース検索と先行技術比較レポートの自動生成エージェント構築手法",
     "date": "2026-12-12",
     "stars": 231,
     "repo_name": "DifyとMCPを活用した特許データベース検索と先行技術比較レポートの自動生成エージェント構築手法",
     "repo_url": "https://github.com/search?q=MCP%20Dify",
     "path": "articles/2026-12-12-21.html"
-  },
-  {
-    "title": "Difyとn8n、MCPによる非定型請求書の自動仕訳推論と会計監査異常検知AIエージェントの構築手法",
-    "date": "2026-12-11",
-    "stars": 393,
-    "repo_name": "Difyとn8n、MCPによる非定型請求書の自動仕訳推論と会計監査異常検知AIエージェントの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
-    "path": "articles/2026-12-11-22.html"
   },
   {
     "title": "Difyとn8nを活用したプロダクト仕様書からの自動テストシナリオ生成およびCI/CDパイプライン連携手法",

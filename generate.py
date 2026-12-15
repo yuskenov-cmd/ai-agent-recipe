@@ -22,7 +22,7 @@ NG_WORDS = [
 def is_valid_content(text):
     if not text:
         return True
-    t = text.lower()
+    t = str(text).lower()
     return not any(word.lower() in t for word in NG_WORDS)
 
 def esc_attr(s):

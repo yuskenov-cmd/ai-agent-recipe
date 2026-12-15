@@ -311,7 +311,7 @@ def build_dict(db_file, html_file, page_title, role_desc, init_data, other_file,
     c_html = "".join([
         f'<div class="g-card" style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:14px;">'
         f'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">'
-        f'<strong style="color:#58a6ff;">{esc_attr(x["term"])}</strong>'
+        f'<a href="index.html?q={quote(x["kw"])}" style="color:#58a6ff;font-weight:bold;text-decoration:none;font-size:1.02rem;" title="「{esc_attr(x["kw"])}」の記事を検索">{esc_attr(x["term"])}</a>'
         f'<span style="background:#21262d;color:#8b949e;font-size:0.75rem;padding:2px 8px;border-radius:10px;">{esc_attr(x["cat"])}</span>'
         f'</div>'
         f'<p style="margin:0 0 8px;color:#c9d1d9;font-size:0.9rem;">{esc_attr(x["desc"])}</p>'
@@ -408,7 +408,7 @@ js = (
     f'cs.forEach(c=>{{const m=c.innerText.toLowerCase().includes(v);c.style.display=m?"":"none";if(m)n++}});'
     f'cnt.textContent=n+"件";'
     f'if(nr){{if(v&&n===0){{nr.style.display="block";if(qw)qw.textContent=rawV;'
-    f'const ws=v.split(/[\\s\\u3000・、,./]+/).filter(w=>w.length>=2);'
+    f'const ws=v.split(/[\\s\\u3000・、,/]+/).filter(w=>/[^\\x00-\\x7F]/.test(w)?w.length>=1:w.length>=2);'
     f'const scored=ws.length?cs.map(c=>{{const t=c.innerText.toLowerCase();const sc=ws.reduce((a,w)=>a+(t.includes(w)?1:0),0);return{{c,sc}}}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3):[];'
     f'if(scored.length>0){{nb.style.display="block";pb.style.display="none";nl.innerHTML=scored.map(x=>x.c.outerHTML.replace(\'style="display: none;"\',\'\').replace(\'style="display:none"\',\'\')).join("")}}'
     f'else{{nb.style.display="none";pb.style.display="block"}}}}else{{nr.style.display="none"}}}}'

@@ -1,19 +1,27 @@
 [
   {
+    "title": "n8nとMCPを活用したサプライチェーンにおける貿易書類の整合性チェックと配送遅延検知AIの構築手法",
+    "date": "2026-12-15",
+    "stars": 259,
+    "repo_name": "n8nとMCPを活用したサプライチェーンにおける貿易書類の整合性チェックと配送遅延検知AIの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-15-22.html"
+  },
+  {
+    "title": "n8n, MCP, Difyを活用した採用面接データのコンピテンシー評価とオファー文面自動生成システムの実装ガイド",
+    "date": "2026-12-15",
+    "stars": 229,
+    "repo_name": "Difyとn8n、MCPを組み合わせた採用面接データからのコンピテンシー評価とオファー文面自動生成手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
+    "path": "articles/2026-12-15-21.html"
+  },
+  {
     "title": "n8nとMCPを活用したM&A候補企業スクリーニングと財務デューデリジェンス資料の自動収集・統合手法",
     "date": "2026-12-12",
     "stars": 183,
     "repo_name": "n8nとMCPを活用したM&A候補企業スクリーニングと財務デューデリジェンス資料の自動収集・統合手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP",
     "path": "articles/2026-12-12-21.html"
-  },
-  {
-    "title": "n8nとMCP連携によるECマルチチャネル競合価格自動追跡と動的価格設定の自動化手法",
-    "date": "2026-12-12",
-    "stars": 417,
-    "repo_name": "n8nとMCP連携によるECマルチチャネルの競合価格自動追跡と動的価格設定（ダイナミックプライシング）実行手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-12-22.html"
   },
   {
     "title": "DifyとMCPを活用した特許データベース検索と先行技術比較レポートの自動生成エージェント構築手法",

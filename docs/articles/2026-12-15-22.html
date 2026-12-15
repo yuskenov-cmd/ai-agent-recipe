@@ -1,0 +1,179 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCPを活用したサプライチェーンにおける貿易書類の整合性チェックと配送遅延検知AIの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="n8nとMCPを活用したサプライチェーンにおける貿易書類の整合性チェックと配送遅延検知AIの構築手法"><meta property="og:description" content="n8nとMCPを活用したサプライチェーンにおける貿易書類の整合性チェックと配送遅延検知AIの構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-15-22.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "n8nとMCPを活用したサプライチェーンにおける貿易書類の整合性チェックと配送遅延検知AIの構築手法", "datePublished": "2026-12-15", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-15-22.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-15 | 🔥 注目度: 259</div><h1>n8nとMCPを活用したサプライチェーンにおける貿易書類の整合性チェックと配送遅延検知AIの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用したサプライチェーンにおける貿易書類の整合性チェックと配送遅延検知AIの構築手法</a></div><h2>① 解決できる課題</h2>
+<p>国際貿易やサプライチェーン管理の実務において、インボイス（商業送り状）、パッキングリスト（梱包明細書）、B/L（船荷証券）などの貿易書類間で発生する転記ミスや数値の不整合は、通関の遅延や多額の違約金発生の原因となります。また、本船の動静確認や配送スケジュールの遅延検知は手動で行われることが多く、検知の遅れが後続の生産計画や販売機会に大きな打撃を与えます。</p>
+<p>n8nとMCP（Model Context Protocol）を活用することで、以下の実務課題をローコードかつ低コストで自動化・解決できます。</p>
+<ul>
+  <li><strong>貿易書類間の整合性自動チェック：</strong> PDFやCSVで提出されるインボイス・パッキングリスト・B/Lの数量、金額、品名、コンテナ番号のクロスチェックをAIで自動化。</li>
+  <li><strong>リアルタイム配送遅延検知：</strong> MCPを通じて船舶トラッキングAPIや配送データベースと連携し、遅延リスクを自動監視。</li>
+  <li><strong>異常検知時の迅速な通知：</strong> 書類の不整合やスケジュール遅延が検知された際、SlackやNotionへ自動で警告通知と整理・記録を実行。</li>
+</ul>
+
+<h2>② 技術的な仕組み</h2>
+<p>本構成では、ワークフロー自動化ツールである<strong>n8n</strong>を中心に据え、LLM（大規模言語モデル）と外部コンテキスト／ツールを標準化プロトコルで接続する<strong>MCP（Model Context Protocol）</strong>を組み合わせています。</p>
+<p>n8n上のAI Agentノードが各種MCPサーバー（書類パース・DB検索・トラッキングAPI等）をツールとして認識・呼び出すことで、柔軟な意思決定と確実な外部処理を分離実行します。</p>
+
+<div class="mermaid">
+graph TD
+    A[Google Drive / Mail API] -->|貿易書類取得 PDF/CSV| B(n8n Workflow)
+    B --> C[n8n AI Agent Node]
+    C <-->|MCP Protocol| D[MCP Document Checker Server]
+    C <-->|MCP Protocol| E[MCP Tracking API Server]
+    D -->|OCR & データ照合| F{整合性判定}
+    E -->|動静情報取得| G{遅延判定}
+    F -->|不整合あり| H[Slackアラート通知]
+    G -->|遅延検知| H
+    F -->|正常| I[Notion DB記録 & 整理完了]
+    G -->|正常| I
+</div>
+
+<p>データフローの解説：</p>
+<ul>
+  <li><strong>1. 受信・収集：</strong> Google Drive等に格納された貿易書類をn8nがトリガーで取得します。</li>
+  <li><strong>2. MCPコンテキスト実行：</strong> LLMを搭載したAI AgentノードがMCPプロトコルを解釈し、「書類のテキスト解析ノード」および「配送ステータス取得ノード」に必要な引数を渡して呼び出します。</li>
+  <li><strong>3. 整合性判定・トラッキング：</strong> 抽出データ間の差異（例：インボイスの合計個数とパッキングリストの個数不一致）や、予定到着日時（ETA）の遅延を判定します。</li>
+  <li><strong>4. アクション出力：</strong> 結果に応じてSlackチャンネルへアラートを出力し、Notionデータベースへ進捗を自動記録します。</li>
+</ul>
+
+<h2>③ 具体的な導入手順</h2>
+
+<h3>1. 環境構築（docker-compose.yml）</h3>
+<p>PCやVPS上にn8n環境をDockerベースで起動します。ローカルストレージや共通ネットワークの設定を済ませておきます。</p>
+
+<pre><code>version: '3.8'
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n-mcp-trade
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - NODE_ENV=production
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=Asia/Tokyo
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./shared:/data/shared
+
+volumes:
+  n8n_data:
+</code></pre>
+
+<h3>2. MCPサーバー設定（設定ファイルの例）</h3>
+<p>n8nから利用するMCPサーバーを定義します。以下は、貿易書類検証ツールおよび配送追跡APIを提供するMCPサーバーの構成例（JSON）です。</p>
+
+<pre><code>{
+  "mcpServers": {
+    "trade-document-validator": {
+      "command": "node",
+      "args": [
+        "/data/shared/mcp-servers/trade-validator/index.js"
+      ],
+      "env": {
+        "OCR_API_KEY": "your-ocr-api-key"
+      }
+    },
+    "shipment-tracker": {
+      "command": "python",
+      "args": [
+        "/data/shared/mcp-servers/tracker/main.py"
+      ],
+      "env": {
+        "TRACKING_API_KEY": "your-tracking-api-key"
+      }
+    }
+  }
+}
+</code></pre>
+
+<h3>3. n8nワークフローノード定義（JSON）</h3>
+<p>n8nにインポート可能なワークフロー設定の例です。WebhookトリガーからAI Agentノードを経由し、不整合発生時にSlack通知を送るロジックを構成します。</p>
+
+<pre><code>{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "trade-doc-check",
+        "options": {}
+      },
+      "id": "1",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "agent": "conversationalAgent",
+        "promptType": "define",
+        "text": "=以下の書類データと配送IDの検証を行ってください:\nInvoice Data: {{ $json.body.invoice }}\nPacking List Data: {{ $json.body.packing_list }}\nShipment ID: {{ $json.body.shipment_id }}",
+        "options": {
+          "systemMessage": "あなたは貿易実務の専門AIアシスタントです。MCPツールを使用して貿易書類（InvoiceとPacking List）の数量・項目が一致しているか判定し、併せて配送APIで遅延が発生していないか確認してください。不整合や遅延がある場合は詳細なエラーレポートを作成してください。"
+        }
+      },
+      "id": "2",
+      "name": "AI Agent Node (MCP Enabled)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        470,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "channel": "#trade-alerts",
+        "text": "={{ $json.output }}",
+        "otherOptions": {}
+      },
+      "id": "3",
+      "name": "Slack Alert Notice",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [
+        710,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent Node (MCP Enabled)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Node (MCP Enabled)": {
+      "main": [
+        [
+          {
+            "node": "Slack Alert Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
+</code></pre>
+
+<h2>④ まとめ</h2>
+<p>n8nとMCPを組み合わせた構築手法により、従来は手作業と目視に頼っていた貿易書類の整合性チェックや配送遅延の監視を、ローコードかつ柔軟性の高い形で全自動化することが可能になります。</p>
+<p>MCPによるプロトコル標準化を活用することで、既存の社内システムやOCRツール、外部追跡APIの差し替えも容易となり、サプライチェーンDXを担当するエンジニアにとって拡張性の高い基盤を最小の運用コストで実現できます。</p>
+
+<h2>📚 出典・参考情報</h2>
+<blockquote>n8nとMCPを活用したサプライチェーンにおける貿易書類の整合性チェックと配送遅延検知AIの構築手法</blockquote>
+<p><a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用したサプライチェーンにおける貿易書類の整合性チェックと配送遅延検知AIの構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-15-21.html" style="color:#58a6ff;text-decoration:none;">n8n, MCP, Difyを活用した採用面接データのコンピテンシー評価とオファー文面自動生成システムの実装ガイド</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-12-21.html" style="color:#58a6ff;text-decoration:none;">n8nとMCPを活用したM&amp;A候補企業スクリーニングと財務デューデリジェンス資料の自動収集・統合手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-11-22.html" style="color:#58a6ff;text-decoration:none;">Difyとn8n、MCPによる非定型請求書の自動仕訳推論と会計監査異常検知AIエージェントの構築手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;"><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;"><img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;"><h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3><p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p><p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p><a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a><a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a></div><div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;"><h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3><ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 470</span><br><a href="../articles/2026-12-05-6.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">MCP (Model Context Protocol) とは？ローカルファイルとAIを連携させる実践ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 458</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 454</span><br><a href="../articles/2026-12-05-14.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPの連携によるGitHubリポジトリ自動コードレビュー手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 405</span><br><a href="../articles/2026-12-06-18.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 404</span><br><a href="../articles/2026-12-06-16.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPの連携によるクラウドインフラ監視と自動障害復旧エージェントの実践ガイド</a></li></ul></div></aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

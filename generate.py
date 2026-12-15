@@ -264,48 +264,100 @@ sidebar_html = f'''<aside class="sidebar" style="width:310px;flex-shrink:0;">
     <ul style="list-style:none;padding:0;margin:0;">{rank_html}</ul>
   </div>
 </aside>'''
+from urllib.parse import quote
+
 def build_dict(db_file, html_file, page_title, role_desc, init_data, other_file, other_title):
     raw_db = json.load(open(db_file, encoding="utf-8")) if os.path.exists(db_file) else init_data
     db = []
     known = set()
+
     for x in raw_db:
-        term = x.get("term", "").strip()
-        desc = x.get("desc", "").strip()
-        if not term or not is_valid_content(term + " " + desc):
+        term = str(x.get("term", "")).strip()
+        cat = str(x.get("cat", "AI・自動化")).strip()
+        kw = str(x.get("kw", term)).strip() or term
+        desc = str(x.get("desc", "")).strip()
+        if not term or not is_valid_content(f"{term} {cat} {kw} {desc}"):
             continue
         tl = term.lower()
         if tl in known or any(difflib.SequenceMatcher(None, tl, k).ratio() > 0.85 for k in known):
             continue
-        db.append(x)
+        db.append({"term": term, "cat": cat, "kw": kw, "desc": desc})
         known.add(tl)
 
     for art in articles_db[:2]:
         try:
-            raw = ask_gemini(f"{role_desc}を1つ選びJSONのみ出力(```不要)。既存({','.join(list(known)[:25])})除外。形式:{{\"term\":\"用語\",\"cat\":\"分類\",\"kw\":\"検索語\",\"desc\":\"80文字解説\"}}\n記事:{art['title']}")
-            item = json.loads(raw.replace("```json", "").replace("```", "").strip())
-            term = item.get("term", "").strip()
-            desc = item.get("desc", "").strip()
-            if term and is_valid_content(term + " " + desc):
+            raw = ask_gemini(
+                f"{role_desc}を1つ選びJSONのみ出力(```不要)。既存({','.join(list(known)[:25])})除外。"
+                f"医療・薬事・無関係な産業は除外。"
+                f'形式:{{"term":"用語","cat":"分類","kw":"検索語","desc":"80文字解説"}}\n記事:{art["title"]}'
+            )
+            cleaned = raw.replace("```json", "").replace("```", "").strip()
+            item = json.loads(cleaned)
+            term = str(item.get("term", "")).strip()
+            cat = str(item.get("cat", "AI・自動化")).strip()
+            kw = str(item.get("kw", term)).strip() or term
+            desc = str(item.get("desc", "")).strip()
+            if term and is_valid_content(f"{term} {cat} {kw} {desc}"):
                 tl = term.lower()
                 if tl not in known and not any(difflib.SequenceMatcher(None, tl, k).ratio() > 0.85 for k in known):
-                    db.append(item)
+                    db.append({"term": term, "cat": cat, "kw": kw, "desc": desc})
                     known.add(tl)
         except Exception:
             pass
+
     json.dump(db, open(db_file, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    c_html = "".join([f'<div class="g-card" style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong style="color:#58a6ff;">{x["term"]}</strong><span style="background:#21262d;color:#8b949e;font-size:0.75rem;padding:2px 8px;border-radius:10px;">{x["cat"]}</span></div><p style="margin:0 0 8px;color:#c9d1d9;font-size:0.9rem;">{x["desc"]}</p><a href="index.html?q={x["kw"]}" style="font-size:0.82rem;color:#58a6ff;text-decoration:none;">🔍 「{x["kw"]}」の関連記事を見る →</a></div>' for x in reversed(db)])
-    tabs = f'<div style="display:flex;gap:8px;margin-bottom:14px;"><span style="background:#1f6feb;color:#fff;padding:6px 12px;border-radius:6px;font-size:0.85rem;font-weight:bold;">表示中: {page_title}</span><a href="{other_file}" style="background:#21262d;color:#58a6ff;border:1px solid #30363d;padding:6px 12px;border-radius:6px;font-size:0.85rem;text-decoration:none;">⇄ {other_title}へ切替</a></div>'
+
+    c_html = "".join([
+        f'<div class="g-card" style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:14px;">'
+        f'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">'
+        f'<strong style="color:#58a6ff;">{esc_attr(x["term"])}</strong>'
+        f'<span style="background:#21262d;color:#8b949e;font-size:0.75rem;padding:2px 8px;border-radius:10px;">{esc_attr(x["cat"])}</span>'
+        f'</div>'
+        f'<p style="margin:0 0 8px;color:#c9d1d9;font-size:0.9rem;">{esc_attr(x["desc"])}</p>'
+        f'<a href="index.html?q={quote(x["kw"])}" style="font-size:0.82rem;color:#58a6ff;text-decoration:none;">🔍 「{esc_attr(x["kw"])}」の関連記事を見る →</a>'
+        f'</div>'
+        for x in reversed(db)
+    ])
+
+    search_box_html = (
+        '<div style="margin-bottom:16px;">'
+        '<input id="gq" type="text" placeholder="用語・解説・カテゴリで絞り込み..." '
+        'style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:6px;border:1px solid #30363d;background:#0d1117;color:#f0f6fc;font-size:0.95rem;">'
+        f'<a id="olink" href="{esc_attr(other_file)}" style="display:none;margin-top:8px;font-size:0.85rem;color:#58a6ff;text-decoration:none;"></a>'
+        '</div>'
+    )
+
+    tabs = (
+        f'<div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">'
+        f'<span style="background:#1f6feb;color:#fff;padding:6px 12px;border-radius:6px;font-size:0.85rem;font-weight:bold;">表示中: {esc_attr(page_title)}</span>'
+        f'<a href="{esc_attr(other_file)}" style="background:#21262d;color:#58a6ff;border:1px solid #30363d;padding:6px 12px;border-radius:6px;font-size:0.85rem;text-decoration:none;">⇄ {esc_attr(other_title)}へ切替</a>'
+        f'</div>'
+    )
+
     s_end = "<" + chr(47) + "script>"
-    d_js = f'<script>const gq=document.getElementById("gq"),ol=document.getElementById("olink");function df(){{const v=gq.value.toLowerCase();document.querySelectorAll(".g-card").forEach(c=>c.style.display=c.innerText.toLowerCase().includes(v)?"":"none");ol.style.display=v?"block":"none";ol.href="{other_file}?q="+encodeURIComponent(gq.value);ol.textContent="🔍 {other_title} で「"+gq.value+"」を検索する →"}}gq.oninput=df;const p=new URLSearchParams(location.search).get("q");if(p){{gq.value=p;df()}}{s_end}'
+    d_js = (
+        f'<script>'
+        f'const gq=document.getElementById("gq"),ol=document.getElementById("olink");'
+        f'function df(){{const v=(gq?gq.value:"").toLowerCase().trim();'
+        f'document.querySelectorAll(".g-card").forEach(c=>c.style.display=!v||c.innerText.toLowerCase().includes(v)?"":"none");'
+        f'if(ol){{ol.style.display=v?"block":"none";'
+        f'ol.href="{esc_attr(other_file)}?q="+encodeURIComponent(gq?gq.value:"");'
+        f'ol.textContent="🔍 {esc_attr(other_title)} で「"+(gq?gq.value:"")+"」を検索する →"}}}}'
+        f'if(gq){{gq.oninput=df;}}'
+        f'const p=new URLSearchParams(location.search).get("q");'
+        f'if(p&&gq){{gq.value=p;df()}}'
+        f'{s_end}'
+    )
+
     sl = chr(47)
     og_d = build_ogp_tags(page_title, role_desc, html_file, False)
     h = (
         f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">'
         f'<meta name="viewport" content="width=device-width, initial-scale=1.0">'
-        f'<title>{page_title}</title>{og_d}<link rel="stylesheet" href="style.css"><{sl}head>'
+        f'<title>{esc_attr(page_title)}</title>{og_d}<link rel="stylesheet" href="style.css"><{sl}head>'
         f'<body><header><div class="container"><a href="index.html" class="logo">⚡ AI Agent Lab JP<{sl}a><{sl}div><{sl}header>'
-        f'<main class="container" style="margin-top:24px;"><h1>{page_title}<{sl}h1><p>{role_desc}<{sl}p>{tabs}{c_html}<{sl}main>'
-        f'<footer><div class="container">© 2026 AI Agent Lab JP | <a href="privacy.html" style="color:#8b949e;">プライバシーポリシー・運営者情報<{sl}a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLScLk33Z-mRRmnLTaGeNw6Wvbgsp-wcXWCmZgnZcE_xLmaPaRQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style="color:#8b949e;">お問い合わせ<{sl}a><{sl}div><{sl}footer>{d_js}{s_end}<{sl}body><{sl}html>'
+        f'<main class="container" style="margin-top:24px;"><h1>{esc_attr(page_title)}<{sl}h1><p>{esc_attr(role_desc)}<{sl}p>{tabs}{search_box_html}{c_html}<{sl}main>'
+        f'<footer><div class="container">© 2026 AI Agent Lab JP | <a href="privacy.html" style="color:#8b949e;">プライバシーポリシー・運営者情報<{sl}a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLScLk33Z-mRRmnLTaGeNw6Wvbgsp-wcXWCmZgnZcE_xLmaPaRQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style="color:#8b949e;">お問い合わせ<{sl}a><{sl}div><{sl}footer>{d_js}<{sl}body><{sl}html>'
     )
     open(f"docs/{html_file}", "w", encoding="utf-8").write(h)
     return db

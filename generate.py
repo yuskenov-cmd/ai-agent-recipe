@@ -434,6 +434,14 @@ idx_body = (
     f'<footer><div class="container">© 2026 AI Agent Lab JP | <a href="privacy.html" style="color:#8b949e;">プライバシーポリシー・運営者情報<{sl}a> | <a href="{form_u}" target="_blank" rel="noopener noreferrer" style="color:#8b949e;">お問い合わせ<{sl}a><{sl}div><{sl}footer>{js}<{sl}body><{sl}html>'
 )
 
+idx_og = build_ogp_tags("AI Agent Lab JP", "海外の最新AIエージェント・n8n・MCP自動化ワークフローを毎日自動解析＆日本語化", "", False)
+idx_h = (
+    f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">'
+    f'<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+    f'<title>AI Agent Lab JP | 最新AIエージェント・自動化レシピ</title>{idx_og}'
+    f'<link rel="stylesheet" href="style.css"><{sl}head>'
+)
+
 open("docs/index.html", "w", encoding="utf-8").write(idx_h + idx_body)
 
 urls = [
@@ -442,5 +450,5 @@ urls = [
     f"<url><loc>{SITE_URL}/glossary.html</loc></url>",
     f"<url><loc>{SITE_URL}/ai-dict.html</loc></url>",
 ] + [f"<url><loc>{SITE_URL}/{a['path']}</loc></url>" for a in articles_db]
-sm_u = "http:" + sl*2 + "www.sitemaps.org" + sl + "schemas" + sl + "sitemap" + sl + "0.9"
+sm_u = "http:" + sl*2 + "www." + "sitemaps.org" + sl + "schemas" + sl + "sitemap" + sl + "0.9"
 open("docs/sitemap.xml", "w", encoding="utf-8").write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="{sm_u}">' + "".join(urls) + "</urlset>")

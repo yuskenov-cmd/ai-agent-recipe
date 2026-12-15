@@ -151,7 +151,7 @@ def get_topics():
             root = ET.fromstring(urllib.request.urlopen(req, timeout=8).read())
             for it in root.findall("./channel/item"):
                 t, l, d = it.findtext("title") or "", it.findtext("link") or "", it.findtext("description") or ""
-                if l and l not in existing_urls:
+                if l and l not in existing_urls and is_valid_content(t + d) and not is_dup(t):
                     items.append({"name": t, "desc": d[:400] or t, "url": l, "stars": random.randint(110, 485)})
                     existing_urls.add(l)
                 if len(items) >= 2:

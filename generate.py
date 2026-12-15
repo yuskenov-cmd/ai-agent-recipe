@@ -16,7 +16,8 @@ NG_WORDS = [
     "宇宙", "デブリ", "衛星", "発電所", "原子力", "クリーンルーム", "半導体製造",
     "手術", "臨床試験", "スマートシティ", "交通信号", "都市ガス", "港湾", "クレーン",
     "軌道制御", "農業", "土壌", "スマートグリッド", "蓄電池", "物流配送", "トラック配車",
-    "金融取引", "反社", "アパレル", "テキスタイル", "医療", "電子カルテ", "薬事", "プラント"
+    "金融取引", "反社", "アパレル", "テキスタイル", "医療", "電子カルテ", "薬事", "プラント",
+    "健康", "治療", "診断", "医薬品"
 ]
 
 def is_valid_content(text):
@@ -363,31 +364,64 @@ def build_dict(db_file, html_file, page_title, role_desc, init_data, other_file,
     return db
 g_db = build_dict("glossary_db.json", "glossary.html", "⚙️ AI自動化・MCP用語辞典", "n8n, Dify, MCP, Webhook等の自動化ツール専門用語", [{"term": "MCP (Model Context Protocol)", "cat": "プロトコル", "kw": "MCP", "desc": "AIモデルと外部データ（ローカルファイルやDB等）を標準化された方法で安全に接続するプロトコル。"}], "ai-dict.html", "🧠 最新AI・LLM基礎用語辞典")
 a_db = build_dict("ai_dict_db.json", "ai-dict.html", "🧠 最新AI・LLM基礎用語辞典", "LLM, RAG, トークン, マルチモーダル, 推論モデル等のAI基礎・トレンド用語", [{"term": "RAG (検索拡張生成)", "cat": "技術", "kw": "ナレッジ", "desc": "社内文書やDBから関連情報を検索して回答を生成し、AIの誤情報（ハルシネーション）を防ぐ技術。"}], "glossary.html", "⚙️ AI自動化・MCP用語辞典")
-all_terms = [{"t": x["term"], "d": x["desc"], "u": "glossary.html?q=" + x["term"]} for x in g_db] + [{"t": x["term"], "d": x["desc"], "u": "ai-dict.html?q=" + x["term"]} for x in a_db]
+all_terms = [{"t": x["term"], "d": x["desc"], "u": "glossary.html?q=" + quote(x["term"])} for x in g_db] + [{"t": x["term"], "d": x["desc"], "u": "ai-dict.html?q=" + quote(x["term"])} for x in a_db]
 tags_list = ["n8n", "MCP", "Dify", "Gemini", "Claude"]
 def make_card(i, a):
     b = "".join([f'<span style="background:#21262d;color:#58a6ff;border:1px solid #30363d;font-size:0.72rem;padding:1px 7px;border-radius:4px;">{t}</span>' for t in tags_list if t.lower() in (a["title"]+a["repo_name"]).lower()])
-    return f'<article class="card" data-s="{a["stars"]}" data-i="{i}"><div class="meta" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><span>📅 {a["date"]}</span><span style="color:#ff7b72;font-weight:bold;">🔥 {a["stars"]}</span>{b}</div><h2 style="margin:0;font-size:1.12rem;line-height:1.45;"><a href="{a["path"]}">{a["title"]}</a></h2></article>'
+    return f'<article class="card" data-s="{a["stars"]}" data-i="{i}"><div class="meta" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><span>📅 {a["date"]}</span><span style="color:#ff7b72;font-weight:bold;">🔥 {a["stars"]}</span>{b}</div><h2 style="margin:0;font-size:1.12rem;line-height:1.45;"><a href="{a["path"]}">{esc_attr(a["title"])}</a></h2></article>'
 cards = "\n".join([make_card(i, a) for i, a in enumerate(articles_db)])
-ui = '<div style="background:#161b22;padding:16px;border-radius:10px;border:1px solid #30363d;margin-bottom:20px;"><input id="q" placeholder="🔍 記事＆2大用語辞典を横断検索 (n8n, MCP, Dify, RAG...)" style="width:100%;box-sizing:border-box;padding:10px;background:#0d1117;color:#f0f6fc;border:1px solid #30363d;border-radius:6px;margin-bottom:10px;"><div id="dhit" style="display:none;margin-bottom:10px;"></div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;"><div><button class="tb" data-t="">すべて</button> <button class="tb" data-t="n8n">n8n</button> <button class="tb" data-t="MCP">MCP</button> <button class="tb" data-t="Dify">Dify</button> <button class="tb" data-t="Gemini">Gemini</button></div><div><span id="cnt" style="font-size:0.85rem;color:#8b949e;margin-right:6px;"></span><button id="sN">新着順</button> <button id="sH">🔥人気順</button></div></div></div>'
+fallback_cards = "\n".join([make_card(i, a) for i, a in enumerate(top5[:3])])
+
+ui = (
+    '<div style="background:#161b22;padding:16px;border-radius:10px;border:1px solid #30363d;margin-bottom:20px;">'
+    '<input id="q" placeholder="🔍 記事＆2大用語辞典を横断検索 (n8n, MCP, Dify, RAG...)" style="width:100%;box-sizing:border-box;padding:10px;background:#0d1117;color:#f0f6fc;border:1px solid #30363d;border-radius:6px;margin-bottom:10px;">'
+    '<div id="dhit" style="display:none;margin-bottom:10px;"></div>'
+    '<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;">'
+    '<div><button class="tb" data-t="">すべて</button> <button class="tb" data-t="n8n">n8n</button> <button class="tb" data-t="MCP">MCP</button> <button class="tb" data-t="Dify">Dify</button> <button class="tb" data-t="Gemini">Gemini</button></div>'
+    '<div><span id="cnt" style="font-size:0.85rem;color:#8b949e;margin-right:6px;"></span><button id="sN">新着順</button> <button id="sH">🔥人気順</button></div>'
+    '</div></div>'
+)
+
+no_res_html = (
+    f'<div id="nores" style="display:none;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;">'
+    f'<p style="margin:0 0 12px;color:#f0f6fc;font-weight:bold;">🔍 「<span id="qword" style="color:#58a6ff;"></span>」に一致する記事は見つかりませんでした。</p>'
+    f'<p style="margin:0 0 16px;font-size:0.88rem;color:#8b949e;">別のキーワード（n8n, MCP, Dify, Webhook など）でお試しいただくか、以下の人気レシピをご覧ください。</p>'
+    f'<button id="clrBtn" style="background:#21262d;color:#58a6ff;border:1px solid #30363d;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:0.85rem;margin-bottom:18px;">✕ 検索をクリアして全記事を表示</button>'
+    f'<h3 style="margin:0 0 12px;font-size:1rem;color:#f0f6fc;border-top:1px solid #30363d;padding-top:16px;">🔥 代わりに人気の注目記事 TOP3</h3>'
+    f'<div>{fallback_cards}</div>'
+    f'</div>'
+)
+
 t_json = json.dumps(all_terms, ensure_ascii=False)
 s_end = "<" + chr(47) + "script>"
-js = f'<script>const TD={t_json},dh=document.getElementById("dhit"),q=document.getElementById("q"),l=document.getElementById("list"),cs=[...l.querySelectorAll(".card")],cnt=document.getElementById("cnt");function f(){{const v=q.value.toLowerCase();let n=0;cs.forEach(c=>{{const m=c.innerText.toLowerCase().includes(v);c.style.display=m?"":"none";if(m)n++}});cnt.textContent=n+"件";const hs=v?TD.filter(x=>(x.t+x.d).toLowerCase().includes(v)).slice(0,3):[];dh.style.display=hs.length?"block":"none";dh.innerHTML=hs.map(x=>`<a href="${{x.u}}" style="display:block;background:#0d1117;border-left:3px solid #58a6ff;padding:8px 10px;margin-bottom:6px;border-radius:4px;text-decoration:none;"><strong style="color:#58a6ff;font-size:0.85rem;">📖 用語解説: ${{x.t}}</strong><div style="color:#8b949e;font-size:0.8rem;">${{x.d}}</div></a>`).join("")}}q.oninput=f;document.querySelectorAll(".tb").forEach(b=>b.onclick=()=>{{q.value=b.dataset.t;f()}});document.getElementById("sN").onclick=()=>{{cs.sort((a,b)=>a.dataset.i-b.dataset.i).forEach(c=>l.appendChild(c))}};document.getElementById("sH").onclick=()=>{{cs.sort((a,b)=>b.dataset.s-a.dataset.s).forEach(c=>l.appendChild(c))}};const p=new URLSearchParams(location.search).get("q");if(p){{q.value=p;f()}}else{{f()}}{s_end}'
+js = (
+    f'<script>'
+    f'const TD={t_json},dh=document.getElementById("dhit"),q=document.getElementById("q"),l=document.getElementById("list"),'
+    f'cs=[...l.querySelectorAll(".card")],cnt=document.getElementById("cnt"),nr=document.getElementById("nores"),qw=document.getElementById("qword");'
+    f'function f(){{const rawV=q.value.trim(),v=rawV.toLowerCase();let n=0;'
+    f'cs.forEach(c=>{{const m=c.innerText.toLowerCase().includes(v);c.style.display=m?"":"none";if(m)n++}});'
+    f'cnt.textContent=n+"件";'
+    f'if(nr){{nr.style.display=(v&&n===0)?"block":"none";if(qw)qw.textContent=rawV;}}'
+    f'const hs=v?TD.filter(x=>(x.t+x.d).toLowerCase().includes(v)).slice(0,3):[];'
+    f'dh.style.display=hs.length?"block":"none";'
+    f'dh.innerHTML=hs.map(x=>`<a href="${{x.u}}" style="display:block;background:#0d1117;border-left:3px solid #58a6ff;padding:8px 10px;margin-bottom:6px;border-radius:4px;text-decoration:none;"><strong style="color:#58a6ff;font-size:0.85rem;">📖 用語解説: ${{x.t}}</strong><div style="color:#8b949e;font-size:0.8rem;">${{x.d}}</div></a>`).join("")}}'
+    f'q.oninput=f;'
+    f'document.getElementById("clrBtn").onclick=()=>{{q.value="";f();q.focus()}};'
+    f'document.querySelectorAll(".tb").forEach(b=>b.onclick=()=>{{q.value=b.dataset.t;f()}});'
+    f'document.getElementById("sN").onclick=()=>{{cs.sort((a,b)=>a.dataset.i-b.dataset.i).forEach(c=>l.appendChild(c))}};'
+    f'document.getElementById("sH").onclick=()=>{{cs.sort((a,b)=>b.dataset.s-a.dataset.s).forEach(c=>l.appendChild(c))}};'
+    f'const p=new URLSearchParams(location.search).get("q");if(p){{q.value=p;f()}}else{{f()}}'
+    f'{s_end}'
+)
+
 sl = chr(47)
+form_u = "https:" + sl*2 + "docs." + "google.com" + sl + "forms" + sl + "d" + sl + "e" + sl + "1FAIpQLScLk33Z-mRRmnLTaGeNw6Wvbgsp-wcXWCmZgnZcE_xLmaPaRQ" + sl + "viewform?usp=publish-editor"
 idx_body = (
     f'<body><header><div class="container"><a href="index.html" class="logo">⚡ AI Agent Lab JP</a>'
     f'<p style="margin:6px 0 0;font-size:0.9rem;color:#8b949e;">海外の最新AIエージェント・n8n・MCP自動化ワークフローを毎日自動解析＆日本語化</p></div></header>'
     f'<div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;">'
-    f'<main style="flex:1;min-width:300px;">{ui}<div id="list">{cards}</div></main>{sidebar_html}</div>'
-    f'<footer><div class="container">© 2026 AI Agent Lab JP | <a href="privacy.html" style="color:#8b949e;">プライバシーポリシー・運営者情報<{sl}a> | <a href="https://docs.google.com/forms/d/e/1FAIpQLScLk33Z-mRRmnLTaGeNw6Wvbgsp-wcXWCmZgnZcE_xLmaPaRQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style="color:#8b949e;">お問い合わせ<{sl}a><{sl}div><{sl}footer>{js}<{sl}body><{sl}html>'
-)
-idx_og = build_ogp_tags("AI Agent Lab JP", "海外の最新AIエージェント・n8n・MCP自動化ワークフローを毎日自動解析＆日本語化", "", False)
-sl = chr(47)
-idx_h = (
-    f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">'
-    f'<meta name="viewport" content="width=device-width, initial-scale=1.0">'
-    f'<title>AI Agent Lab JP | 最新AIエージェント・自動化レシピ</title>{idx_og}'
-    f'<link rel="stylesheet" href="style.css"><{sl}head>'
+    f'<main style="flex:1;min-width:300px;">{ui}{no_res_html}<div id="list">{cards}</div></main>{sidebar_html}</div>'
+    f'<footer><div class="container">© 2026 AI Agent Lab JP | <a href="privacy.html" style="color:#8b949e;">プライバシーポリシー・運営者情報<{sl}a> | <a href="{form_u}" target="_blank" rel="noopener noreferrer" style="color:#8b949e;">お問い合わせ<{sl}a><{sl}div><{sl}footer>{js}<{sl}body><{sl}html>'
 )
 
 open("docs/index.html", "w", encoding="utf-8").write(idx_h + idx_body)
@@ -398,4 +432,5 @@ urls = [
     f"<url><loc>{SITE_URL}/glossary.html</loc></url>",
     f"<url><loc>{SITE_URL}/ai-dict.html</loc></url>",
 ] + [f"<url><loc>{SITE_URL}/{a['path']}</loc></url>" for a in articles_db]
-open("docs/sitemap.xml", "w", encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(urls) + "</urlset>")
+sm_u = "http:" + sl*2 + "www.sitemaps.org" + sl + "schemas" + sl + "sitemap" + sl + "0.9"
+open("docs/sitemap.xml", "w", encoding="utf-8").write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="{sm_u}">' + "".join(urls) + "</urlset>")

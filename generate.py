@@ -12,12 +12,22 @@ articles_db, seen_t, seen_u = [], [], set()
 def is_dup(t):
     return any(difflib.SequenceMatcher(None, t.lower(), x.lower()).ratio() > 0.52 for x in seen_t)
 
-NG_WORDS = ["宇宙", "デブリ", "衛星", "発電所", "原子力", "クリーンルーム", "半導体製造", "手術", "臨床試験", "スマートシティ", "交通信号", "都市ガス", "港湾", "クレーン", "軌道制御", "農業", "土壌", "スマートグリッド", "蓄電池", "物流配送", "トラック配車", "金融取引", "反社", "アパレル", "テキスタイル""医療", "電子カルテ", "薬事", "プラント"]
+NG_WORDS = [
+    "宇宙", "デブリ", "衛星", "発電所", "原子力", "クリーンルーム", "半導体製造",
+    "手術", "臨床試験", "スマートシティ", "交通信号", "都市ガス", "港湾", "クレーン",
+    "軌道制御", "農業", "土壌", "スマートグリッド", "蓄電池", "物流配送", "トラック配車",
+    "金融取引", "反社", "アパレル", "テキスタイル", "医療", "電子カルテ", "薬事", "プラント"
+]
 
 def is_valid_content(text):
-    return not any(w in text for w in NG_WORDS)
+    if not text:
+        return True
+    t = text.lower()
+    return not any(word.lower() in t for word in NG_WORDS)
+
 def esc_attr(s):
     return str(s).replace("&", "&amp;").replace('"', "&quot;")
+
 def build_ogp_tags(title, desc, rel_path="", is_article=False):
     sl = chr(47)
     u = f"{SITE_URL}{sl}{rel_path.lstrip(sl)}" if rel_path else f"{SITE_URL}{sl}"
@@ -70,6 +80,8 @@ for a in raw_db:
 existing_urls = seen_u
 existing_titles = seen_t
 def get_ad_html(choice, topic=""):
+    return ""
+
     t = topic.lower()
     if "n8n" in t or "webhook" in t:
         hook = "このn8nワークフローやWebhook連携をPCを閉じたまま24時間自動稼働させるには、常時起動の専用サーバーが必須です。"
@@ -88,15 +100,15 @@ def get_ad_html(choice, topic=""):
         btn = "【公式サイト】ConoHa VPSの詳細を見る →"
     elif choice == 2:
         url = "https://af.moshimo.com/af/c/click?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627"
-        img = "https://image.moshimo.com/af-img/0437/000000060627.png"
-        imp = "https://i.moshimo.com/af/i/impression?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627"
+        img = "https://image..com/af-img/0437/000000060627.png"
+        imp = "https://i..com/af/i/impression?a_id=5962681&p_id=4499&pc_id=11726&pl_id=60627"
         title = "⚡ 24時間稼働のAIエージェント基盤なら「ミライサーバー VPS」"
         desc = f"{hook} 初期費用0円・月額605円〜、2週間の無料トライアルですぐに検証できます。"
         btn = "【2週間無料】ミライサーバーVPSで環境を作る →"
     else:
-        url = "https://af.moshimo.com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528"
-        img = "https://image.moshimo.com/af-img/0045/000000002528.gif"
-        imp = "https://i.moshimo.com/af/i/impression?a_id=5962686&p_id=110&pc_id=110&pl_id=2528"
+        url = "https://af..com/af/c/click?a_id=5962686&p_id=110&pc_id=110&pl_id=2528"
+        img = "https://image..com/af-img/0045/000000002528.gif"
+        imp = "https://i..com/af/i/impression?a_id=5962686&p_id=110&pc_id=110&pl_id=2528"
         title = "🌐 AIボット・自動化メディアの高速公開なら「お名前.com サーバー」"
         desc = f"{hook} 初期費用無料・月額最大2ヶ月無料＆独自ドメイン実質0円で低コスト構築が可能です。"
         btn = "【最大2ヶ月無料】お名前.com サーバーの詳細を見る →"
@@ -179,16 +191,8 @@ art_sidebar_html = (
     '<a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a></div>'
     '<div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">'
     '<h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3>'
-f'<ul style="list-style:none;padding:0;margin:0;">{art_rank}</ul></div>'
-        '<aside class="sidebar" style="width:310px;flex-shrink:0;">'
-        '<div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">'
-        '<div style="font-size:0.72rem;color:#8b949e;letter-spacing:0.05em;margin-bottom:6px;">RECOMMENDED / PR</div>'
-        '<h3 style="margin:0 0 8px;font-size:1rem;color:#f0f6fc;">24時間稼働のAI基盤なら</h3>'
-        '<p style="font-size:0.82rem;color:#8b949e;line-height:1.55;margin:0 0 12px;">n8nやAIエージェントを止めずに動かすなら、高速VPS環境の導入が便利です。</p>'
-        '<a href="https://af.moshimo.com/af/c/click?a_id=5962685&p_id=2540&pc_id=5631&pl_id=61325" rel="nofollow sponsored noopener" target="_blank" style="display:block;text-align:center;background:#21262d;border:1px solid #58a6ff;color:#58a6ff;text-decoration:none;padding:9px 12px;border-radius:6px;font-size:0.85rem;font-weight:bold;">ConoHa VPSを見る →</a>'
-        '<img src="https://i.moshimo.com/af/i/impression?a_id=5962685&p_id=2540&pc_id=5631&pl_id=61325" width="1" height="1" alt="" style="border:0;" loading="lazy">'
-        '</div>'
-        '</aside>'
+    f'<ul style="list-style:none;padding:0;margin:0;">{art_rank}</ul></div>'
+    '</aside>'
 )
 giscus_html = f'<div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es{chr(47)}client.js" repo="yuskenov-cmd{chr(47)}ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div>'
 

@@ -265,14 +265,33 @@ sidebar_html = f'''<aside class="sidebar" style="width:310px;flex-shrink:0;">
   </div>
 </aside>'''
 def build_dict(db_file, html_file, page_title, role_desc, init_data, other_file, other_title):
-    db = json.load(open(db_file, encoding="utf-8")) if os.path.exists(db_file) else init_data
-    known = {x["term"].lower() for x in db}
+    raw_db = json.load(open(db_file, encoding="utf-8")) if os.path.exists(db_file) else init_data
+    db = []
+    known = set()
+    for x in raw_db:
+        term = x.get("term", "").strip()
+        desc = x.get("desc", "").strip()
+        if not term or not is_valid_content(term + " " + desc):
+            continue
+        tl = term.lower()
+        if tl in known or any(difflib.SequenceMatcher(None, tl, k).ratio() > 0.85 for k in known):
+            continue
+        db.append(x)
+        known.add(tl)
+
     for art in articles_db[:2]:
         try:
             raw = ask_gemini(f"{role_desc}を1つ選びJSONのみ出力(```不要)。既存({','.join(list(known)[:25])})除外。形式:{{\"term\":\"用語\",\"cat\":\"分類\",\"kw\":\"検索語\",\"desc\":\"80文字解説\"}}\n記事:{art['title']}")
             item = json.loads(raw.replace("```json", "").replace("```", "").strip())
-            if item.get("term") and item["term"].lower() not in known: db.append(item); known.add(item["term"].lower())
-        except Exception: pass
+            term = item.get("term", "").strip()
+            desc = item.get("desc", "").strip()
+            if term and is_valid_content(term + " " + desc):
+                tl = term.lower()
+                if tl not in known and not any(difflib.SequenceMatcher(None, tl, k).ratio() > 0.85 for k in known):
+                    db.append(item)
+                    known.add(tl)
+        except Exception:
+            pass
     json.dump(db, open(db_file, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     c_html = "".join([f'<div class="g-card" style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong style="color:#58a6ff;">{x["term"]}</strong><span style="background:#21262d;color:#8b949e;font-size:0.75rem;padding:2px 8px;border-radius:10px;">{x["cat"]}</span></div><p style="margin:0 0 8px;color:#c9d1d9;font-size:0.9rem;">{x["desc"]}</p><a href="index.html?q={x["kw"]}" style="font-size:0.82rem;color:#58a6ff;text-decoration:none;">🔍 「{x["kw"]}」の関連記事を見る →</a></div>' for x in reversed(db)])
     tabs = f'<div style="display:flex;gap:8px;margin-bottom:14px;"><span style="background:#1f6feb;color:#fff;padding:6px 12px;border-radius:6px;font-size:0.85rem;font-weight:bold;">表示中: {page_title}</span><a href="{other_file}" style="background:#21262d;color:#58a6ff;border:1px solid #30363d;padding:6px 12px;border-radius:6px;font-size:0.85rem;text-decoration:none;">⇄ {other_title}へ切替</a></div>'

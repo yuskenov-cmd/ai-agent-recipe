@@ -1,65 +1,104 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>DifyとMCPを活用した営業商談音声データのリアルタイム文字起こしとCRM自動更新基盤の構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="DifyとMCPを活用した営業商談音声データのリアルタイム文字起こしとCRM自動更新基盤の構築手法"><meta property="og:description" content="DifyとMCPによる営業商談音声データのリアルタイム文字起こしとCRM自動更新基盤の構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DifyとMCPを活用した営業商談音声データのリアルタイム文字起こしとCRM自動更新基盤の構築手法", "datePublished": "2026-12-16", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-16 | 🔥 実践度: 86pt</div><h1>DifyとMCPを活用した営業商談音声データのリアルタイム文字起こしとCRM自動更新基盤の構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCPによる営業商談音声データのリアルタイム文字起こしとCRM自動更新基盤の構築手法</a></div><h2>① 解決できる課題</h2>
-<p>多くの営業現場では、商談中のメモ取りや終了後の議事録作成、CRM（顧客管理システム）への手入力に多くの時間が割かれています。これにより、商談の振り返りが遅れたり、顧客情報の入力漏れが発生したりする課題があります。</p>
-<p>本基盤を導入することで、営業商談の音声データをリアルタイムで文字起こしし、AI（Dify）が自動で要約とCRMに必要な項目（予算、課題、ネクストアクションなど）を抽出します。さらに、Model Context Protocol (MCP) を経由して、NotionやHubSpotなどのCRMツールへ自動的にデータを登録・更新することが可能です。これにより、事務作業の工数を削減し、営業活動に集中できる環境を構築できます。</p>
-
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法"><meta property="og:description" content="DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法", "datePublished": "2026-12-16", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-16 | 🔥 実践度: 98pt</div><h1>DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法</a></div><h2>① 解決できる課題</h2>
+<p>グローバル展開するSaaS企業やEC事業者において、App Store、Google Play、Amazon、あるいは多言語の問い合わせフォームに寄せられる顧客レビューの分析とチケット化は、手動では膨大な工数がかかる日常的な課題です。</p>
+<p>特に、英語、中国語、日本語など多言語で寄せられる生の声から「どの機能の、どのバグや要望に紐づくか」を正確に分類し、開発チームが使うGitHub IssuesやNotionのバックログへ迅速に起票することは、担当者にとって大きな負担となっています。</p>
+<p>本基盤を導入することで、バラバラに届く多言語レビューをDifyで一元的に感情分析（ポジティブ・ニュートラル・ネガティブの分類および主要な不満要因の抽出）し、Model Context Protocol（MCP）を介して外部ツール（NotionやGitHub）へ直接、構造化された改善バックログとして自動起票することが可能になります。これにより、顧客の声をプロダクト改善へ直結させるまでのタイムラグをほぼゼロに短縮できます。</p>
 <h2>② 技術的な仕組み</h2>
-<p>本システムは、音声入力、Difyによるワークフロー処理、MCPを介した外部ツール連携の3つの層で構成されています。Difyが司令塔となり、MCPサーバーを通じて安全かつ柔軟にCRMやドキュメントツールを操作します。</p>
 <div class="mermaid">graph TD
-    A[音声データ入力 / マイク・音声ファイル] -->|Whisper API / 文字起こし| B[Dify ワークフロー]
-    B -->|LLMによる構造化・要約| C[MCPクライアント]
-    C -->|MCPプロトコル| D[MCPサーバー / Notion・CRM]
-    D --> E[データベース自動更新・Slack通知]
+    A[多言語カスタマーレビュー] -->|Webhook / API| B(Dify ワークフロー)
+    B -->|LLMによる多言語翻訳 & 感情分析| C{感情・カテゴリ判定}
+    C -->|改善要望・バグ| D[MCPサーバー]
+    C -->|ポジティブ・称賛| E[Slack通知のみ]
+    D -->|API経由で自動書き込み| F[(GitHub Issues / Notion)]
+    D -->|担当チームへ通知| G[Slackバックログ起票通知]
 </div>
-<p>Difyのワークフロー内で音声テキストを受け取り、プロンプトエンジニアリングによって商談内容を解析します。その後、MCPの規格に準拠したサーバーへリクエストを送り、対象のCRMプラットフォームのレコードを自動更新します。</p>
-
+<p>本アーキテクチャの中核となるのは、LLMアプリケーション開発プラットフォームである「Dify」と、AIモデルが外部ツールやデータソースと安全に通信するための標準プロトコルである「MCP（Model Context Protocol）」の組み合わせです。</p>
+<p>1. <strong>データ入力と前処理:</strong> レビューデータがDifyのワークフローに投入されると、最初のステップで自動的に言語検出と日本語への統一翻訳、および感情分析が行われます。</p>
+<p>2. <strong>MCPによる抽象化とツール連携:</strong> Difyから直接外部APIを叩く代わりに、MCPサーバーを経由してGitHubやNotionなどのバックログ管理ツールへアクセスします。これにより、認証情報の管理やツール側の仕様変更に対する耐性が高まり、柔軟なバックログ起票ロジックを構築できます。</p>
+<p>3. <strong>自動起票と通知:</strong> 分析の結果、製品改善やバグ修正が必要と判断されたレビューのみが、MCPサーバーを通じて自動的にタスクとして起票され、同時にSlackへ担当者宛ての通知が飛ぶ仕組みになっています。</p>
 <h2>③ 具体的な導入手順</h2>
-<p>個人やDX担当者がローカルPCやVPS上で手軽に再現できるよう、Docker Composeを用いた環境構築の手順を示します。ここではDifyとMCP連携用のコンテナを定義します。</p>
-<p>まず、プロジェクト用のディレクトリを作成し、以下の内容で <code>docker-compose.yml</code> を配置します。</p>
+<p>個人やDX担当者がローカル環境（PC）やVPS上で手軽に再現できるよう、Docker Composeを用いたDifyとMCP連携環境の構築手順を解説します。</p>
+
+<h3>ステップ 1: Docker ComposeによるDify環境の起動</h3>
+<p>作業用ディレクトリを作成し、Difyの公式リポジトリから取得したDocker設定ファイルを配置してコンテナを起動します。</p>
 <pre><code>version: '3.8'
+name: 'dify-mcp-workflow'
 
 services:
-  dify-sandbox:
-    image: langgenius/dify-sandbox:0.2.10
+  dify-api:
+    image: langgenius/dify-api:latest
     restart: always
     environment:
-      - DOCKER_HOST=unix:///var/run/docker.sock
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-
-  mcp-crm-bridge:
-    image: node:18-alpine
-    container_name: mcp-crm-bridge
-    working_dir: /app
-    command: npm start
+      - TZ=Asia/Tokyo
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=dify_password
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=dify
     ports:
-      - "3000:3000"
+      - "5001:5001"
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:15-alpine
+    restart: always
     environment:
-      - NOTION_API_KEY=your_notion_api_key_here
-      - NOTION_DATABASE_ID=your_database_id_here
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=dify_password
+      - POSTGRES_DB=dify
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
 </code></pre>
-<p>次に、MCPサーバー側の設定ファイル（例：<code>mcp_config.json</code>）を準備し、Difyから呼び出すツール定義を行います。</p>
+<p>以下のコマンドを実行してコンテナをバックグラウンドで起動します。</p>
+<pre><code>docker compose up -d
+</code></pre>
+
+<h3>ステップ 2: Difyワークフローの設定</h3>
+<p>ブラウザで <code>http://localhost:5001</code> にアクセスし、管理者アカウントを作成します。その後、「アプリを作成する」から「ワークフロー」を選択し、以下の構成でノードを配置します。</p>
+<ul>
+  <li><strong>Startノード:</strong> <code>review_text</code>（レビュー本文）, <code>language</code>（言語）を受け取る変数定義。</li>
+  <li><strong>LLMノード:</strong> 多言語レビューの感情分析およびJSONフォーマットへの構造化を行うプロンプトを設定。</li>
+</ul>
+<pre><code>以下のカスタマーレビューを分析し、JSON形式で結果を出力してください。
+レビュー本文: {{#1719823920.review_text#}}
+
+出力フォーマット:
+{
+  "sentiment": "positive / neutral / negative",
+  "category": "bug / feature_request / usability / other",
+  "summary": "日本語での簡潔な要約",
+  "priority": "High / Medium / Low"
+}
+</code></pre>
+
+<h3>ステップ 3: MCPサーバーの接続設定</h3>
+<p>GitHubやNotionへのバックログ起票を安全に行うため、ローカルで動作するMCPサーバーの設定ファイル（<code>mcp_config.json</code>）を以下のように作成します。</p>
 <pre><code>{
   "mcpServers": {
-    "crm-tools": {
-      "command": "node",
-      "args": ["/app/index.js"],
+    "github-backlog": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
       "env": {
-        "CRM_TYPE": "notion"
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_your_personal_access_token_here"
       }
     }
   }
 }
 </code></pre>
-<p>上記の構築により、DifyのAPIを介して商談の文字起こしデータが送信された際、MCPサーバー経由でNotionデータベースの指定プロパティ（顧客名、商談ステータス、議事録本文など）が自動的に更新される仕組みが完成します。</p>
-
+<p>このMCPサーバーをDifyのエージェント機能またはカスタムツールとして連携させることで、LLMの判断に基づいて自動的にGitHub Issuesへの起票コマンドが実行されるようになります。</p>
 <h2>④ まとめ</h2>
-<p>DifyとMCPを組み合わせることで、従来は複雑なプログラミングが必要だったAIと外部CRMの連携を、直感的かつ堅牢に構築できるようになりました。営業商談の音声データ活用は、属人化しがちな営業プロセスの標準化と効率化に大きく寄与します。まずはローカル環境でDockerを用いた小規模な検証から始め、自社のワークフローに合わせたカスタマイズを進めてみてください。</p>
-
+<p>本記事では、DifyとMCPを活用した多言語カスタマーレビュー感情分析と、製品改善バックログの自動起票基盤の構築手法について解説しました。Difyの強力なLLMオーケストレーション能力と、MCPによる安全で柔軟な外部ツール連携を組み合わせることで、これまで手動で行われていた多言語レビューの集約からチケット化までのプロセスを完全に自動化できます。特別な大規模インフラを必要とせず、Dockerと数行の設定ファイルでスモールスタートできるため、日々の業務効率化やプロダクト改善のスピード向上に今すぐ役立てることができます。</p>
 <h2>📚 出典・参考情報</h2>
 <blockquote>
-  GitHub上における「MCP Dify」に関連するリポジトリ群の検索結果や、AIエージェント構築における最新のプロトコル活用事例を示しています。
+  <p>GitHub上のリポジトリ検索結果に基づき、DifyとModel Context Protocol (MCP)を連携させたAIワークフローの実装手法や、外部ツール連携に関する技術知見を参考に構成しています。</p>
 </blockquote>
-<p><a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCPによる営業商談音声データのリアルタイム文字起こしとCRM自動更新基盤の構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-18.html" style="color:#58a6ff;text-decoration:none;">DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-15.html" style="color:#58a6ff;text-decoration:none;">DifyとMCPで構築するセキュアな社内ローカルファイル検索AIエージェント活用法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-05-10.html" style="color:#58a6ff;text-decoration:none;">n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+<p><a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-18.html" style="color:#58a6ff;text-decoration:none;">DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-15.html" style="color:#58a6ff;text-decoration:none;">DifyとMCPで構築するセキュアな社内ローカルファイル検索AIエージェント活用法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-05-10.html" style="color:#58a6ff;text-decoration:none;">n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
     <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
     <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
@@ -70,6 +109,6 @@ services:
   </div>
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
     <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
-    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCPを活用したカスタマーサポートログからの製品改善要件自動抽出とプロダクトバックログ連携基盤の構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyのマルチモーダル機能を活用した紙の請求書・領収書自動読取とERP登録ワークフローの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 90pt</span><br><a href="../articles/2026-12-05-10.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意</a></li></ul>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 87pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 90pt</span><br><a href="../articles/2026-12-05-10.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 86pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCPを活用した営業商談音声データのリアルタイム文字起こしとCRM自動更新基盤の構築手法</a></li></ul>
   </div>
 </aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

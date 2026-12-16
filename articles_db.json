@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法",
+    "date": "2026-12-16",
+    "stars": 87,
+    "repo_name": "n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-16-23.html"
+  },
+  {
+    "title": "DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法",
+    "date": "2026-12-16",
+    "stars": 98,
+    "repo_name": "DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法",
+    "repo_url": "https://github.com/search?q=MCP%20Dify",
+    "path": "articles/2026-12-16-22.html"
+  },
+  {
     "title": "DifyとMCPを活用した営業商談音声データのリアルタイム文字起こしとCRM自動更新基盤の構築手法",
     "date": "2026-12-16",
     "stars": 86,
@@ -16,17 +32,9 @@
     "path": "articles/2026-12-16-23.html"
   },
   {
-    "title": "DifyとMCPを活用したカスタマーサポートログからの製品改善要件自動抽出とプロダクトバックログ連携基盤の構築手法",
-    "date": "2026-12-16",
-    "stars": 98,
-    "repo_name": "DifyとMCPを活用したカスタマーサポートログからの製品改善要件自動抽出とプロダクトバックログ連携基盤の構築手法",
-    "repo_url": "https://github.com/search?q=MCP%20Dify",
-    "path": "articles/2026-12-16-22.html"
-  },
-  {
     "title": "Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法",
     "date": "2026-12-16",
-    "stars": 98,
+    "stars": 87,
     "repo_name": "Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
     "path": "articles/2026-12-16-22.html"
@@ -34,7 +42,7 @@
   {
     "title": "Difyのマルチモーダル機能を活用した紙の請求書・領収書自動読取とERP登録ワークフローの構築手法",
     "date": "2026-12-16",
-    "stars": 98,
+    "stars": 79,
     "repo_name": "Difyのマルチモーダル機能を活かした紙の請求書・領収書自動読取とERP登録ワークフロー",
     "repo_url": "https://github.com/search?q=Dify",
     "path": "articles/2026-12-16-22.html"

@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCPを活用した競合他社Webサイトの価格・機能改定モニタリングと自動レポート生成エージェント",
+    "date": "2026-12-15",
+    "stars": 361,
+    "repo_name": "n8nとMCPを活用した競合他社Webサイトの価格・機能改定モニタリングと自動レポート生成エージェント",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-15-22.html"
+  },
+  {
+    "title": "Difyとn8nで実現する多国籍プロジェクト管理ツールの議事録からのタスク自動抽出と担当者アサイン基盤",
+    "date": "2026-12-15",
+    "stars": 401,
+    "repo_name": "Difyとn8nで実現する多国籍プロジェクト管理ツールの議事録からのタスク自動抽出と担当者アサイン基盤",
+    "repo_url": "https://github.com/search?q=n8n%20Dify",
+    "path": "articles/2026-12-15-21.html"
+  },
+  {
     "title": "DifyとMCPを用いた多言語グローバル契約書の自動レビューおよびリスク条項検知システムの開発手法",
     "date": "2026-12-15",
     "stars": 191,
@@ -16,28 +32,12 @@
     "path": "articles/2026-12-15-21.html"
   },
   {
-    "title": "n8nとMCPを活用したサプライチェーンにおける貿易書類の整合性チェックと配送遅延検知AIの構築手法",
-    "date": "2026-12-15",
-    "stars": 259,
-    "repo_name": "n8nとMCPを活用したサプライチェーンにおける貿易書類の整合性チェックと配送遅延検知AIの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-15-22.html"
-  },
-  {
     "title": "n8n, MCP, Difyを活用した採用面接データのコンピテンシー評価とオファー文面自動生成システムの実装ガイド",
     "date": "2026-12-15",
     "stars": 229,
     "repo_name": "Difyとn8n、MCPを組み合わせた採用面接データからのコンピテンシー評価とオファー文面自動生成手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
     "path": "articles/2026-12-15-21.html"
-  },
-  {
-    "title": "DifyとMCPを活用した特許データベース検索と先行技術比較レポートの自動生成エージェント構築手法",
-    "date": "2026-12-12",
-    "stars": 231,
-    "repo_name": "DifyとMCPを活用した特許データベース検索と先行技術比較レポートの自動生成エージェント構築手法",
-    "repo_url": "https://github.com/search?q=MCP%20Dify",
-    "path": "articles/2026-12-12-21.html"
   },
   {
     "title": "Difyとn8nを活用したプロダクト仕様書からの自動テストシナリオ生成およびCI/CDパイプライン連携手法",

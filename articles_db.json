@@ -1,5 +1,21 @@
 [
   {
+    "title": "Difyのマルチモーダル機能を活用した紙の請求書・領収書自動読取とERP登録ワークフローの構築手法",
+    "date": "2026-12-16",
+    "stars": 98,
+    "repo_name": "Difyのマルチモーダル機能を活かした紙の請求書・領収書自動読取とERP登録ワークフロー",
+    "repo_url": "https://github.com/search?q=Dify",
+    "path": "articles/2026-12-16-22.html"
+  },
+  {
+    "title": "n8nとMCPを用いたサプライチェーンの在庫枯渇リスク予測と自動発注エージェントの構築手法",
+    "date": "2026-12-16",
+    "stars": 98,
+    "repo_name": "n8nとMCPを用いたサプライチェーンの在庫枯渇リスク予測と自動発注エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-16-21.html"
+  },
+  {
     "title": "DifyワークフローとMCPを活用した自律型マーケティングリサーチ＆SNSトレンド記事自動執筆エージェントの構築・活用法",
     "date": "2026-12-16",
     "stars": 98,
@@ -29,22 +45,6 @@
     "stars": 85,
     "repo_name": "Difyとn8nで実現する多国籍プロジェクト管理ツールの議事録からのタスク自動抽出と担当者アサイン基盤",
     "repo_url": "https://github.com/search?q=n8n%20Dify",
-    "path": "articles/2026-12-15-21.html"
-  },
-  {
-    "title": "DifyとMCPを用いた多言語グローバル契約書の自動レビューおよびリスク条項検知システムの開発手法",
-    "date": "2026-12-15",
-    "stars": 83,
-    "repo_name": "DifyとMCPを用いた多言語グローバル契約書の自動レビューおよびリスク条項検知システムの開発手法",
-    "repo_url": "https://github.com/search?q=MCP%20Dify",
-    "path": "articles/2026-12-15-22.html"
-  },
-  {
-    "title": "n8n, MCP, Difyを活用した採用面接データのコンピテンシー評価とオファー文面自動生成システムの実装ガイド",
-    "date": "2026-12-15",
-    "stars": 88,
-    "repo_name": "Difyとn8n、MCPを組み合わせた採用面接データからのコンピテンシー評価とオファー文面自動生成手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
     "path": "articles/2026-12-15-21.html"
   },
   {

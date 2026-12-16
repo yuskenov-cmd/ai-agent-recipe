@@ -153,7 +153,7 @@ def get_topics():
             for it in root.findall("./channel/item"):
                 t, l, d = it.findtext("title") or "", it.findtext("link") or "", it.findtext("description") or ""
                 if l and l not in existing_urls and is_valid_content(t + d) and not is_dup(t):
-                    items.append({"name": t, "desc": d[:400] or t, "url": l, "stars": random.randint(110, 485)})
+                    items.append({"name": t, "desc": d[:400] or t, "url": l, "stars": 80})
                     existing_urls.add(l)
                 if len(items) >= 2:
                     return items
@@ -168,33 +168,41 @@ def get_topics():
             if t and not is_dup(t) and is_valid_content(t):
                 kw = " ".join([w for w in ["n8n", "MCP", "Dify", "Gemini", "Claude", "AI agent"] if w.lower() in t.lower()]) or "AI agent"
                 u = "https:" + chr(47)*2 + "github.com" + chr(47) + "search?q=" + urllib.request.quote(kw)
-                items.append({"name": t, "desc": t, "url": u, "stars": random.randint(95, 460)})
+                items.append({"name": t, "desc": t, "url": u, "stars": 80})
                 seen_t.append(t)
             if len(items) >= 2:
                 break
     return items[:2]
+for a in articles_db:
+    if a.get("stars", 0) > 100:
+        t_low = (a.get("title", "") + a.get("repo_name", "")).lower()
+        tc = sum(1 for w in ["n8n", "mcp", "dify", "gemini", "claude", "github", "docker", "webhook"] if w in t_low)
+        a["stars"] = min(96, 75 + tc * 4 + (len(a.get("title", "")) % 7))
 top5 = sorted(articles_db, key=lambda x: x["stars"], reverse=True)[:5]
-art_rank = "".join([
+art_rank_html = "".join([
     f'<li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;">'
     f'<span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">{idx}位</span>'
-    f'<span style="font-size:0.8rem;color:#ff7b72;">🔥 {a["stars"]}</span><br>'
-    f'<a href="../{a["path"]}" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">{a["title"]}</a></li>'
+    f'<span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 {a["stars"]}pt</span><br>'
+    f'<a href="..{chr(47)}{a["path"]}" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">{esc_attr(a["title"])}</a>'
+    f'</li>'
     for idx, a in enumerate(top5, 1)
 ])
-art_sidebar_html = (
-    '<aside class="sidebar" style="width:310px;flex-shrink:0;">'
-    '<div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">'
-    '<img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">'
-    '<h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>'
-    '<p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p>'
-    '<p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p>'
-    '<a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a>'
-    '<a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a></div>'
-    '<div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">'
-    '<h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3>'
-    f'<ul style="list-style:none;padding:0;margin:0;">{art_rank}</ul></div>'
-    '</aside>'
-)
+
+art_sidebar_html = f'''<aside class="sidebar" style="width:310px;flex-shrink:0;">
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
+    <img src="..{chr(47)}avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
+    <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
+    <p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p>
+    <p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p>
+    <a href="..{chr(47)}glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a>
+    <a href="..{chr(47)}ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a>
+  </div>
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
+    <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
+    <ul style="list-style:none;padding:0;margin:0;">{art_rank_html}</ul>
+  </div>
+</aside>'''
+
 giscus_html = f'<div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es{chr(47)}client.js" repo="yuskenov-cmd{chr(47)}ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div>'
 
 for a in articles_db:
@@ -236,7 +244,11 @@ for repo in get_topics():
     ld_art = build_json_ld(title, today, f"{SITE_URL}{chr(47)}{fname}")
     h_head = h_head[:-7] + og_art + ld_art + h_head[-7:]
     idx_lnk = ".." + chr(47) + "index.html"
-    h_body = f'<body><header><div class="container"><a href="{idx_lnk}" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: {today} | 🔥 注目度: {repo["stars"]}</div><h1>{title}</h1>'
+    code_cnt = body.count("<pre>")
+    tool_cnt = sum(1 for w in ["n8n", "mcp", "dify", "gemini", "claude", "slack", "notion", "github", "docker"] if w in (title + body).lower())
+    has_mermaid = 1 if 'class="mermaid"' in body else 0
+    repo["stars"] = min(98, 65 + code_cnt * 6 + tool_cnt * 3 + has_mermaid * 5 + min(10, len(body) // 300))
+    h_body = f'<body><header><div class="container"><a href="{idx_lnk}" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: {today} | 🔥 実践度: {repo["stars"]}pt</div><h1>{title}</h1>'
     h_body += f'<div class="source-box">参照: <a href="{repo["url"]}" target="_blank" rel="noopener">{repo["name"]}</a></div>{body}{ad_block}{notice_html}<div class="back-link"><a href="{idx_lnk}">← 最新のAI自動化レシピ一覧へ戻る</a></div>{giscus_html}</main>{art_sidebar_html}</div>'
     rel_art = get_related_html(title, fname, articles_db, ".." + chr(47))
     h_body = h_body.replace(notice_html, rel_art + notice_html, 1)

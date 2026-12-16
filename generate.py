@@ -381,6 +381,7 @@ tags_list = ["n8n", "MCP", "Dify", "Gemini", "Claude"]
 def make_card(i, a):
     b = "".join([f'<span style="background:#21262d;color:#58a6ff;border:1px solid #30363d;font-size:0.72rem;padding:1px 7px;border-radius:4px;">{t}</span>' for t in tags_list if t.lower() in (a["title"]+a["repo_name"]).lower()])
     return f'<article class="card" data-s="{a["stars"]}" data-i="{i}"><div class="meta" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><span>📅 {a["date"]}</span><span style="color:#ff7b72;font-weight:bold;">🔥 実践度 {a["stars"]}pt</span>{b}</div><h2 style="margin:0;font-size:1.12rem;line-height:1.45;"><a href="{a["path"]}">{esc_attr(a["title"])}</a></h2></article>'
+cards = "\n".join([make_card(i, a) for i, a in enumerate(articles_db)])
 fallback_cards = "\n".join([make_card(i, a) for i, a in enumerate(top5[:3])])
 
 ui = (

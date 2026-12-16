@@ -1,5 +1,21 @@
 [
   {
+    "title": "DifyとMCP（Model Context Protocol）を活用した社内マニュアルからのマルチリンガルFAQ自動生成と多言語チャットボット基盤の構築手法",
+    "date": "2026-12-16",
+    "stars": 98,
+    "repo_name": "DifyとMCP連携による社内マニュアルからのマルチリンガルFAQ自動生成と多言語チャットボット基盤の構築手法",
+    "repo_url": "https://github.com/search?q=MCP%20Dify",
+    "path": "articles/2026-12-16-23.html"
+  },
+  {
+    "title": "Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法",
+    "date": "2026-12-16",
+    "stars": 98,
+    "repo_name": "Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
+    "path": "articles/2026-12-16-22.html"
+  },
+  {
     "title": "n8nとMCPを活用した商談文字起こし解析に基づくCRM自動更新と営業提案書作成エージェント構築ガイド",
     "date": "2026-12-16",
     "stars": 98,
@@ -21,22 +37,6 @@
     "stars": 98,
     "repo_name": "Difyのマルチモーダル機能を活かした紙の請求書・領収書自動読取とERP登録ワークフロー",
     "repo_url": "https://github.com/search?q=Dify",
-    "path": "articles/2026-12-16-22.html"
-  },
-  {
-    "title": "n8nとMCPを用いたサプライチェーンの在庫枯渇リスク予測と自動発注エージェントの構築手法",
-    "date": "2026-12-16",
-    "stars": 98,
-    "repo_name": "n8nとMCPを用いたサプライチェーンの在庫枯渇リスク予測と自動発注エージェントの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-16-21.html"
-  },
-  {
-    "title": "DifyワークフローとMCPを活用した自律型マーケティングリサーチ＆SNSトレンド記事自動執筆エージェントの構築・活用法",
-    "date": "2026-12-16",
-    "stars": 98,
-    "repo_name": "DifyワークフローとMCPを活用した自律型マーケティングリサーチ＆SNSトレンド記事自動執筆エージェント",
-    "repo_url": "https://github.com/search?q=MCP%20Dify",
     "path": "articles/2026-12-16-22.html"
   },
   {

@@ -170,11 +170,31 @@ def get_topics():
             break
     return items[:2]
 
+def calc_practical_score(title, body):
+    text = (title + body).lower()
+    code_cnt = body.count("<pre>")
+    h3_cnt = body.count("<h3>")
+    has_mermaid = 1 if 'class="mermaid"' in body else 0
+    has_config = 1 if any(k in text for k in ["docker-compose", "yaml", "json", "webhook", "curl"]) else 0
+    tool_cnt = sum(1 for w in ["n8n", "mcp", "dify", "gemini", "claude", "slack", "notion", "github", "docker"] if w in text)
+    len_score = min(14, len(body) // 350)
+    raw = 52 + min(15, code_cnt * 5) + min(8, h3_cnt * 2) + (has_mermaid * 4) + (has_config * 4) + min(10, tool_cnt * 2) + len_score
+    return max(70, min(98, raw))
+
 for a in articles_db:
-    if a.get("stars", 0) > 100:
-        t_low = (a.get("title", "") + a.get("repo_name", "")).lower()
-        tc = sum(1 for w in ["n8n", "mcp", "dify", "gemini", "claude", "github", "docker", "webhook"] if w in t_low)
-        a["stars"] = min(96, 75 + tc * 4 + (len(a.get("title", "")) % 7))
+    if a.get("stars", 0) > 100 or a.get("stars") == 98:
+        p = f"docs/{a['path']}"
+        if os.path.exists(p):
+            html_txt = open(p, encoding="utf-8").read()
+            m_body = html_txt.split("</h1>", 1)[-1].split('<div class="ad-box">', 1)[0]
+            a["stars"] = calc_practical_score(a.get("title", ""), m_body)
+            html_txt = re.sub(r'🔥 実践度: \d+pt', f'🔥 実践度: {a["stars"]}pt', html_txt)
+            open(p, "w", encoding="utf-8").write(html_txt)
+        else:
+            t_low = (a.get("title", "") + a.get("repo_name", "")).lower()
+            tc = sum(1 for w in ["n8n", "mcp", "dify", "gemini", "claude", "github", "docker", "webhook"] if w in t_low)
+            a["stars"] = min(95, 74 + tc * 4 + (len(a.get("title", "")) % 6))
+
 top5 = sorted(articles_db, key=lambda x: x["stars"], reverse=True)[:5]
 art_rank_html = "".join([
     f'<li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;">'
@@ -241,10 +261,7 @@ for repo in get_topics():
     ld_art = build_json_ld(title, today, f"{SITE_URL}{chr(47)}{fname}")
     h_head = h_head[:-7] + og_art + ld_art + h_head[-7:]
     idx_lnk = ".." + chr(47) + "index.html"
-    code_cnt = body.count("<pre>")
-    tool_cnt = sum(1 for w in ["n8n", "mcp", "dify", "gemini", "claude", "slack", "notion", "github", "docker"] if w in (title + body).lower())
-    has_mermaid = 1 if 'class="mermaid"' in body else 0
-    repo["stars"] = min(98, 65 + code_cnt * 6 + tool_cnt * 3 + has_mermaid * 5 + min(10, len(body) // 300))
+    repo["stars"] = calc_practical_score(title, body)
     h_body = f'<body><header><div class="container"><a href="{idx_lnk}" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: {today} | 🔥 実践度: {repo["stars"]}pt</div><h1>{title}</h1>'
     h_body += f'<div class="source-box">参照: <a href="{repo["url"]}" target="_blank" rel="noopener">{repo["name"]}</a></div>{body}{ad_block}{notice_html}<div class="back-link"><a href="{idx_lnk}">← 最新のAI自動化レシピ一覧へ戻る</a></div>{giscus_html}</main>{art_sidebar_html}</div>'
     rel_art = get_related_html(title, fname, articles_db, ".." + chr(47))

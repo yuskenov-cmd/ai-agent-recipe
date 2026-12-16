@@ -2,7 +2,7 @@ import os, time, re, json, difflib, random, datetime, urllib.request, xml.etree.
 from google import genai
 from google.genai import types
 
-client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=types.HttpOptions(timeout=60000))
+client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=types.HttpOptions(timeout=120000))
 SITE_URL = "https://yuskenov-cmd.github.io/ai-agent-recipe"
 os.makedirs("docs/articles", exist_ok=True)
 DB_FILE = "articles_db.json"
@@ -146,33 +146,19 @@ def ask_gemini(prompt):
     raise RuntimeError("AI生成エラー")
 def get_topics():
     items = []
-    for u in ["https://techcrunch.com", "https://theverge.com"]:
-        try:
-            req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
-            root = ET.fromstring(urllib.request.urlopen(req, timeout=8).read())
-            for it in root.findall("./channel/item"):
-                t, l, d = it.findtext("title") or "", it.findtext("link") or "", it.findtext("description") or ""
-                if l and l not in existing_urls and is_valid_content(t + d) and not is_dup(t):
-                    items.append({"name": t, "desc": d[:400] or t, "url": l, "stars": 80})
-                    existing_urls.add(l)
-                if len(items) >= 2:
-                    return items
-        except Exception:
-            pass
-    need = 2 - len(items)
-    if need > 0:
-        past = "\n".join(seen_t[:40]) if seen_t else "なし"
-        ideas = ask_gemini(f"n8n, Dify, MCP, AIエージェント自動化の専門家として、既存タイトルと重複しない実践レシピのテーマを{need+2}個考案。1行1テーマのみ出力（番号不要）。\n既存:\n{past}")
-        for line in ideas.split("\n"):
-            t = line.strip().lstrip("-・0123456789. ")
-            if t and not is_dup(t) and is_valid_content(t):
-                kw = " ".join([w for w in ["n8n", "MCP", "Dify", "Gemini", "Claude", "AI agent"] if w.lower() in t.lower()]) or "AI agent"
-                u = "https:" + chr(47)*2 + "github.com" + chr(47) + "search?q=" + urllib.request.quote(kw)
-                items.append({"name": t, "desc": t, "url": u, "stars": 80})
-                seen_t.append(t)
-            if len(items) >= 2:
-                break
+    past = "\n".join(seen_t[:40]) if seen_t else "なし"
+    ideas = ask_gemini(f"n8n, Dify, MCP, AIエージェント自動化の専門家として、既存タイトルと重複しない実践レシピのテーマを4個考案。1行1テーマのみ出力（番号不要）。\n既存:\n{past}")
+    for line in ideas.split("\n"):
+        t = line.strip().lstrip("-・0123456789. ")
+        if t and not is_dup(t) and is_valid_content(t):
+            kw = " ".join([w for w in ["n8n", "MCP", "Dify", "Gemini", "Claude", "AI agent"] if w.lower() in t.lower()]) or "AI agent"
+            u = "https:" + chr(47)*2 + "github.com" + chr(47) + "search?q=" + urllib.request.quote(kw)
+            items.append({"name": t, "desc": t, "url": u, "stars": 80})
+            seen_t.append(t)
+        if len(items) >= 2:
+            break
     return items[:2]
+
 for a in articles_db:
     if a.get("stars", 0) > 100:
         t_low = (a.get("title", "") + a.get("repo_name", "")).lower()

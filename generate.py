@@ -199,7 +199,8 @@ import hashlib
 
 JST = datetime.timezone(datetime.timedelta(hours=9))
 now_jst = datetime.datetime.now(JST)
-today_str = now_jst.strftime("%Y-%m-%d")
+today = now_jst.strftime("%Y-%m-%d")
+today_str = today
 
 recent_blob = " ".join([(a.get("title") or "") for a in articles_db[:4]]).lower()
 trend_keywords = [w for w in ["mcp", "claude", "gemini", "n8n", "dify", "agent", "セキュリティ", "脆弱性", "ローカル", "api", "webhook", "rag"] if w in recent_blob]
@@ -260,7 +261,6 @@ for a in articles_db:
             t = t.replace('<main class="container article-content">', '<div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;">').replace('</main>', f'{giscus_html}</main>{art_sidebar_html}</div>')
             open(p, "w", encoding="utf-8").write(t)
 
-today = datetime.datetime.now().strftime("%Y-%m-%d")
 for repo in get_topics():
     p_txt = "あなたは優秀なAI自動化エンジニア兼テクニカルライターです。\n"
     p_txt += f"テーマ:{repo['name']}\n概要:{repo['desc']}\n参照元URL:{repo['url']}\n"
@@ -300,8 +300,14 @@ for repo in get_topics():
 json.dump(articles_db, open(DB_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 # --- 右サイドバー（パターンA自己紹介・TOP5・2大辞典リンク） ---
 top5_idx = sorted(articles_db, key=rank_key, reverse=True)[:5]
-rank_html = "".join([f'<li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">{idx}位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 {a["stars"]}pt</span><br><a href="{a["path"]}" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">{esc_attr(a["title"])}</a></li>' for idx, a in enumerate(top5, 1)])
-
+sl = chr(47)
+rank_html = "".join([
+    f'<li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;">'
+    f'<span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">{idx}位</span>'
+    f'<span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 {a["stars"]}pt</span><br>'
+    f'<a href="{esc_attr(a["path"])}" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">{esc_attr(a["title"])}</a></li>'
+    for idx, a in enumerate(top5_idx, 1)
+])
 sidebar_html = f'''<aside class="sidebar" style="width:310px;flex-shrink:0;">
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
     <img src="avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">

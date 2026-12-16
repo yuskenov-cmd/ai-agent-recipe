@@ -195,7 +195,32 @@ for a in articles_db:
             tc = sum(1 for w in ["n8n", "mcp", "dify", "gemini", "claude", "github", "docker", "webhook"] if w in t_low)
             a["stars"] = min(95, 74 + tc * 4 + (len(a.get("title", "")) % 6))
 
-top5 = sorted(articles_db, key=lambda x: x["stars"], reverse=True)[:5]
+import hashlib
+
+JST = datetime.timezone(datetime.timedelta(hours=9))
+now_jst = datetime.datetime.now(JST)
+today_str = now_jst.strftime("%Y-%m-%d")
+
+recent_blob = " ".join([(a.get("title") or "") for a in articles_db[:4]]).lower()
+trend_keywords = [w for w in ["mcp", "claude", "gemini", "n8n", "dify", "agent", "セキュリティ", "脆弱性", "ローカル", "api", "webhook", "rag"] if w in recent_blob]
+
+def rank_key(art):
+    try:
+        dt = datetime.datetime.strptime(art.get("date", "2026-01-01"), "%Y-%m-%d").replace(tzinfo=JST)
+        days = max(0, (now_jst - dt).days)
+    except Exception:
+        days = 30
+    freshness_penalty = min(15, days * 0.4)
+    t_low = (art.get("title") or "").lower()
+    trend_boost = min(6, sum(2 for w in trend_keywords if w in t_low))
+    utility_boost = min(4, sum(2 for w in ["最新", "脆弱性", "セキュリティ", "障害", "復旧", "速報", "比較", "完全自動"] if w in t_low))
+    seed_src = f"{art.get('title', '')}:{today_str}".encode("utf-8")
+    daily_jitter = (int(hashlib.md5(seed_src).hexdigest()[:8], 16) % 100) / 100.0
+    base_stars = art.get("stars")
+    stars_val = base_stars if isinstance(base_stars, (int, float)) and not isinstance(base_stars, bool) else 70
+    return stars_val - freshness_penalty + trend_boost + utility_boost + daily_jitter
+
+top5 = sorted(articles_db, key=rank_key, reverse=True)[:5]
 art_rank_html = "".join([
     f'<li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;">'
     f'<span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">{idx}位</span>'
@@ -274,7 +299,7 @@ for repo in get_topics():
 
 json.dump(articles_db, open(DB_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 # --- 右サイドバー（パターンA自己紹介・TOP5・2大辞典リンク） ---
-top5 = sorted(articles_db, key=lambda x: x["stars"], reverse=True)[:5]
+top5_idx = sorted(articles_db, key=rank_key, reverse=True)[:5]
 rank_html = "".join([f'<li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">{idx}位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 {a["stars"]}pt</span><br><a href="{a["path"]}" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">{esc_attr(a["title"])}</a></li>' for idx, a in enumerate(top5, 1)])
 
 sidebar_html = f'''<aside class="sidebar" style="width:310px;flex-shrink:0;">

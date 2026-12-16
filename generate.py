@@ -133,16 +133,27 @@ for art in articles_db:
             txt = txt[:e] + ad_html + "\n" + txt[e:]
             open(p, "w", encoding="utf-8").write(txt)
 
-def ask_gemini(prompt):
+def ask_gemini(prompt, max_retries=2):
     models = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash"]
-    for _ in range(3):
+    for attempt in range(max_retries):
+        hit_429 = False
         for m in models:
             try:
                 r = client.models.generate_content(model=m, contents=prompt)
-                if r and r.text: return r.text.strip()
+                text = (r.text or "").strip() if r else ""
+                if text:
+                    return text
+                print(f"[{m}] 空レスポンス")
             except Exception as e:
-                print(f"[{m}] 待機:", str(e)[:80])
-                time.sleep(15)
+                err_str = str(e)
+                print(f"[{m}] 失敗:", err_str[:100])
+                if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
+                    hit_429 = True
+        if attempt < max_retries - 1:
+            if hit_429:
+                time.sleep(15 * (attempt + 1))
+            else:
+                time.sleep(3)
     raise RuntimeError("AI生成エラー")
 def get_topics():
     items = []

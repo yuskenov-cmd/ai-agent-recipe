@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCPを活用した商談文字起こし解析に基づくCRM自動更新と営業提案書作成エージェント構築ガイド | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="n8nとMCPを活用した商談文字起こし解析に基づくCRM自動更新と営業提案書作成エージェント構築ガイド"><meta property="og:description" content="n8nとMCPを活用した商談文字起こし解析に基づくCRM自動更新と営業提案書作成エージェント"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-23.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "n8nとMCPを活用した商談文字起こし解析に基づくCRM自動更新と営業提案書作成エージェント構築ガイド", "datePublished": "2026-12-16", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-23.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-16 | 🔥 実践度: 98pt</div><h1>n8nとMCPを活用した商談文字起こし解析に基づくCRM自動更新と営業提案書作成エージェント構築ガイド</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用した商談文字起こし解析に基づくCRM自動更新と営業提案書作成エージェント</a></div><h2>① 解決できる課題</h2>
+<p>オンライン商談の普及により商談データの取得は容易になりましたが、営業現場では以下のような泥臭い手作業が依然として大きな負担となっています。</p>
+<ul>
+  <li>商談後の議事録作成とCRM（HubSpotやNotionなど）へのデータ手入力に毎回30分以上消費している</li>
+  <li>担当者ごとにCRMの入力フォーマットや粒度がバラバラで、BANT情報（予算・決裁権・ニーズ・導入時期）の抜け漏れが発生する</li>
+  <li>商談で出た課題に応じた営業提案書の作成に時間がかかり、初回商談から提案提出までのリードタイムが伸びて失注につながる</li>
+</ul>
+<p>本記事で解説するシステムを構築することで、ZoomやWhisper等から出力された商談の文字起こしテキストをn8nに投入するだけで、LLMとMCP（Model Context Protocol）が自動で構造化解析を行い、CRMのデータ更新から個別提案書の下書き生成、Slackへの完了通知までを数分で全自動完結できます。</p>
+
+<h2>② 技術的な仕組み</h2>
+<p>本システムは、ワークフロー自動化ツール「n8n」をベースとし、Anthropicが提唱する標準規格「MCP（Model Context Protocol）」を介してLLM（ClaudeやOpenAI）と外部ツール（Notion、HubSpot、Google Docs）を安全かつ柔軟に接続します。</p>
+<p>n8n内のAI Agentノードが思考エンジンとなり、入力された文字起こしテキストから必要な情報を判断しながら、MCPサーバー経由でCRM検索・作成関数やドキュメント生成関数を動的に呼び出します。</p>
+
+<div class="mermaid">
+graph TD
+    A[商談文字起こしテキスト] -->|Webhook / Form| B[n8n AI Agent Node]
+    B -->|1. 構造化解析指示| C[LLM : Claude 3.5 Sonnet]
+    C -->|2. MCPツール呼び出し| D[MCP Server - CRM / Notion]
+    C -->|3. 提案書作成ツール呼び出し| E[MCP Server - Google Docs / Drive]
+    D -->|顧客DB更新| F[(Notion CRM DB)]
+    E -->|下書き生成| G[Google Docs 営業提案書]
+    B -->|4. 処理結果とURLの通知| H[Slack チャネル]
+</div>
+
+<p>従来型の固定API連携と異なり、MCPを利用することで「顧客の既存レコードが存在するか検索し、あれば更新、無ければ新規作成する」「商談で触れられた特定の課題テンプレートのみを組み合わせた提案書を作る」といった柔軟なエージェント型判断が可能になります。</p>
+
+<h2>③ 具体的な導入手順</h2>
+<p>個人検証から実務利用まで、Dockerを用いてVPSやローカルPC上で安全に動作する環境を構築する手順です。</p>
+
+<h3>1. Docker Compose環境の準備</h3>
+<p>n8nとMCPサーバー群を起動するための<code>docker-compose.yml</code>を作成します。</p>
+
+<pre><code>version: '3.8'
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n-mcp-agent
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - NODE_FUNCTION_ALLOW_BUILTIN=*
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
+</code></pre>
+
+<p>以下のコマンドを実行してコンテナを起動します。</p>
+
+<pre><code>docker-compose up -d</code></pre>
+
+<h3>2. n8nでのMCPノード・AI Agent構築</h3>
+<p>コンテナ起動後、<code>http://localhost:5678</code> にアクセスして初期設定を行います。</p>
+<p>n8nキャンバス上に以下のノードを配置してワークフローを作成します。</p>
+<ul>
+  <li><strong>Webhook Node</strong>: 商談文字起こしテキストを受け取るエンドポイント</li>
+  <li><strong>AI Agent Node</strong>: 全体の処理ロジックを制御するコンテキストエンジン</li>
+  <li><strong>OpenAI / Anthropic Model Node</strong>: LLMモデル（Claude 3.5 Sonnetを推奨）</li>
+  <li><strong>MCP Client Tool Node</strong>: NotionやGoogle DocsのMCPサーバーと通信するツール</li>
+  <li><strong>Slack Node</strong>: 処理結果と作成された提案書のURLを営業チームへ通知</li>
+</ul>
+
+<h3>3. AI Agentプロンプトの設定</h3>
+<p>AI AgentノードのSystem Messageに、商談文字起こしから抽出するべき項目と実行手順を以下のように記述します。</p>
+
+<pre><code>あなたは優秀な営業サポーターAIです。
+入力された商談文字起こしテキストを解析し、以下の手順を実行してください。
+
+【手順】
+1. テキストから以下のBANT情報を抽出してください。
+   - B（予算）: 明確な予算範囲
+   - A（決裁権）: 参加者の役職および決裁フロー
+   - N（ニーズ）: 顧客が抱える課題と導入目的
+   - T（導入時期）: 希望するスケジュール
+2. Notion MCPツールを使用し、顧客DB内に同名の会社があるか検索してください。
+   - 存在する場合: 商談履歴プロパティに本日の要約とBANT情報を追記・更新してください。
+   - 存在しない場合: 新規レコードを作成し、各フィールドを入力してください。
+3. 抽出した課題（N）に対応する解決策を構成し、Google Docs MCPツールを使用して提案書の下書きドキュメントを作成してください。
+4. 最終的に更新したNotion URLと作成した提案書Google Docs URLを出力してください。
+</code></pre>
+
+<h3>4. 実行テストとSlack通知の設定</h3>
+<p>サンプルとして以下のような商談文字起こしデータをWebhookノードにPOST送信します。</p>
+
+<pre><code>{
+  "company_name": "株式会社テクノロジーラボ",
+  "transcript": "本日はお時間いただきありがとうございます。現在の課題としては、カスタマーサポートの問合せ対応が追いついておらず、月間100時間ほど無駄が発生しています。予算としては今期の予算枠で200万円程度を確保可能です。私は開発部長の山田ですが、最終決定は取締役の佐藤が行います。導入は来期の頭、つまり10月までには完了させたいと考えています。"
+}
+</code></pre>
+
+<p>ワークフローが正常に完了すると、Notionの顧客DBに「株式会社テクノロジーラボ」のBANT情報が保存され、Google Docsに課題解決型の提案書が自動作成された上で、Slackへ以下のような通知が行われます。</p>
+
+<pre><code>【商談解析完了】
+■ 顧客名: 株式会社テクノロジーラボ
+■ 抽出ニーズ: CS問合せ対応の効率化（月間100時間の削減）
+■ CRM更新結果: https://notion.so/your-db-link
+■ 提案書下書き: https://docs.google.com/document/d/your-doc-id/edit
+</code></pre>
+
+<h2>④ まとめ</h2>
+<p>n8nとMCPを組み合わせた商談解析エージェントを導入することで、営業担当者が商談後に行っていた入力作業や提案書作成の時間を大幅に削減できます。単なる自動化にとどまらず、LLMによる構造化解析を挟むことで、社内CRMのデータクオリティも飛躍的に向上します。</p>
+<p>まずはローカル環境のn8nから試し、自社の業務フローに合わせたMCPツールを接続していくことで、小規模な構成から安全に業務DXを推進することが可能です。</p>
+
+<h2>📚 出典・参考情報</h2>
+<blockquote>n8nとMCP（Model Context Protocol）を組み合わせた高度な自動化エージェントの実装例およびオープンソースプロジェクトの検索インデックス。LLMと各種SaaSツール間の安全なデータ連携・コンテキスト共有の基礎技術として活用されています。</blockquote>
+<p><a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用した商談文字起こし解析に基づくCRM自動更新と営業提案書作成エージェント</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-16-21.html" style="color:#58a6ff;text-decoration:none;">n8nとMCPを用いたサプライチェーンの在庫枯渇リスク予測と自動発注エージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-16-21.html" style="color:#58a6ff;text-decoration:none;">n8n、Dify、MCPを活用したSlack未解決スレッドからのナレッジ自動抽出とQ&amp;Aドキュメント生成基盤の構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-36.html" style="color:#58a6ff;text-decoration:none;">n8n MCP 予兆保全 スマートファクトリー 生産ライン 自動化 開発手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
+    <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
+    <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
+    <p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p>
+    <p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p>
+    <a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a>
+    <a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a>
+  </div>
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
+    <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyのマルチモーダル機能を活用した紙の請求書・領収書自動読取とERP登録ワークフローの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-16-21.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを用いたサプライチェーンの在庫枯渇リスク予測と自動発注エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyワークフローとMCPを活用した自律型マーケティングリサーチ＆SNSトレンド記事自動執筆エージェントの構築・活用法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-16-21.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n、Dify、MCPを活用したSlack未解決スレッドからのナレッジ自動抽出とQ&amp;Aドキュメント生成基盤の構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li></ul>
+  </div>
+</aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

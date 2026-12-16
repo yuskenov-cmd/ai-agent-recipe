@@ -1,77 +1,91 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Difyのマルチモーダル機能を活用した紙の請求書・領収書自動読取とERP登録ワークフローの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Difyのマルチモーダル機能を活用した紙の請求書・領収書自動読取とERP登録ワークフローの構築手法"><meta property="og:description" content="Difyのマルチモーダル機能を活かした紙の請求書・領収書自動読取とERP登録ワークフロー"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Difyのマルチモーダル機能を活用した紙の請求書・領収書自動読取とERP登録ワークフローの構築手法", "datePublished": "2026-12-16", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-16 | 🔥 実践度: 98pt</div><h1>Difyのマルチモーダル機能を活用した紙の請求書・領収書自動読取とERP登録ワークフローの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=Dify" target="_blank" rel="noopener">Difyのマルチモーダル機能を活かした紙の請求書・領収書自動読取とERP登録ワークフロー</a></div><h2>① 解決できる課題</h2>
-<p>中小企業や経理部門において、紙の請求書や領収書の手入力によるデータ化とERPへの転記作業は、膨大な工数を要するだけでなく、入力ミスの温床となっています。OCR専用ソフトは高価であり、レイアウトが異なるフォーマットへの対応が難しいという課題がありました。</p>
-<p>本ワークフローでは、Difyの強力なマルチモーダル（画像認識）機能とLLMの柔軟性を組み合わせることで、スキャンした紙の帳票から正確にベンダー名、金額、品目、日付などの必要情報を自動抽出します。さらに、そのデータをAPI経由でSlackやNotion、各種クラウドERPへ自動登録・通知することで、経理業務の完全自動化とペーパーレス化を同時に実現します。</p>
-
-<h2>② 技術的な仕組み</h2>
-<p>本システムは、ローカルまたはVPS上でDockerを用いて構築したDifyをコアエンジンとして動作します。ユーザーがアップロードした請求書の画像やPDFをDifyのマルチモーダルプロンプトで構造化データ（JSON）に変換し、Webhookを通じて外部ツールやERPへシームレスに連携します。</p>
-<div class="mermaid">
-graph TD
-    A[紙の請求書・領収書] -->|スマホ撮影 / スキャン| B[Dify マルチモーダル入力]
-    B -->|画像解析 & OCR抽出| C[LLMによるJSON構造化]
-    C -->|データ検証| D[Webhook / API]
-    D -->|通知| E[Slack 経理部チャンネル]
-    D -->|控え保存| F[Notion / スプレッドシート]
-    D -->|自動登録| G[クラウドERPシステム]
-</div>
-<h3>処理フローの解説</h3>
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>DifyとMCP（Model Context Protocol）を活用した契約書リスク自動判定および法務審査ワークフローの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="DifyとMCP（Model Context Protocol）を活用した契約書リスク自動判定および法務審査ワークフローの構築手法"><meta property="og:description" content="DifyとMCP連携による契約書リスク自動判定および法務審査ワークフロー構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DifyとMCP（Model Context Protocol）を活用した契約書リスク自動判定および法務審査ワークフローの構築手法", "datePublished": "2026-12-16", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-16 | 🔥 実践度: 98pt</div><h1>DifyとMCP（Model Context Protocol）を活用した契約書リスク自動判定および法務審査ワークフローの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCP連携による契約書リスク自動判定および法務審査ワークフロー構築手法</a></div><h2>① 解決できる課題</h2>
+<p>法務部門やバックオフィス担当者が日々直面する契約書チェック業務は、多大な時間と専門知識を要します。特に、自社の標準契約書から外れた不利な条項（損害賠償上限の欠如、一方的な解約権など）の見落としは、重大なビジネスリスクに直結します。</p>
+<p>しかし、外部のAIサービスに機密性の高い契約書データをそのまま送信することは、情報漏洩の観点からセキュリティポリシー上、大きなハードルとなります。また、法務チェックの基準が担当者属人化しやすく、レビュースピードが遅延するという課題もあります。</p>
+<p>本記事で紹介する「DifyとMCP連携による自動判定ワークフロー」を導入することで、以下の課題を解決できます。</p>
 <ul>
-    <li><strong>入力フェーズ:</strong> スマホやスキャナーで取り込んだ領収書画像をDifyのチャットインターフェースまたはワークフローAPIに送信します。</li>
-    <li><strong>解析フェーズ:</strong> Difyに組み込まれたLLM（GPT-4oやClaude 3.5 Sonnetなど）がマルチモーダル処理により、手書き文字や複雑なレイアウトから正確にテキストを読み取ります。</li>
-    <li><strong>出力・連携フェーズ:</strong> 抽出したデータを指定のJSONスキーマに整形し、Webhookノード経由でERPやSlack、Notionへ同時にデータをプッシュ配信します。</li>
+<li><strong>リスクの見落とし防止：</strong> 規定の審査ガイドラインに基づき、AIが自動で条項をスキャンし、リスク度（高・中・低）と修正案を提示します。</li>
+<li><strong>セキュアな環境の担保：</strong> ローカル環境やセキュアなVPS上で稼働するMCPサーバー経由で社内データベースや法務テンプレートに安全にアクセスし、機密データの外部流出を防ぎます。</li>
+<li><strong>業務効率化と標準化：</strong> SlackやNotionと連携させることで、契約書ファイルのドロップからリスク判定結果の通知・蓄積までを自動化し、審査工数を大幅に削減します。</li>
 </ul>
 
+<h2>② 技術的な仕組み</h2>
+<p>本システムは、LLMアプリ開発プラットフォームである「Dify」をフロントエンドおよびオーケストレーション層として利用し、外部ツールやデータソースとの安全な接続規格である「MCP（Model Context Protocol）」を介して社内リソースや法的チェックロジックを呼び出すアーキテクチャを採用しています。</p>
+
+<div class="mermaid">graph TD
+    A[ユーザー / Slack] -->|契約書アップロード| B(Dify ワークフロー)
+    B -->|コンテキスト取得 / 規約照合| C[MCP サーバー]
+    C -->|社内法務DB / 過去判例| D[(Notion / ローカルストレージ)]
+    B -->|LLMによるリスク分析| E[リスク判定・修正案生成]
+    E -->|結果通知| F[Slack ＆ Notion整理]</div>
+
+<p>Difyのワークフロー機能により、契約書のテキスト抽出、MCPサーバーを介した社内規定の参照、そしてLLMによるリスク評価を順次実行します。MCPを用いることで、AIモデルと外部データソース間のインターフェースが標準化され、セキュアかつ柔軟な拡張が可能となります。</p>
+
 <h2>③ 具体的な導入手順</h2>
-<p>まずは、VPSやローカルPC上でDifyを立ち上げるための環境構築を行います。公式のDockerコンテナを利用することで、数分で環境が準備できます。</p>
-<p>以下の内容で <code>docker-compose.yml</code> ファイルを作成します。</p>
+<p>個人やDX担当者がローカルPCまたはVPS（Docker環境）上で再現するための具体的な構築手順を解説します。</p>
+
+<h3>1. Docker Composeによる環境構築</h3>
+<p>Dify本体およびMCP連携に必要なコンテナを定義する設定ファイルを作成します。作業ディレクトリに <code>docker-compose.yml</code> を配置してください。</p>
+
 <pre><code>version: '3.8'
 
 services:
   dify-api:
     image: langgenius/dify-api:latest
-    restart: always
     environment:
+      - TZ=Asia/Tokyo
+      - SECRET_KEY=your-secure-secret-key
       - DB_USERNAME=postgres
-      - DB_PASSWORD=dify_password
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_DATABASE=dify
-      - SECRET_KEY=your-secret-key-here
+      - DB_PASSWORD=postgres
     ports:
       - "5001:5001"
-    depends_on:
-      - postgres
-
-  postgres:
-    image: postgres:15-alpine
     restart: always
-    environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=dify_password
-      - POSTGRES_DB=dify
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
 
-volumes:
-  postgres_data:
+  mcp-legal-server:
+    image: node:18-alpine
+    working_dir: /app
+    volumes:
+      - ./mcp-server:/app
+    command: npm start
+    ports:
+      - "3000:3000"
+    restart: always
 </code></pre>
-<p>次に、Difyのダッシュボード上で「ワークフロー」を新規作成し、以下の設定を行います。</p>
-<ul>
-    <li><strong>開始ノード:</strong> 入力変数として <code>invoice_image</code> (ファイル型) を定義します。</li>
-    <li><strong>LLMノード:</strong> モデルにマルチモーダル対応モデル（例: GPT-4o）を選択し、システムプロンプトに「あなたは優秀な経理AIです。添付された請求書画像から、宛先、請求日、合計金額、品目リストを抽出してJSON形式で出力してください」と記述します。</li>
-    <li><strong>コード/HTTPリクエストノード:</strong> LLMが出力したJSONを受け取り、ERPのAPIエンドポイントやSlackのWebhook URLへPOSTリクエストを送信するよう設定します。</li>
-</ul>
-<p>以下のコマンドを実行してコンテナを起動します。</p>
-<pre><code>docker compose up -d
+
+<h3>2. MCPサーバーの設定ファイル（package.json）</h3>
+<p>契約書チェック用の独自ルールやNotion連携を行うMCPサーバーの依存関係定義です。</p>
+
+<pre><code>{
+  "name": "mcp-legal-checker",
+  "version": "1.0.0",
+  "description": "MCP server for contract risk assessment",
+  "main": "index.js",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.5.0",
+    "axios": "^1.6.0"
+  },
+  "scripts": {
+    "start": "node index.js"
+  }
+}
 </code></pre>
+
+<h3>3. Difyワークフローの構築手順</h3>
+<ol>
+<li>Difyの管理画面にログインし、「ワークフローを作成する」を選択します。</li>
+<li>「Start」ノードに契約書ファイル（PDF/Word）またはテキストの入力変数を設定します。</li>
+<li>「HTTP Request」またはMCP統合ノードを追加し、ローカルで起動したMCPサーバー（<code>http://mcp-legal-server:3000</code>）のエンドポイントを指定して法務テンプレートや過去のレビュー履歴を取得します。</li>
+<li>「LLM」ノードを配置し、システムプロンプトに「あなたは優秀な法務担当者です。提供された契約書と社内規程を照らし合わせ、リスクのある条項を抽出してください」と指示を与えます。</li>
+<li>「End」ノードまたはSlack Webhookノードに判定結果を出力し、自動通知を実現します。</li>
+</ol>
 
 <h2>④ まとめ</h2>
-<p>Difyのマルチモーダル機能を活用することで、従来は高度なプログラミングや高額なOCRソリューションが必要だった紙の帳票の自動データ化とERP連携を、ローコードで迅速に構築できるようになりました。これにより、手作業による入力ミスがゼロになり、経理担当者はより付加価値の高い業務に集中することが可能になります。ぜひ自身の環境でコンテナを立ち上げ、業務効率化を体感してください。</p>
+<p>DifyとMCPを連携させることで、セキュアかつ高度な契約書リスク自動判定ワークフローを自社環境に構築することが可能です。属人化しがちな法務チェックを標準化し、ビジネススピードの向上とリスク管理の強化を同時に達成できます。ぜひご自身の環境で構築を試してみてください。</p>
 
 <h2>📚 出典・参考情報</h2>
 <blockquote>
-Difyのオープンソースリポジトリおよび関連ツール群を検索・参照し、最新のマルチモーダル機能やAPI連携の仕様を基にワークフローを設計しました。
+DifyとMCPの技術的な統合手法、および外部ツール連携に関する最新のリポジトリ検索結果です。ワークフロー自動化のアイデアや実装のヒントが得られます。
 </blockquote>
-<p><a href="https://github.com/search?q=Dify" target="_blank" rel="noopener">Difyのマルチモーダル機能を活かした紙の請求書・領収書自動読取とERP登録ワークフロー</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-16-21.html" style="color:#58a6ff;text-decoration:none;">n8n、Dify、MCPを活用したSlack未解決スレッドからのナレッジ自動抽出とQ&amp;Aドキュメント生成基盤の構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-15-21.html" style="color:#58a6ff;text-decoration:none;">Difyとn8nで実現する多国籍プロジェクト管理ツールの議事録からのタスク自動抽出と担当者アサイン基盤</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-18.html" style="color:#58a6ff;text-decoration:none;">DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+<p><a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCP連携による契約書リスク自動判定および法務審査ワークフロー構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-16-21.html" style="color:#58a6ff;text-decoration:none;">n8n、Dify、MCPを活用したSlack未解決スレッドからのナレッジ自動抽出とQ&amp;Aドキュメント生成基盤の構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-18.html" style="color:#58a6ff;text-decoration:none;">DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-15.html" style="color:#58a6ff;text-decoration:none;">DifyとMCPで構築するセキュアな社内ローカルファイル検索AIエージェント活用法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
     <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
     <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
@@ -82,6 +96,6 @@ Difyのオープンソースリポジトリおよび関連ツール群を検索�
   </div>
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
     <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
-    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyワークフローとMCPを活用した自律型マーケティングリサーチ＆SNSトレンド記事自動執筆エージェントの構築・活用法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-16-21.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n、Dify、MCPを活用したSlack未解決スレッドからのナレッジ自動抽出とQ&amp;Aドキュメント生成基盤の構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 90pt</span><br><a href="../articles/2026-12-05-10.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 89pt</span><br><a href="../articles/2026-12-06-26.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP オンプレミス パブリッククラウド データ移行 自動化</a></li></ul>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyのマルチモーダル機能を活用した紙の請求書・領収書自動読取とERP登録ワークフローの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-16-21.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを用いたサプライチェーンの在庫枯渇リスク予測と自動発注エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyワークフローとMCPを活用した自律型マーケティングリサーチ＆SNSトレンド記事自動執筆エージェントの構築・活用法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-16-21.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n、Dify、MCPを活用したSlack未解決スレッドからのナレッジ自動抽出とQ&amp;Aドキュメント生成基盤の構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li></ul>
   </div>
 </aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

@@ -1,104 +1,67 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法"><meta property="og:description" content="DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法", "datePublished": "2026-12-16", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-16 | 🔥 実践度: 98pt</div><h1>DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法</a></div><h2>① 解決できる課題</h2>
-<p>グローバル展開するSaaS企業やEC事業者において、App Store、Google Play、Amazon、あるいは多言語の問い合わせフォームに寄せられる顧客レビューの分析とチケット化は、手動では膨大な工数がかかる日常的な課題です。</p>
-<p>特に、英語、中国語、日本語など多言語で寄せられる生の声から「どの機能の、どのバグや要望に紐づくか」を正確に分類し、開発チームが使うGitHub IssuesやNotionのバックログへ迅速に起票することは、担当者にとって大きな負担となっています。</p>
-<p>本基盤を導入することで、バラバラに届く多言語レビューをDifyで一元的に感情分析（ポジティブ・ニュートラル・ネガティブの分類および主要な不満要因の抽出）し、Model Context Protocol（MCP）を介して外部ツール（NotionやGitHub）へ直接、構造化された改善バックログとして自動起票することが可能になります。これにより、顧客の声をプロダクト改善へ直結させるまでのタイムラグをほぼゼロに短縮できます。</p>
-<h2>② 技術的な仕組み</h2>
-<div class="mermaid">graph TD
-    A[多言語カスタマーレビュー] -->|Webhook / API| B(Dify ワークフロー)
-    B -->|LLMによる多言語翻訳 & 感情分析| C{感情・カテゴリ判定}
-    C -->|改善要望・バグ| D[MCPサーバー]
-    C -->|ポジティブ・称賛| E[Slack通知のみ]
-    D -->|API経由で自動書き込み| F[(GitHub Issues / Notion)]
-    D -->|担当チームへ通知| G[Slackバックログ起票通知]
-</div>
-<p>本アーキテクチャの中核となるのは、LLMアプリケーション開発プラットフォームである「Dify」と、AIモデルが外部ツールやデータソースと安全に通信するための標準プロトコルである「MCP（Model Context Protocol）」の組み合わせです。</p>
-<p>1. <strong>データ入力と前処理:</strong> レビューデータがDifyのワークフローに投入されると、最初のステップで自動的に言語検出と日本語への統一翻訳、および感情分析が行われます。</p>
-<p>2. <strong>MCPによる抽象化とツール連携:</strong> Difyから直接外部APIを叩く代わりに、MCPサーバーを経由してGitHubやNotionなどのバックログ管理ツールへアクセスします。これにより、認証情報の管理やツール側の仕様変更に対する耐性が高まり、柔軟なバックログ起票ロジックを構築できます。</p>
-<p>3. <strong>自動起票と通知:</strong> 分析の結果、製品改善やバグ修正が必要と判断されたレビューのみが、MCPサーバーを通じて自動的にタスクとして起票され、同時にSlackへ担当者宛ての通知が飛ぶ仕組みになっています。</p>
-<h2>③ 具体的な導入手順</h2>
-<p>個人やDX担当者がローカル環境（PC）やVPS上で手軽に再現できるよう、Docker Composeを用いたDifyとMCP連携環境の構築手順を解説します。</p>
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法"><meta property="og:description" content="n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法", "datePublished": "2026-12-16", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-16 | 🔥 実践度: 94pt</div><h1>n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法</a></div><h2>① 解決できる課題</h2>
+<p>採用活動において、応募者から送られてくるレジュメ（履歴書・職務経歴書）のスクリーニングや、条件に合致した候補者との面接日程調整は、人事担当者にとって非常に時間がかかる定型業務です。手作業で行う場合、応募者のスキルセットを募集要項と照らし合わせるのに手間取り、対応が遅れることで優秀な候補者を他社に奪われてしまうリスクもあります。</p>
+<p>本記事で紹介する「n8n」と「MCP（Model Context Protocol）」を連携させたAIエージェントを導入することで、メールやGoogleドライブに届いたレジュメを自動で取得・解析し、募集要項に対するマッチ度を判定してNotionなどのデータベースに自動整理します。さらに、合格者に対しては自動でカレンダーの空き枠を算出し、面接日程調整の案内メールを送信する一連のワークフローを完全自動化できます。これにより、採用担当者は人間が行うべき面接や最終評価のコア業務に集中できるようになり、工数を大幅に削減することが可能です。</p>
 
-<h3>ステップ 1: Docker ComposeによるDify環境の起動</h3>
-<p>作業用ディレクトリを作成し、Difyの公式リポジトリから取得したDocker設定ファイルを配置してコンテナを起動します。</p>
+<h2>② 技術的な仕組み</h2>
+<p>本システムでは、ワークフロー自動化ツールの「n8n」をオーケストレーターとして使用し、LLM（大規模言語モデル）のコンテキストや外部ツールへの接続規格である「MCP」を組み合わせます。応募データの受信から、AIによるレジュメ評価、Notionへの記録、そしてカレンダーAPIを用いた日程調整までをシームレスに連携させます。</p>
+<div class="mermaid">
+graph TD
+    A[応募者レジュメ受信] -->|Webhook / メール監視| B(n8n ワークフロー)
+    B -->|テキスト抽出| C[AI Agent ノード]
+    C -->|MCP経由で参照| D[(評価基準・社内規定)]
+    C -->|レジュメ評価・要約| E[Notion データベース]
+    C -->|空き時間確認| F[Google Calendar API]
+    F -->|日程候補生成| G[自動返信メール送信]
+</div>
+<p>データフローとしては、まず応募者がフォームやメールで提出したレジュメをn8nがトリガーとして検知します。次に、n8n内のAI AgentノードがMCPサーバーを介して社内の評価基準や過去の採用データを参照し、客観的な基準でレジュメのスクリーニング（スコアリングと合否判定）を実行します。その結果をNotionに自動保存すると同時に、合格者に対してはGoogleカレンダーの空きスロットを自動取得して面接日程の候補を提示するメールを自動送信します。</p>
+
+<h2>③ 具体的な導入手順</h2>
+<p>個人のPCやVPS環境で手軽に構築できるよう、Docker Composeを使用したn8nおよびMCP連携環境の構築手順を解説します。</p>
+
+<h3>1. Docker Compose環境の準備</h3>
+<p>作業用ディレクトリを作成し、以下の内容で <code>docker-compose.yml</code> を配置します。YAMLファイルのインデントや記述形式に注意してください。</p>
 <pre><code>version: '3.8'
-name: 'dify-mcp-workflow'
 
 services:
-  dify-api:
-    image: langgenius/dify-api:latest
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n-recruitment-agent
     restart: always
-    environment:
-      - TZ=Asia/Tokyo
-      - DB_USERNAME=postgres
-      - DB_PASSWORD=dify_password
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_DATABASE=dify
     ports:
-      - "5001:5001"
-    depends_on:
-      - postgres
-
-  postgres:
-    image: postgres:15-alpine
-    restart: always
+      - "5678:5678"
     environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=dify_password
-      - POSTGRES_DB=dify
+      - N8N_HOST=localhost
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=Asia/Tokyo
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - n8n_data:/home/node/.n8n
 
 volumes:
-  pgdata:
-</code></pre>
-<p>以下のコマンドを実行してコンテナをバックグラウンドで起動します。</p>
-<pre><code>docker compose up -d
+  n8n_data:
 </code></pre>
 
-<h3>ステップ 2: Difyワークフローの設定</h3>
-<p>ブラウザで <code>http://localhost:5001</code> にアクセスし、管理者アカウントを作成します。その後、「アプリを作成する」から「ワークフロー」を選択し、以下の構成でノードを配置します。</p>
+<h3>2. コンテナの起動と初期設定</h3>
+<p>ターミナルで以下のコマンドを実行し、n8nコンテナをバックグラウンドで起動します。</p>
+<pre><code>docker-compose up -d
+</code></pre>
+<p>ブラウザで <code>http://localhost:5678</code> にアクセスし、初期アカウントを作成してn8nダッシュボードに入ります。</p>
+
+<h3>3. n8nワークフローの構築</h3>
+<p>ダッシュボードから新規ワークフローを作成し、以下の主要ノードを配置して設定を行います。</p>
 <ul>
-  <li><strong>Startノード:</strong> <code>review_text</code>（レビュー本文）, <code>language</code>（言語）を受け取る変数定義。</li>
-  <li><strong>LLMノード:</strong> 多言語レビューの感情分析およびJSONフォーマットへの構造化を行うプロンプトを設定。</li>
+  <li><strong>Webhookトリガー ノード</strong>: 応募フォームやメール連携サービスからのデータ受信口として設定します。</li>
+  <li><strong>Advanced AI ノード (AI Agent)</strong>: LLM（OpenAIやAnthropicなど）をバインドし、システムプロンプトに「あなたは優秀な採用アシスタントです。提供されたレジュメを読み込み、スキル、経験年数、コミュニケーション力を評価し、JSON形式で出力してください」と定義します。</li>
+  <li><strong>MCP Client ノード</strong>: 外部のMCPサーバー（社内基準ドキュメントやNotion/Slackツール等）と接続し、AIがリアルタイムにデータを参照できるように設定します。</li>
+  <li><strong>Notion ノード</strong>: スクリーニング結果（氏名、評価スコア、要約、判定結果）をNotionの「採用候補者管理DB」に自動追加するようマッピングします。</li>
+  <li><strong>Gmail / Outlook ノード</strong>: スクリーニング通過者に対し、Googleカレンダーの空き枠情報を盛り込んだ面接日程調整メールを自動送信します。</li>
 </ul>
-<pre><code>以下のカスタマーレビューを分析し、JSON形式で結果を出力してください。
-レビュー本文: {{#1719823920.review_text#}}
 
-出力フォーマット:
-{
-  "sentiment": "positive / neutral / negative",
-  "category": "bug / feature_request / usability / other",
-  "summary": "日本語での簡潔な要約",
-  "priority": "High / Medium / Low"
-}
-</code></pre>
-
-<h3>ステップ 3: MCPサーバーの接続設定</h3>
-<p>GitHubやNotionへのバックログ起票を安全に行うため、ローカルで動作するMCPサーバーの設定ファイル（<code>mcp_config.json</code>）を以下のように作成します。</p>
-<pre><code>{
-  "mcpServers": {
-    "github-backlog": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-github"
-      ],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_your_personal_access_token_here"
-      }
-    }
-  }
-}
-</code></pre>
-<p>このMCPサーバーをDifyのエージェント機能またはカスタムツールとして連携させることで、LLMの判断に基づいて自動的にGitHub Issuesへの起票コマンドが実行されるようになります。</p>
 <h2>④ まとめ</h2>
-<p>本記事では、DifyとMCPを活用した多言語カスタマーレビュー感情分析と、製品改善バックログの自動起票基盤の構築手法について解説しました。Difyの強力なLLMオーケストレーション能力と、MCPによる安全で柔軟な外部ツール連携を組み合わせることで、これまで手動で行われていた多言語レビューの集約からチケット化までのプロセスを完全に自動化できます。特別な大規模インフラを必要とせず、Dockerと数行の設定ファイルでスモールスタートできるため、日々の業務効率化やプロダクト改善のスピード向上に今すぐ役立てることができます。</p>
+<p>本記事では、n8nとMCPを連携させた応募者レジュメの自動スクリーニングおよび面接日程調整AIエージェントの構築手法について解説しました。Dockerを用いた手軽な環境構築から、AIエージェントによるレジュメの高度な解析、Notionやカレンダーツールを巻き込んだ自動化フローにより、採用活動におけるオペレーションコストを劇的に削減できます。ぜひ本手順を参考に、実務に即したAIエージェントの自動化に取り組んでみてください。</p>
+
 <h2>📚 出典・参考情報</h2>
-<blockquote>
-  <p>GitHub上のリポジトリ検索結果に基づき、DifyとModel Context Protocol (MCP)を連携させたAIワークフローの実装手法や、外部ツール連携に関する技術知見を参考に構成しています。</p>
-</blockquote>
-<p><a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-18.html" style="color:#58a6ff;text-decoration:none;">DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-15.html" style="color:#58a6ff;text-decoration:none;">DifyとMCPで構築するセキュアな社内ローカルファイル検索AIエージェント活用法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-05-10.html" style="color:#58a6ff;text-decoration:none;">n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+<blockquote>n8nとMCPの連携による自動化ワークフローの検索結果および関連リポジトリ群。</blockquote>
+<p><a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-16-23.html" style="color:#58a6ff;text-decoration:none;">n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-36.html" style="color:#58a6ff;text-decoration:none;">n8n MCP 予兆保全 スマートファクトリー 生産ライン 自動化 開発手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-30.html" style="color:#58a6ff;text-decoration:none;">n8nとMCPを活用したオムニチャネル顧客問い合わせ分析と自動チケットエスカレーション基盤の開発手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
     <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
     <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
@@ -109,6 +72,6 @@ volumes:
   </div>
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
     <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
-    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 87pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 90pt</span><br><a href="../articles/2026-12-05-10.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 86pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCPを活用した営業商談音声データのリアルタイム文字起こしとCRM自動更新基盤の構築手法</a></li></ul>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 87pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 90pt</span><br><a href="../articles/2026-12-05-10.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 87pt</span><br><a href="../articles/2026-12-16-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法</a></li></ul>
   </div>
 </aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

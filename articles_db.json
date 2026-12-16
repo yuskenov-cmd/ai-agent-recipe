@@ -1,5 +1,21 @@
 [
   {
+    "title": "Difyとn8nを活用したEC在庫変動検知とサプライヤー自動発注・価格比較エージェントの構築手法",
+    "date": "2026-12-16",
+    "stars": 93,
+    "repo_name": "Difyとn8nによるEC在庫変動検知とサプライヤー自動発注・価格比較エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20Dify",
+    "path": "articles/2026-12-16-23.html"
+  },
+  {
+    "title": "n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法",
+    "date": "2026-12-16",
+    "stars": 94,
+    "repo_name": "n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-16-22.html"
+  },
+  {
     "title": "n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法",
     "date": "2026-12-16",
     "stars": 87,
@@ -10,26 +26,10 @@
   {
     "title": "DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法",
     "date": "2026-12-16",
-    "stars": 98,
+    "stars": 84,
     "repo_name": "DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法",
     "repo_url": "https://github.com/search?q=MCP%20Dify",
     "path": "articles/2026-12-16-22.html"
-  },
-  {
-    "title": "DifyとMCPを活用した営業商談音声データのリアルタイム文字起こしとCRM自動更新基盤の構築手法",
-    "date": "2026-12-16",
-    "stars": 86,
-    "repo_name": "DifyとMCPによる営業商談音声データのリアルタイム文字起こしとCRM自動更新基盤の構築手法",
-    "repo_url": "https://github.com/search?q=MCP%20Dify",
-    "path": "articles/2026-12-16-22.html"
-  },
-  {
-    "title": "n8nとMCPを活用した在庫切れ予兆検知と自動発注・仕入先折衝エージェントの実装手法",
-    "date": "2026-12-16",
-    "stars": 82,
-    "repo_name": "n8nとMCPを駆使したサプライチェーンの在庫切れ予兆検知と自動発注・仕入先折衝エージェントの開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-16-23.html"
   },
   {
     "title": "Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法",

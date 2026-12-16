@@ -1,22 +1,22 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法"><meta property="og:description" content="n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-23.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法", "datePublished": "2026-12-16", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-23.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-16 | 🔥 実践度: 87pt</div><h1>n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法</a></div><h2>① 解決できる課題</h2>
-<p>オウンドメディアの運営において、SEOを意識した高品質な記事の構成案作成と、他サイトからの重複チェック（コピペチェック）は、多くの時間とリソースを消費するルーティンワークです。ライターへの発注前や入稿前の段階で、これらの工程に人手がかかりすぎると、メディア全体の更新頻度や生産性が低下する原因となります。</p>
-<p>本ワークフローを導入することで、キーワードを入力するだけでAIがSEOに最適化された構成案を自動生成し、さらにMCP（Model Context Protocol）経由で外部ツールや検索APIを呼び出して瞬時にコピペチェックを行うシステムを構築できます。これにより、記事制作の初期プロセスを完全に自動化し、担当者は編集やファクトチェックなどのコア業務に集中できるようになります。</p>
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Difyとn8nを活用したEC在庫変動検知とサプライヤー自動発注・価格比較エージェントの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Difyとn8nを活用したEC在庫変動検知とサプライヤー自動発注・価格比較エージェントの構築手法"><meta property="og:description" content="Difyとn8nによるEC在庫変動検知とサプライヤー自動発注・価格比較エージェントの構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-23.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Difyとn8nを活用したEC在庫変動検知とサプライヤー自動発注・価格比較エージェントの構築手法", "datePublished": "2026-12-16", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-23.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-16 | 🔥 実践度: 93pt</div><h1>Difyとn8nを活用したEC在庫変動検知とサプライヤー自動発注・価格比較エージェントの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20Dify" target="_blank" rel="noopener">Difyとn8nによるEC在庫変動検知とサプライヤー自動発注・価格比較エージェントの構築手法</a></div><h2>① 解決できる課題</h2>
+<p>ECサイトを運営する個人事業主や企業のDX担当者にとって、在庫切れによる機会損失と、日々のサプライヤー別の価格調査・手動発注業務は大きな負担となっています。特に、複数のサプライヤーから価格や在庫状況を常に監視し、最安値を選定して発注するプロセスは、属人化しやすくヒューマンエラーも起こりやすい領域です。</p>
+<p>本記事では、AIワークフロー構築プラットフォームの「Dify」と、ノーコード自動化ツールの「n8n」を組み合わせることで、この課題を完全に自動化する手法を解説します。PCやVPS上で動作する現実的な構成により、ECシステムの在庫低下を検知し、複数サプライヤーの価格を自動比較した上で、最適な発注判断とSlackへの通知・承認フローまでをシームレスに連携させます。</p>
 
 <h2>② 技術的な仕組み</h2>
-<p>本システムでは、ワークフロー自動化ツールである「n8n」をオーケストレーターとして使用し、AIモデルとのやり取りや外部データ取得の仲介役として「MCPサーバー」を連携させます。n8nのWebhookまたはチャットトリガーを起点に処理が開始され、AIノードがSEO構成案を作成、並行してMCPサーバー経由で検索エンジンやドキュメントストレージにアクセスし、類似コンテンツの有無を検証してSlackやNotionに結果を集約します。</p>
-<div class="mermaid">graph TD
-    A[n8n Webhook / トリガー] --> B[AIノード: SEO構成案自動生成]
-    B --> C[MCPサーバー連携: 検索・コピペチェック]
-    C --> D{類似度判定}
-    D -->|問題なし| E[Notionデータベースに保存]
-    D -->|要確認| F[Slackへアラート通知]
-    E --> G[完了通知]
-    F --> G
+<p>本システムは、n8nが定期的にECサイトの在庫データを監視し、閾値を下回った場合にDifyのエージェントへAPI経由で処理を依頼するアーキテクチャを採用しています。Dify側ではLLMが複数のサプライヤー情報を解析して価格比較を行い、最適な発注先を選定します。</p>
+<div class="mermaid">
+graph TD
+    A[n8n: 定期スケジュールトリガー] -->|在庫データ取得| B[ECプラットフォーム API]
+    B -->|在庫切れ・低下検知| C[n8n: HTTP Requestノード]
+    C -->|データ送信| D[Dify: AIエージェントワークフロー]
+    D -->|Web検索・データ解析| E[サプライヤー価格比較]
+    E -->|最適提案生成| F[n8n: Slack承認通知]
+    F -->|担当者の承認| G[自動発注処理実行]
 </div>
-<p>データフローとしては、まずユーザーがn8nへ対象キーワードを送信し、LLMがSERP（検索エンジン結果ページ）の傾向を反映した見出し構成を出力します。次に、そのテキストデータや主要な文言をMCPサーバーに引き渡し、Web上の既存コンテンツとの重複率を算出して統合レポートとして出力します。</p>
+<p>n8nはワークフローのオーケストレーションと外部API（SlackやECプラットフォーム）との連携を担当し、Difyは非構造化データの解釈やサプライヤー間の価格・条件の高度な比較検討というAIの得意分野を受け持ちます。この役割分担により、柔軟かつ堅牢な自動化エージェントが完成します。</p>
 
 <h2>③ 具体的な導入手順</h2>
-<p>個人やDX担当者が自社のPCやVPS環境で手軽に再現できるよう、Dockerを使ったn8nおよびMCP連携環境の構築手順を解説します。まずは、作業ディレクトリを作成し、以下の設定ファイルを配置します。</p>
+<p>ご自身のPCまたはVPS環境にDockerをインストールし、n8nとDifyを連携させるための環境を構築します。まずは以下の <code>docker-compose.yml</code> を用いてn8n環境を起動します。</p>
 <pre><code>version: '3.8'
 
 services:
@@ -28,32 +28,70 @@ services:
     environment:
       - N8N_HOST=localhost
       - WEBHOOK_URL=http://localhost:5678/
-      - NODE_ENV=production
     volumes:
       - n8n_data:/home/node/.n8n
 
 volumes:
   n8n_data:
 </code></pre>
-<p>上記のdocker-compose.ymlファイルを保存したディレクトリで、次のコマンドを実行してコンテナを起動します。</p>
-<pre><code>docker-compose up -d
+<p>上記のファイル保存後、以下のコマンドを実行してn8nをバックグラウンドで起動します。</p>
+<pre><code>docker compose up -d
 </code></pre>
-<p>起動後、ブラウザで <code>http://localhost:5678</code> にアクセスし、n8nの初期アカウントを作成します。その後、ワークフロー画面で以下のノードを配置して結合します。</p>
-<ul>
-  <li><strong>Webhook Node:</strong> 記事化したいキーワードを受け取るエンドポイントを設定します。</li>
-  <li><strong>Advanced AI Node (LLM Chain):</strong> OpenAIやAnthropicなどのモデルを指定し、SEO構成案を作成させるプロンプトを入力します。</li>
-  <li><strong>HTTP Request / MCP Client Node:</strong> MCPサーバーへ接続し、生成されたテキストのコピペチェックを実行するAPIを呼び出します。</li>
-  <li><strong>Slack / Notion Node:</strong> チェック結果と構成案を指定のチャンネルやデータベースに自動出力します。</li>
-</ul>
+<p>次に、n8n上に構築するワークフローの主要なJSON設定（一部抜粋）を示します。これにより、Webhookトリガーを受け取り、DifyのエージェントAPIへリクエストを送信するフローを再現できます。</p>
+<pre><code>{
+  "nodes": [
+    {
+      "parameters": {
+        "path": "inventory-check",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://api.dify.ai/v1/workflows/run",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer YOUR_DIFY_API_KEY",
+          "Content-Type": "application/json"
+        },
+        "options": {}
+      },
+      "name": "Dify Agent API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [450, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Dify Agent API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
+</code></pre>
+<p>Dify側では、受け取った商品情報をもとにWeb検索ツールやカスタムプラグインを駆使してサプライヤーの最新価格リストを取得し、コストパフォーマンスに優れた発注先を構造化データとして出力するワークフローを設定します。</p>
 
 <h2>④ まとめ</h2>
-<p>n8nとMCPを組み合わせた自動化ワークフローを構築することで、オウンドメディア運営における記事の構成案作成とコピペチェックをシームレスに統合できます。複雑なインフラを必要とせず、Docker環境があれば誰でも手元のPCやVPSで再現可能なため、日々のコンテンツ制作業務の効率化と品質担保を同時に実現できる強力な手法となります。</p>
+<p>本記事では、Difyとn8nを組み合わせたEC在庫変動検知とサプライヤー自動発注・価格比較エージェントの構築手法について解説しました。n8nによる確実なイベント検知と、Difyによる高度なAI判断を組み合わせることで、これまで手作業で行われていた受発注業務のコストを大幅に削減できます。ぜひ、ご自身の環境で構築を試してみてください。</p>
 
 <h2>📚 出典・参考情報</h2>
 <blockquote>
-  <p>GitHub上の検索結果および関連リポジトリ群。n8nとMCP（Model Context Protocol）を組み合わせた実務的なワークフロー構築に関する情報や設定例が共有されています。</p>
+n8nとDifyの連携に関する最新の検索結果や実装アプローチ、オープンソースコミュニティにおけるワークフロー共有のトレンドを確認できます。
 </blockquote>
-<p><a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-16-22.html" style="color:#58a6ff;text-decoration:none;">Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-36.html" style="color:#58a6ff;text-decoration:none;">n8n MCP 予兆保全 スマートファクトリー 生産ライン 自動化 開発手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-30.html" style="color:#58a6ff;text-decoration:none;">n8nとMCPを活用したオムニチャネル顧客問い合わせ分析と自動チケットエスカレーション基盤の開発手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+<p><a href="https://github.com/search?q=n8n%20Dify" target="_blank" rel="noopener">Difyとn8nによるEC在庫変動検知とサプライヤー自動発注・価格比較エージェントの構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-16-22.html" style="color:#58a6ff;text-decoration:none;">Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-15-21.html" style="color:#58a6ff;text-decoration:none;">Difyとn8nで実現する多国籍プロジェクト管理ツールの議事録からのタスク自動抽出と担当者アサイン基盤</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-05-11.html" style="color:#58a6ff;text-decoration:none;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
     <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
     <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
@@ -64,6 +102,6 @@ volumes:
   </div>
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
     <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
-    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 87pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 90pt</span><br><a href="../articles/2026-12-05-10.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 86pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCPを活用した営業商談音声データのリアルタイム文字起こしとCRM自動更新基盤の構築手法</a></li></ul>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 87pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 90pt</span><br><a href="../articles/2026-12-05-10.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 87pt</span><br><a href="../articles/2026-12-16-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法</a></li></ul>
   </div>
 </aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

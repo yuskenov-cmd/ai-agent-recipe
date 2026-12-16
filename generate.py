@@ -261,7 +261,7 @@ for repo in get_topics():
 json.dump(articles_db, open(DB_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 # --- 右サイドバー（パターンA自己紹介・TOP5・2大辞典リンク） ---
 top5 = sorted(articles_db, key=lambda x: x["stars"], reverse=True)[:5]
-rank_html = "".join([f'<li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">{idx}位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 {a["stars"]}</span><br><a href="{a["path"]}" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">{a["title"]}</a></li>' for idx, a in enumerate(top5, 1)])
+rank_html = "".join([f'<li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">{idx}位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 {a["stars"]}pt</span><br><a href="{a["path"]}" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">{esc_attr(a["title"])}</a></li>' for idx, a in enumerate(top5, 1)])
 
 sidebar_html = f'''<aside class="sidebar" style="width:310px;flex-shrink:0;">
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
@@ -273,7 +273,7 @@ sidebar_html = f'''<aside class="sidebar" style="width:310px;flex-shrink:0;">
     <a href="ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a>
   </div>
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
-    <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 注目度ランキング TOP5</h3>
+    <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
     <ul style="list-style:none;padding:0;margin:0;">{rank_html}</ul>
   </div>
 </aside>'''
@@ -380,8 +380,7 @@ all_terms = [{"t": x["term"], "d": x["desc"], "u": "glossary.html?q=" + quote(x[
 tags_list = ["n8n", "MCP", "Dify", "Gemini", "Claude"]
 def make_card(i, a):
     b = "".join([f'<span style="background:#21262d;color:#58a6ff;border:1px solid #30363d;font-size:0.72rem;padding:1px 7px;border-radius:4px;">{t}</span>' for t in tags_list if t.lower() in (a["title"]+a["repo_name"]).lower()])
-    return f'<article class="card" data-s="{a["stars"]}" data-i="{i}"><div class="meta" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><span>📅 {a["date"]}</span><span style="color:#ff7b72;font-weight:bold;">🔥 {a["stars"]}</span>{b}</div><h2 style="margin:0;font-size:1.12rem;line-height:1.45;"><a href="{a["path"]}">{esc_attr(a["title"])}</a></h2></article>'
-cards = "\n".join([make_card(i, a) for i, a in enumerate(articles_db)])
+    return f'<article class="card" data-s="{a["stars"]}" data-i="{i}"><div class="meta" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><span>📅 {a["date"]}</span><span style="color:#ff7b72;font-weight:bold;">🔥 実践度 {a["stars"]}pt</span>{b}</div><h2 style="margin:0;font-size:1.12rem;line-height:1.45;"><a href="{a["path"]}">{esc_attr(a["title"])}</a></h2></article>'
 fallback_cards = "\n".join([make_card(i, a) for i, a in enumerate(top5[:3])])
 
 ui = (

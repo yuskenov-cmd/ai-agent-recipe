@@ -1,67 +1,92 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法"><meta property="og:description" content="n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法", "datePublished": "2026-12-16", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-16 | 🔥 実践度: 94pt</div><h1>n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法</a></div><h2>① 解決できる課題</h2>
-<p>採用活動において、応募者から送られてくるレジュメ（履歴書・職務経歴書）のスクリーニングや、条件に合致した候補者との面接日程調整は、人事担当者にとって非常に時間がかかる定型業務です。手作業で行う場合、応募者のスキルセットを募集要項と照らし合わせるのに手間取り、対応が遅れることで優秀な候補者を他社に奪われてしまうリスクもあります。</p>
-<p>本記事で紹介する「n8n」と「MCP（Model Context Protocol）」を連携させたAIエージェントを導入することで、メールやGoogleドライブに届いたレジュメを自動で取得・解析し、募集要項に対するマッチ度を判定してNotionなどのデータベースに自動整理します。さらに、合格者に対しては自動でカレンダーの空き枠を算出し、面接日程調整の案内メールを送信する一連のワークフローを完全自動化できます。これにより、採用担当者は人間が行うべき面接や最終評価のコア業務に集中できるようになり、工数を大幅に削減することが可能です。</p>
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>DifyとMCPを連携させた契約書リスク自動判定と条文修正案付き法務審査エージェントの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="DifyとMCPを連携させた契約書リスク自動判定と条文修正案付き法務審査エージェントの構築手法"><meta property="og:description" content="DifyとMCPを連携させた契約書リスク自動判定と条文修正案付き法務審査エージェントの構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DifyとMCPを連携させた契約書リスク自動判定と条文修正案付き法務審査エージェントの構築手法", "datePublished": "2026-12-16", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-16-22.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-16 | 🔥 実践度: 98pt</div><h1>DifyとMCPを連携させた契約書リスク自動判定と条文修正案付き法務審査エージェントの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCPを連携させた契約書リスク自動判定と条文修正案付き法務審査エージェントの構築手法</a></div><h2>① 解決できる課題</h2>
+<p>法務審査業務において、契約書の確認作業は専門性が高く属人化しがちです。チェック項目の抜け漏れや確認コストの増大、審査結果の共有漏れといった現場の課題を解決するため、本手法では以下の実務自動化を実現します。</p>
+<ul>
+  <li><b>契約書レビューの高速化と標準化：</b>LLMが損害賠償、契約解除、競業避止などの高リスク条文を瞬時に抽出し、不利な条件に対する具体的修正案を自動生成します。</li>
+  <li><b>ナレッジの自動蓄積：</b>審査結果や修正案をMCP経由でNotionデータベースへ自動登録し、社内の法務知見として一元管理します。</li>
+  <li><b>迅速なチーム連携：</b>高リスク（要修正）と判定された契約書について、Slackの指定チャンネルへ修正案付きアラートを自動通知します。</li>
+</ul>
 
 <h2>② 技術的な仕組み</h2>
-<p>本システムでは、ワークフロー自動化ツールの「n8n」をオーケストレーターとして使用し、LLM（大規模言語モデル）のコンテキストや外部ツールへの接続規格である「MCP」を組み合わせます。応募データの受信から、AIによるレジュメ評価、Notionへの記録、そしてカレンダーAPIを用いた日程調整までをシームレスに連携させます。</p>
+<p>ノーコード/ローコードAI開発プラットフォームである<b>Dify</b>を中核とし、AIモデルと外部コンテキスト・ツールを標準接続するプロトコルである<b>MCP (Model Context Protocol)</b>を活用します。これにより、Dify上のAIエージェントがNotion APIやSlack APIを自律的に操作できる環境を構築します。</p>
+
 <div class="mermaid">
 graph TD
-    A[応募者レジュメ受信] -->|Webhook / メール監視| B(n8n ワークフロー)
-    B -->|テキスト抽出| C[AI Agent ノード]
-    C -->|MCP経由で参照| D[(評価基準・社内規定)]
-    C -->|レジュメ評価・要約| E[Notion データベース]
-    C -->|空き時間確認| F[Google Calendar API]
-    F -->|日程候補生成| G[自動返信メール送信]
+    A[ユーザー: 契約書本文を入力] --> B[Dify 法務審査エージェント]
+    B --> C{MCP Client}
+    C -->|コンテキスト照会・ツール実行| D[MCP Server]
+    D -->|過去の審査基準参照| E[(自社法務ガイドライン/DB)]
+    D -->|審査結果を保存| F[Notion 法務DB]
+    D -->|高リスク時に通知| G[Slack チャンネル]
+    E --> D
+    D -->|処理結果レスポンス| C
+    C --> H[Dify UI: 評価スコアと条文修正案を表示]
 </div>
-<p>データフローとしては、まず応募者がフォームやメールで提出したレジュメをn8nがトリガーとして検知します。次に、n8n内のAI AgentノードがMCPサーバーを介して社内の評価基準や過去の採用データを参照し、客観的な基準でレジュメのスクリーニング（スコアリングと合否判定）を実行します。その結果をNotionに自動保存すると同時に、合格者に対してはGoogleカレンダーの空きスロットを自動取得して面接日程の候補を提示するメールを自動送信します。</p>
+
+<p>ユーザーが入力した契約書をDifyが解析し、MCPサーバーを経由して社内ガイドラインとの照合、Notionへの結果書き込み、Slackでの通知処理をシームレスに実行します。</p>
 
 <h2>③ 具体的な導入手順</h2>
-<p>個人のPCやVPS環境で手軽に構築できるよう、Docker Composeを使用したn8nおよびMCP連携環境の構築手順を解説します。</p>
+<p>ローカル環境やVPS上のDocker環境で動作させる具体的な構築手順です。</p>
 
-<h3>1. Docker Compose環境の準備</h3>
-<p>作業用ディレクトリを作成し、以下の内容で <code>docker-compose.yml</code> を配置します。YAMLファイルのインデントや記述形式に注意してください。</p>
+<h3>1. Docker ComposeによるMCPサーバーの構築</h3>
+<p>以下の<code>docker-compose.yml</code>を準備し、NotionやSlackと連携するMCPサーバーコンテナを起動します。</p>
+
 <pre><code>version: '3.8'
 
 services:
-  n8n:
-    image: n8nio/n8n:latest
-    container_name: n8n-recruitment-agent
+  mcp-legal-server:
+    image: node:20-alpine
+    container_name: mcp-legal-server
     restart: always
-    ports:
-      - "5678:5678"
     environment:
-      - N8N_HOST=localhost
-      - WEBHOOK_URL=http://localhost:5678/
-      - GENERIC_TIMEZONE=Asia/Tokyo
+      - PORT=3000
+      - NOTION_API_SECRET=secret_your_notion_api_key
+      - NOTION_DATABASE_ID=your_notion_database_id
+      - SLACK_BOT_TOKEN=xoxb-your-slack-bot-token
+      - SLACK_CHANNEL_ID=C0123456789
     volumes:
-      - n8n_data:/home/node/.n8n
-
-volumes:
-  n8n_data:
+      - ./app:/app
+    working_dir: /app
+    command: sh -c "npm install && npm start"
+    ports:
+      - "3000:3000"
 </code></pre>
 
-<h3>2. コンテナの起動と初期設定</h3>
-<p>ターミナルで以下のコマンドを実行し、n8nコンテナをバックグラウンドで起動します。</p>
-<pre><code>docker-compose up -d
-</code></pre>
-<p>ブラウザで <code>http://localhost:5678</code> にアクセスし、初期アカウントを作成してn8nダッシュボードに入ります。</p>
+<h3>2. MCP 連携設定 (mcp_config.json)</h3>
+<p>Dify側からMCPサーバーの各ツール（Notion登録・Slack通知）を呼び出すための設定を定義します。</p>
 
-<h3>3. n8nワークフローの構築</h3>
-<p>ダッシュボードから新規ワークフローを作成し、以下の主要ノードを配置して設定を行います。</p>
-<ul>
-  <li><strong>Webhookトリガー ノード</strong>: 応募フォームやメール連携サービスからのデータ受信口として設定します。</li>
-  <li><strong>Advanced AI ノード (AI Agent)</strong>: LLM（OpenAIやAnthropicなど）をバインドし、システムプロンプトに「あなたは優秀な採用アシスタントです。提供されたレジュメを読み込み、スキル、経験年数、コミュニケーション力を評価し、JSON形式で出力してください」と定義します。</li>
-  <li><strong>MCP Client ノード</strong>: 外部のMCPサーバー（社内基準ドキュメントやNotion/Slackツール等）と接続し、AIがリアルタイムにデータを参照できるように設定します。</li>
-  <li><strong>Notion ノード</strong>: スクリーニング結果（氏名、評価スコア、要約、判定結果）をNotionの「採用候補者管理DB」に自動追加するようマッピングします。</li>
-  <li><strong>Gmail / Outlook ノード</strong>: スクリーニング通過者に対し、Googleカレンダーの空き枠情報を盛り込んだ面接日程調整メールを自動送信します。</li>
-</ul>
+<pre><code>{
+  "mcpServers": {
+    "legal-tools": {
+      "command": "node",
+      "args": ["/app/dist/index.js"],
+      "env": {
+        "NOTION_API_SECRET": "secret_your_notion_api_key",
+        "SLACK_BOT_TOKEN": "xoxb-your-slack-bot-token"
+      }
+    }
+  }
+}
+</code></pre>
+
+<h3>3. Dify エージェントのプロンプト設定</h3>
+<p>Difyのエージェント構築画面にて、以下のシステムプロンプトを設定し、MCPツールを有効化します。</p>
+
+<pre><code>あなたは企業法務の専門家エージェントです。
+入力された契約書本文を分析し、以下の手順で法務審査を行ってください。
+
+【審査フロー】
+1. リスクレベルの判定（高リスク / 中リスク / 低リスク）を行ってください。
+2. 自社に不利な条文を特定し、その理由と「修正案（差分データ）」を作成してください。
+3. MCPツール `save_to_notion` を呼び出し、契約書名、リスク判定、修正案をNotionデータベースに保存してください。
+4. リスクレベルが「高リスク」の場合は、MCPツール `send_slack_alert` を呼び出し、Slackに修正案とアラートを送信してください。
+</code></pre>
 
 <h2>④ まとめ</h2>
-<p>本記事では、n8nとMCPを連携させた応募者レジュメの自動スクリーニングおよび面接日程調整AIエージェントの構築手法について解説しました。Dockerを用いた手軽な環境構築から、AIエージェントによるレジュメの高度な解析、Notionやカレンダーツールを巻き込んだ自動化フローにより、採用活動におけるオペレーションコストを劇的に削減できます。ぜひ本手順を参考に、実務に即したAIエージェントの自動化に取り組んでみてください。</p>
+<p>DifyとMCP（Model Context Protocol）を組み合わせることにより、単なる文章解析にとどまらず、「Notionへの自動記録」や「Slackでの即時通知」といった実務に直結するワークフローを最小限の開発コストで構築できます。法務審査の属人化を防ぎ、業務効率を劇的に向上させる実践的なソリューションです。</p>
 
 <h2>📚 出典・参考情報</h2>
-<blockquote>n8nとMCPの連携による自動化ワークフローの検索結果および関連リポジトリ群。</blockquote>
-<p><a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-16-23.html" style="color:#58a6ff;text-decoration:none;">n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-36.html" style="color:#58a6ff;text-decoration:none;">n8n MCP 予兆保全 スマートファクトリー 生産ライン 自動化 開発手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-30.html" style="color:#58a6ff;text-decoration:none;">n8nとMCPを活用したオムニチャネル顧客問い合わせ分析と自動チケットエスカレーション基盤の開発手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+<blockquote>DifyとMCPを連携させた契約書リスク自動判定と条文修正案付き法務審査エージェントの構築手法</blockquote>
+<p><a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCPを連携させた契約書リスク自動判定と条文修正案付き法務審査エージェントの構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-18.html" style="color:#58a6ff;text-decoration:none;">DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-15.html" style="color:#58a6ff;text-decoration:none;">DifyとMCPで構築するセキュアな社内ローカルファイル検索AIエージェント活用法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-05-10.html" style="color:#58a6ff;text-decoration:none;">n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
     <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
     <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
@@ -72,6 +97,6 @@ volumes:
   </div>
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
     <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
-    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 87pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 90pt</span><br><a href="../articles/2026-12-05-10.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 87pt</span><br><a href="../articles/2026-12-16-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法</a></li></ul>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-16-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nを活用したEC在庫変動検知とサプライヤー自動発注・価格比較エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 94pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 87pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li></ul>
   </div>
 </aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

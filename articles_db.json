@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCPを活用したSaaSアカウント即時発行および離職者権限自動剥奪監査エージェントの構築手法",
+    "date": "2026-12-16",
+    "stars": 98,
+    "repo_name": "n8nとMCPを活用したSaaSアカウント即時発行および離職者権限自動剥奪監査エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-16-23.html"
+  },
+  {
+    "title": "DifyとMCPを連携させた契約書リスク自動判定と条文修正案付き法務審査エージェントの構築手法",
+    "date": "2026-12-16",
+    "stars": 98,
+    "repo_name": "DifyとMCPを連携させた契約書リスク自動判定と条文修正案付き法務審査エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=MCP%20Dify",
+    "path": "articles/2026-12-16-22.html"
+  },
+  {
     "title": "Difyとn8nを活用したEC在庫変動検知とサプライヤー自動発注・価格比較エージェントの構築手法",
     "date": "2026-12-16",
     "stars": 93,
@@ -14,14 +30,6 @@
     "repo_name": "n8nとMCPを連携させた応募者レジュメ自動スクリーニングと面接日程調整AIエージェントの構築手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP",
     "path": "articles/2026-12-16-22.html"
-  },
-  {
-    "title": "n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法",
-    "date": "2026-12-16",
-    "stars": 87,
-    "repo_name": "n8nとMCPを連携させたオウンドメディア向けSEO記事の自動構成案作成・コピペチェック統合ワークフローの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-16-23.html"
   },
   {
     "title": "DifyとMCPを活用した多言語カスタマーレビュー感情分析と製品改善バックログ自動起票基盤の構築手法",
@@ -46,14 +54,6 @@
     "repo_name": "Difyのマルチモーダル機能を活かした紙の請求書・領収書自動読取とERP登録ワークフロー",
     "repo_url": "https://github.com/search?q=Dify",
     "path": "articles/2026-12-16-22.html"
-  },
-  {
-    "title": "Difyとn8nで実現する多国籍プロジェクト管理ツールの議事録からのタスク自動抽出と担当者アサイン基盤",
-    "date": "2026-12-15",
-    "stars": 85,
-    "repo_name": "Difyとn8nで実現する多国籍プロジェクト管理ツールの議事録からのタスク自動抽出と担当者アサイン基盤",
-    "repo_url": "https://github.com/search?q=n8n%20Dify",
-    "path": "articles/2026-12-15-21.html"
   },
   {
     "title": "n8n MCP 予兆保全 スマートファクトリー 生産ライン 自動化 開発手法",

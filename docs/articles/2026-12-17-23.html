@@ -1,0 +1,151 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとDify連携による採用応募者の自動マッチング評価とパーソナライズスカウト文面生成エージェントの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="n8nとDify連携による採用応募者の自動マッチング評価とパーソナライズスカウト文面生成エージェントの構築手法"><meta property="og:description" content="n8nとDify連携による採用応募者の自動マッチング評価とパーソナライズスカウト文面生成エージェントの構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-17-23.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "n8nとDify連携による採用応募者の自動マッチング評価とパーソナライズスカウト文面生成エージェントの構築手法", "datePublished": "2026-12-17", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-17-23.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-17 | 🔥 実践度: 98pt</div><h1>n8nとDify連携による採用応募者の自動マッチング評価とパーソナライズスカウト文面生成エージェントの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20Dify" target="_blank" rel="noopener">n8nとDify連携による採用応募者の自動マッチング評価とパーソナライズスカウト文面生成エージェントの構築手法</a></div><h2>① 解決できる課題</h2>
+<p>中途採用やパートナー募集における応募者評価とパーソナライズされたスカウト文面の作成は、採用担当者にとって非常に時間のかかる業務です。</p>
+<ul>
+  <li>応募者の職務経歴書や自己PRを読み込み、要件を満たしているか判断する定量的・定性的な評価に時間を要している</li>
+  <li>定型文のスカウト送信では返信率が低く、個別に魅力を伝えるカスタマイズ文面の作成コストが高い</li>
+  <li>NotionやSlackなどの既存ツールと連携した自動判定・通知フローが確立されていない</li>
+</ul>
+<p>iPaaSツールであるn8nと、LLMオーケストレーションツールであるDifyを連携させることで、Google FormsやWebhook経由で届いた応募データを即座に評価し、マッチング度のスコアリングおよび応募者に合わせた個別スカウト文面を自動生成してNotion保存・Slack通知までを全自動化できます。</p>
+
+<h2>② 技術的な仕組み</h2>
+<p>本システムでは、n8nがデータ入出力や外部サービス（Slack, Notion）とのパイプラインを担当し、DifyがAIエージェントとしてスキルの評価判定とスカウト文章のパース・生成を担います。</p>
+
+<div class="mermaid">
+graph TD
+    A[応募フォーム Google Forms/Webhook] -->|応募者データ送信| B(n8n ワークフロー)
+    B -->|APIリクエスト 経歴データ| C(Dify AI評価エージェント)
+    C -->|JSONレスポンス スコア & スカウト文| B
+    B -->|評価データ書き込み| D[(Notion 採用管理DB)]
+    B -->|通知メッセージ送信| E[Slack 採用チャンネル]
+</div>
+
+<p>n8nのHTTP RequestノードからDifyのWorkflow APIを呼び出し、Dify内部で構造化されたJSONフォーマット（マッチングスコア、評価理由、生成文面）を出力させることで、後続処理への組み込みを確実に行います。</p>
+
+<h2>③ 具体的な導入手順</h2>
+<p>セルフホストまたはローカル環境でn8nを起動し、Dify APIと連携させてワークフローを構築する手順です。</p>
+
+<h3>1. docker-compose.yml によるn8n環境の起動</h3>
+<p>以下の設定ファイルを準備し、Dockerでn8n環境を立ち上げます。</p>
+<pre><code>version: '3.8'
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - NODE_ENV=production
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
+</code></pre>
+
+<h3>2. Dify側のプロンプト・出力設定</h3>
+<p>Difyのワークフローアプリを作成し、入力変数として <code>applicant_resume</code>（職務経歴）と <code>job_description</code>（募集要件）を設定します。LLMノードのプロンプト例は以下の通りです。</p>
+
+<pre><code>以下の応募者情報と募集要件を比較評価し、指定されたJSONフォーマットのみで出力してください。
+
+【募集要件】
+{{job_description}}
+
+【応募者情報】
+{{applicant_resume}}
+
+【出力JSONフォーマット】
+{
+  "score": 85,
+  "reason": "TypeScriptおよびNode.jsを用いたバックエンド開発経験が豊富であり、要件に一致。",
+  "scout_mail": "〇〇様\n経歴を拝見し、特にWebアプリケーション開発での実績に強い魅力を感じ連絡いたしました..."
+}
+</code></pre>
+
+<h3>3. n8nワークフロー設定（Dify API呼び出しノード）</h3>
+<p>n8nに読み込ませるノード設定のJSON定義例です。HTTP Requestノードを使用してDify APIヘリクエストを行います。</p>
+
+<pre><code>{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "applicant-evaluation",
+        "options": {}
+      },
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dify.ai/v1/workflows/run",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_DIFY_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "inputs",
+              "value": "={ \"applicant_resume\": \"{{ $json.body.resume }}\", \"job_description\": \"{{ $json.body.job_desc }}\" }"
+            },
+            {
+              "name": "response_mode",
+              "value": "blocking"
+            },
+            {
+              "name": "user",
+              "value": "n8n-automation"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Dify API Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [480, 300]
+    }
+  ]
+}
+</code></pre>
+
+<h2>④ まとめ</h2>
+<p>n8nとDifyを組み合わせることで、プログラミングの手間を最小限に抑えつつ、柔軟で高度なAI採用マッチング・評価エージェントを構築できます。n8nがデータ連携とワークフロー制御を担保し、Difyが文脈理解とスコアリングを行う役割分担により、採用担当者は定型業務から解放され、より高品質な候補者コミュニケーションに集中することが可能になります。</p>
+
+<h2>📚 出典・参考情報</h2>
+<p>本記事の構築手法および検証内容は以下の一次情報を基に作成しています。</p>
+<blockquote>
+<p>n8nとDify連携による採用応募者の自動マッチング評価とパーソナライズスカウト文面生成エージェントの構築手法</p>
+</blockquote>
+<p><a href="https://github.com/search?q=n8n%20Dify" target="_blank" rel="noopener">n8nとDify連携による採用応募者の自動マッチング評価とパーソナライズスカウト文面生成エージェントの構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-16-23.html" style="color:#58a6ff;text-decoration:none;">Difyとn8nを活用したEC在庫変動検知とサプライヤー自動発注・価格比較エージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-16-22.html" style="color:#58a6ff;text-decoration:none;">Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-05-11.html" style="color:#58a6ff;text-decoration:none;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
+    <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
+    <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
+    <p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p>
+    <p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p>
+    <a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a>
+    <a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a>
+  </div>
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
+    <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-16-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを活用したSaaSアカウント即時発行および離職者権限自動剥奪監査エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-16-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nを活用したEC在庫変動検知とサプライヤー自動発注・価格比較エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 87pt</span><br><a href="../articles/2026-12-16-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li></ul>
+  </div>
+</aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

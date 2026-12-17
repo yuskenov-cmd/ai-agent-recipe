@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCPを活用した製品不具合報告の類似事例自動検索と一次回答・修正タスク起票エージェントの構築手法",
+    "date": "2026-12-18",
+    "stars": 98,
+    "repo_name": "n8nとMCPを活用した製品不具合報告の類似事例自動検索と一次回答・修正タスク起票エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-18-23.html"
+  },
+  {
+    "title": "n8nとDifyを連携した競合他社のWebサイト変化検知とIR・新商品プレスリリース自動比較分析エージェントの構築手法",
+    "date": "2026-12-18",
+    "stars": 93,
+    "repo_name": "n8nとDifyの連携による競合他社のWebサイト変化検知とIR・新商品プレスリリース自動比較分析エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20Dify",
+    "path": "articles/2026-12-18-22.html"
+  },
+  {
     "title": "n8n・Dify・MCP連携で実現する新入社員オンボーディング進捗管理と個別最適化案内エージェント構築手法",
     "date": "2026-12-17",
     "stars": 98,
@@ -24,28 +40,12 @@
     "path": "articles/2026-12-17-23.html"
   },
   {
-    "title": "DifyとMCPを活用した商談文字起こしデータの自動BANT分析とSFA商談履歴登録エージェントの構築手法",
-    "date": "2026-12-17",
-    "stars": 98,
-    "repo_name": "DifyとMCPを活用した商談文字起こしデータの自動BANT分析とSFA商談履歴登録エージェントの構築手法",
-    "repo_url": "https://github.com/search?q=MCP%20Dify",
-    "path": "articles/2026-12-17-22.html"
-  },
-  {
     "title": "n8nとMCPを活用したSaaSアカウント即時発行および離職者権限自動剥奪監査エージェントの構築手法",
     "date": "2026-12-16",
     "stars": 84,
     "repo_name": "n8nとMCPを活用したSaaSアカウント即時発行および離職者権限自動剥奪監査エージェントの構築手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP",
     "path": "articles/2026-12-16-23.html"
-  },
-  {
-    "title": "Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法",
-    "date": "2026-12-16",
-    "stars": 87,
-    "repo_name": "Difyとn8n、MCPを活用したマーケティング競合調査およびSNSトレンド自動分析レポート生成基盤の構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
-    "path": "articles/2026-12-16-22.html"
   },
   {
     "title": "Difyのマルチモーダル機能を活用した紙の請求書・領収書自動読取とERP登録ワークフローの構築手法",

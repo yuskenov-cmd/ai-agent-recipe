@@ -1,5 +1,13 @@
 [
   {
+    "title": "n8nとDify連携によるWeb商談録音データのSFA自動同期およびアクションアイテム追跡エージェントの構築手法",
+    "date": "2026-12-20",
+    "stars": 98,
+    "repo_name": "n8nとDify連携によるWeb商談録音データのSFA自動同期およびアクションアイテム追跡エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20Dify",
+    "path": "articles/2026-12-20-21.html"
+  },
+  {
     "title": "n8n・Dify・MCP連携による競合他社プライシング自動モニタリングと動的価格改定エージェントの構築手法",
     "date": "2026-12-19",
     "stars": 98,
@@ -10,7 +18,7 @@
   {
     "title": "n8nとMCPを用いたマルチテナント型SaaSの利用状況分析と解約防止アラート自動化エージェントの構築手法",
     "date": "2026-12-19",
-    "stars": 98,
+    "stars": 87,
     "repo_name": "n8nとMCPを用いたマルチテナント型SaaSの利用状況分析と解約防止アラート自動化エージェントの構築手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP",
     "path": "articles/2026-12-19-22.html"
@@ -22,30 +30,6 @@
     "repo_name": "DifyとMCPを活用した多言語グローバルECサイトのリアルタイム顧客レビュー感情分析・自動返信エージェントの構築手法",
     "repo_url": "https://github.com/search?q=MCP%20Dify",
     "path": "articles/2026-12-19-23.html"
-  },
-  {
-    "title": "n8nとDify連携によるSNSインフルエンサータイアップ効果自動計測・レポーティングエージェントの構築手法",
-    "date": "2026-12-19",
-    "stars": 98,
-    "repo_name": "n8nとDify連携によるSNSインフルエンサーのタイアップ効果自動計測とレポーティングエージェントの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20Dify",
-    "path": "articles/2026-12-19-22.html"
-  },
-  {
-    "title": "n8n・Dify・MCP連携による求職者職務経歴書のAI自動スクリーニングと個別面接ガイダンス作成手法",
-    "date": "2026-12-18",
-    "stars": 98,
-    "repo_name": "n8n・Dify・MCP連携による求職者職務経歴書のAI自動スクリーニングと個別面接ガイダンス作成手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
-    "path": "articles/2026-12-18-23.html"
-  },
-  {
-    "title": "n8nとMCPを活用した製品不具合報告の類似事例自動検索と一次回答・修正タスク起票エージェントの構築手法",
-    "date": "2026-12-18",
-    "stars": 98,
-    "repo_name": "n8nとMCPを活用した製品不具合報告の類似事例自動検索と一次回答・修正タスク起票エージェントの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-18-23.html"
   },
   {
     "title": "Difyのマルチモーダル機能を活用した紙の請求書・領収書自動読取とERP登録ワークフローの構築手法",

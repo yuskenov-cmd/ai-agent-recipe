@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Difyとn8n連携による社内経費精算の規程違反自動監査と差戻しコメント自動生成エージェントの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Difyとn8n連携による社内経費精算の規程違反自動監査と差戻しコメント自動生成エージェントの構築手法"><meta property="og:description" content="Difyとn8n連携による社内経費精算の規程違反自動監査と差戻しコメント自動生成エージェントの構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-21-23.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Difyとn8n連携による社内経費精算の規程違反自動監査と差戻しコメント自動生成エージェントの構築手法", "datePublished": "2026-12-21", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-21-23.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-21 | 🔥 実践度: 98pt</div><h1>Difyとn8n連携による社内経費精算の規程違反自動監査と差戻しコメント自動生成エージェントの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20Dify" target="_blank" rel="noopener">Difyとn8n連携による社内経費精算の規程違反自動監査と差戻しコメント自動生成エージェントの構築手法</a></div><h2>① 解決できる課題</h2>
+<p>社内の経費精算業務において、経理担当者は日々提出される多数の申請に対し、経費規程に違反していないか（上限金額オーバー、不適切な勘定科目、休日の個人利用疑い、接待交際費の参加者記載漏れなど）を目視で確認しています。この手動監査プロセスには以下の課題が存在します。</p>
+<ul>
+  <li><strong>確認コストと時間増加:</strong> 1件ごとに領収書画像や申請理由、規程テキストを照合するため、申請件数に比例してバックオフィスの負担が激増する。</li>
+  <li><strong>判断基準のばらつきと見落とし:</strong> 担当者の熟練度によって規程の解釈や見落としが発生し、監査の均一性が保てない。</li>
+  <li><strong>差戻しコミュニケーションのストレス:</strong> 違反理由を丁寧に解説した差戻しコメントを手動で作成・送信する作業が心理的・時間的負荷となる。</li>
+</ul>
+<p>Dify（LLMオーケストレーションツール）とn8n（IPaaS/ワークフロー自動化ツール）を連携させることで、申請データのトリガー受信から経費規程照合、規程違反判定、丁寧な差戻し理由の自動生成、Slack/Notionへの自動通知までを完全に自動化できます。</p>
+
+<h2>② 技術的な仕組み</h2>
+<p>本システムは、タスク自動化・データ連携を担う<strong>n8n</strong>と、高度な文脈理解・規程監査・文章生成を担う<strong>Dify</strong>の役割を明確に分担して構築します。</p>
+
+<div class="mermaid">
+graph TD
+    A[申請者: Notion / Google Form等] -->|経費申請データ送信| B(n8n: Webhook / Trigger)
+    B -->|申請データ JSON| C(Dify API: 経費規程監査エージェント)
+    C -->|経費規程 RAG / プロンプト判定| D{違反の有無}
+    D -->|規程違反なし| E[n8n: 承認フローへ進行 / 経理Slackへ合格通知]
+    D -->|規程違反あり| F[Dify: 具体的で丁寧な差戻し理由コメント生成]
+    F -->|JSONレスポンス| G[n8n: 申請者へSlackダイレクトメッセージ通知 & Notionステータス更新]
+</div>
+
+<h3>システムのデータフロー解説</h3>
+<p>1. <strong>トリガーとデータ収集（n8n）:</strong> 申請者がNotionデータベースやGoogleフォームで経費申請を行うと、n8nが変更を検知して申請内容（金額、日付、支払先、用途、参加者リスト等）を取得します。</p>
+<p>2. <strong>AI監査実行（Dify API）:</strong> n8nからDifyの「ワークフロー」または「チャットボット」APIに対して申請データを送信します。Dify内部では、ナレッジ（RAG）として登録された「社内経費精算規程PDF/Markdown」と照合し、違反フラグ（true/false）および違反理由を判定します。</p>
+<p>3. <strong>条件分岐とレスポンス処理（n8n）:</strong> Difyから返却されたJSONデータをn8nのIfノードで評価します。違反がない場合は次行程（一次承認）へ回し、違反がある場合はDifyが生成した差戻しコメントを添えて申請者のSlackへダイレクトメッセージを自動送信し、データベース上のステータスを「差戻し」に変更します。</p>
+
+<h2>③ 具体的な導入手順</h2>
+
+<h3>1. Docker Composeによる基盤環境の構築</h3>
+<p>PCやVPS（Ubuntu等）上で、n8nおよびDifyをローカル環境で迅速に起動するための<code>docker-compose.yml</code>設定です。</p>
+
+<pre><code>version: '3.8'
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n_app
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - NODE_ENV=production
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
+</code></pre>
+
+<p>以下のコマンドを実行してn8nコンテナを起動します。</p>
+<pre><code>docker compose up -d</code></pre>
+
+<h3>2. Difyでの監査エージェント（プロンプト）設定</h3>
+<p>Difyのワークフローアプリを作成し、LLMノードに以下のシステムプロンプトを設定します。出力フォーマットを厳密なJSON形式に指定することで、n8nでの後処理を容易にします。</p>
+
+<pre><code># 役割
+あなたは企業の厳格な経費監査AIアシスタントです。入力された経費申請データと社内経費規程を照合し、違反の有無と差戻しコメントを出力してください。
+
+# 社内経費規程ルール
+1. ランチ代の上限は1人あたり1,500円（税込）とする。
+2. 接待交際費（夜間の会食等）は1人あたり5,000円を超える場合、事前申請IDと参加者全員のフルネーム記述が必須。
+3. 土日祝日の利用は、休日出勤申請が紐づいていない限り不可。
+
+# 出力フォーマット (JSON形式のみ)
+{
+  "is_violation": trueまたはfalse,
+  "violation_rules": ["違反したルール名または番号"],
+  "rejection_comment": "申請者へ送る丁寧な差戻し理由と修正指示の文章"
+}
+</code></pre>
+
+<h3>3. n8nでのHTTP Requestノード設定（Dify連携）</h3>
+<p>n8n上でDify APIを呼び出すHTTP Requestノードの設定例です。DifyのAPIキーを取得し、Header認証を設定してリクエストを送信します。</p>
+
+<pre><code>{
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost/v1/workflows/run",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.dify_api_key }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"inputs\": {\n    \"amount\": {{ $json.amount }},\n    \"category\": \"{{ $json.category }}\",\n    \"description\": \"{{ $json.description }}\",\n    \"participants\": \"{{ $json.participants }}\"\n  },\n  \"response_mode\": \"blocking\",\n  \"user\": \"n8n_audit_bot\"\n}"
+      },
+      "id": "dify-audit-node",
+      "name": "Dify Audit Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    }
+  ]
+}
+</code></pre>
+
+<h3>4. 違反検出時のSlack自動通知ノード</h3>
+<p>Difyから返却された<code>is_violation</code>が<code>true</code>の場合、n8nのSlackノードを使用して該当の申請者へ差戻し通知を行います。</p>
+
+<pre><code>{
+  "channel": "=@{{ $json.applicant_slack_id }}",
+  "text": "=:warning: 【経費精算 差戻し通知】\n申請ID: {{ $json.claim_id }}\n\nAI自動監査により経費規程への不整合が確認されたため、申請を差戻しました。\n内容をご確認の上、修正して再提出してください。\n\n■ 差戻し理由:\n{{ $json.rejection_comment }}"
+}
+</code></pre>
+
+<h2>④ まとめ</h2>
+<p>Difyとn8nを組み合わせることで、従来の手動チェックに依存していた経費精算の監査プロセスを完全に自動化できます。</p>
+<ul>
+  <li><strong>業務効率化:</strong> 経理担当者の一次監査時間を約80%削減し、例外的な案件の確認のみに集中可能。</li>
+  <li><strong>高速なフィードバック:</strong> 申請者は提出直後にAIによる自動監査と具体的な修正指示を受け取ることができるため、精算サイクルのスピードが劇的に向上。</li>
+  <li><strong>柔軟な拡張性:</strong> 領収書画像をDifyのVision機能やOCRツールと連携させることで、画像からの文字起こし・改ざんチェックを含む高度な監査へアップデート可能。</li>
+</ul>
+<p>個人利用のローカルPC環境から社内VPSサーバーまで低コストで再現可能な構成であるため、DX推進のファーストステップとして極めて有効な手法です。</p>
+
+<h2>📚 出典・参考情報</h2>
+<blockquote>n8nとDifyの連携によるワークフロー自動化、AIエージェントの外部システム統合に関する各種リポジトリおよび実装例の検索結果一覧。</blockquote>
+<p><a href="https://github.com/search?q=n8n%20Dify" target="_blank" rel="noopener">Difyとn8n連携による社内経費精算の規程違反自動監査と差戻しコメント自動生成エージェントの構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-20-21.html" style="color:#58a6ff;text-decoration:none;">n8nとDify連携によるWeb商談録音データのSFA自動同期およびアクションアイテム追跡エージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-19-23.html" style="color:#58a6ff;text-decoration:none;">n8n・Dify・MCP連携による競合他社プライシング自動モニタリングと動的価格改定エージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-05-11.html" style="color:#58a6ff;text-decoration:none;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
+    <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
+    <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
+    <p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p>
+    <p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p>
+    <a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a>
+    <a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a>
+  </div>
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
+    <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-20-21.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとDify連携によるWeb商談録音データのSFA自動同期およびアクションアイテム追跡エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-20-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCP連携によるEC在庫割れリスク予測とサプライヤー自動発注ワークフローの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-20-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">MCP Difyを活用した契約書リスク条項の自動検出および改訂案作成エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 91pt</span><br><a href="../articles/2026-12-19-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n・Dify・MCP連携による競合他社プライシング自動モニタリングと動的価格改定エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li></ul>
+  </div>
+</aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

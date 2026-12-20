@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCP連携によるEC在庫割れリスク予測とサプライヤー自動発注ワークフローの構築手法",
+    "date": "2026-12-20",
+    "stars": 98,
+    "repo_name": "n8nとMCPの連携によるEC在庫割れリスク予測とサプライヤー自動発注ワークフローの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-20-23.html"
+  },
+  {
+    "title": "MCP Difyを活用した契約書リスク条項の自動検出および改訂案作成エージェントの構築手法",
+    "date": "2026-12-20",
+    "stars": 98,
+    "repo_name": "DifyとMCPを活用した契約書リスク条項の自動検出および改訂案作成エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=MCP%20Dify",
+    "path": "articles/2026-12-20-22.html"
+  },
+  {
     "title": "n8nとDify連携によるWeb商談録音データのSFA自動同期およびアクションアイテム追跡エージェントの構築手法",
     "date": "2026-12-20",
     "stars": 98,

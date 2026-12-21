@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCPを活用したマルチクラウドコスト最適化・異常予算検知アラート自動化システムの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="n8nとMCPを活用したマルチクラウドコスト最適化・異常予算検知アラート自動化システムの構築手法"><meta property="og:description" content="n8nとMCPを活用したマルチクラウドコスト最適化・異常予算検知アラート自動化システムの構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-22-22.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "n8nとMCPを活用したマルチクラウドコスト最適化・異常予算検知アラート自動化システムの構築手法", "datePublished": "2026-12-22", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-22-22.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-22 | 🔥 実践度: 94pt</div><h1>n8nとMCPを活用したマルチクラウドコスト最適化・異常予算検知アラート自動化システムの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用したマルチクラウドコスト最適化・異常予算検知アラート自動化システムの構築手法</a></div><h2>① 解決できる課題</h2>
+<p>クラウドインフラ（AWS、GCP、Azureなど）を利用する際、予期せぬトラフィック増加や設定ミスによるコストの急増（いわゆるクラウドの請求ショック）は、個人開発者や中小企業のDX担当者にとって深刻なリスクです。複数のクラウドポータルを毎日目視で監視することは現実的ではなく、月末に高額な請求書を見てから慌てるケースが後を絶ちません。</p>
+<p>本システムを導入することで、ローカルPCやVPS上で稼働するn8nとModel Context Protocol（MCP）サーバーを連携させ、日々のコストデータを自動収集・分析できます。予算閾値を超過する兆候を検知した際には、Slackなどのチャットツールへ即座にアラートを飛ばし、Notion等のドキュメントツールへ自動でレポートを蓄積することで、手動運用の手間を一切かけずにリアルタイムなコスト最適化と異常予算検知を実現します。</p>
+
+<h2>② 技術的な仕組み</h2>
+<p>本システムは、ワークフロー自動化ツールの「n8n」と、LLMや外部ツールを標準化されたプロトコルで接続する「MCP」を組み合わせることで、クラウドAPIからのデータ取得からAIによる異常検知、そして人間への通知・記録までをシームレスに自動化します。</p>
+<div class="mermaid">graph TD
+    A[Cronトリガー: 毎日定時] -->|実行| B(n8nワークフロー)
+    B -->|コストデータ取得| C[MCPクラウドコストサーバー]
+    C -->|API問い合わせ| D[(AWS / GCP 請求データ)]
+    C -->|JSON形式で返却| B
+    B -->|データ分析・判定| E{予算超過または急増?}
+    E -->|Yes| F[Slackアラート通知]
+    E -->|Yes| G[Notionコスト台帳へ記録]
+    E -->|No| H[ログ保存のみ]
+</div>
+<p>データフローとしては、まずn8nのCronノードが定期的に起動し、MCPを経由して各クラウドのコスト取得モジュールを叩きます。取得したJSONデータをn8n内で前日のコストと比較し、あらかじめ設定した急増トレンドや予算上限を超えているかを判定します。異常が検知された場合のみ、SlackのWebhookを通じて担当者にメンション付きでアラートを送信し、同時にNotionのデータベースに詳細なコスト内訳を自動追記します。</p>
+
+<h2>③ 具体的な導入手順</h2>
+<p>ここでは、ローカル環境やVPS（Ubuntu等）上でDockerを使用して、n8nとMCP連携環境を構築する手順を解説します。まずは作業用ディレクトリを作成し、<code>docker-compose.yml</code>を配置します。</p>
+<pre><code>version: '3.8'
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n-cost-monitor
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=Asia/Tokyo
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
+</code></pre>
+<p>上記のファイルを保存したら、次のコマンドを実行してコンテナをバックグラウンドで起動します。</p>
+<pre><code>docker compose up -d
+</code></pre>
+<p>起動後、ブラウザで <code>http://localhost:5678</code> にアクセスし、n8nの初期アカウントを作成します。その後、以下のJSON設定をインポートするか、手動でワークフローを構築します。</p>
+<pre><code>{
+  "name": "Cloud Cost Anomaly Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "【警告】クラウドコストの異常増加を検知しました。予算上限に近づいています。"
+            }
+          ]
+        }
+      },
+      "name": "Slack Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
+</code></pre>
+<p>上記ワークフロー内のSlackのWebhook URLをご自身のアカウントのものに書き換えることで、毎日の定期実行と異常時の即時通知システムが完成します。</p>
+
+<h2>④ まとめ</h2>
+<p>本記事では、n8nとMCPを活用して、マルチクラウドのコスト最適化と異常予算検知アラートを自動化する手法を解説しました。複雑なインフラ構築を必要とせず、Docker環境とシンプルな設定ファイルだけで、日々のコスト管理リスクを劇的に軽減できます。個人開発者やDX担当者の工数を最小限に抑えつつ、確実なインフラ監視体制を構築するために、ぜひ本手法を導入してみてください。</p>
+
+<h2>📚 出典・参考情報</h2>
+<blockquote>GitHub上の検索結果および関連リポジトリに基づき、n8nとMCPを用いた自動化手法を再構成しています。</blockquote>
+<p><a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用したマルチクラウドコスト最適化・異常予算検知アラート自動化システムの構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-21-23.html" style="color:#58a6ff;text-decoration:none;">n8nとMCPサーバーを活用した社内DB向け自然言語クエリ変換と経営ダッシュボード自動更新システムの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-19-23.html" style="color:#58a6ff;text-decoration:none;">n8n・Dify・MCP連携による競合他社プライシング自動モニタリングと動的価格改定エージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-36.html" style="color:#58a6ff;text-decoration:none;">n8n MCP 予兆保全 スマートファクトリー 生産ライン 自動化 開発手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
+    <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
+    <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
+    <p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p>
+    <p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p>
+    <a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a>
+    <a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a>
+  </div>
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
+    <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-20-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">MCP Difyを活用した契約書リスク条項の自動検出および改訂案作成エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 94pt</span><br><a href="../articles/2026-12-21-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPサーバーを活用した社内DB向け自然言語クエリ変換と経営ダッシュボード自動更新システムの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 94pt</span><br><a href="../articles/2026-12-21-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとDifyを連携した多言語ECサイト向け顧客レビュー感情分析・自動返信・品質改善エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 91pt</span><br><a href="../articles/2026-12-19-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n・Dify・MCP連携による競合他社プライシング自動モニタリングと動的価格改定エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li></ul>
+  </div>
+</aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

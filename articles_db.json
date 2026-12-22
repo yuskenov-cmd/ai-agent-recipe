@@ -1,5 +1,21 @@
 [
   {
+    "title": "Dify・n8n・MCP連携による上場企業IR資料の自動収集・財務データ構造化および業界分析レポート作成エージェントの構築手法",
+    "date": "2026-12-22",
+    "stars": 93,
+    "repo_name": "Dify・n8n・MCP連携による上場企業IR資料の自動収集・財務データ構造化および業界分析レポート作成エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
+    "path": "articles/2026-12-22-23.html"
+  },
+  {
+    "title": "n8nとDify連携による契約書リスク自動検知・修正案提示および法務一次回答エージェントの構築手法",
+    "date": "2026-12-22",
+    "stars": 98,
+    "repo_name": "n8nとDify連携による契約書リスク自動検知・修正案提示および法務一次回答エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20Dify",
+    "path": "articles/2026-12-22-22.html"
+  },
+  {
     "title": "DifyとMCPを活用した新規事業アイデアの市場ニーズ自動検証および競合サービス比較レポート自動作成エージェントの構築手法",
     "date": "2026-12-22",
     "stars": 98,
@@ -16,28 +32,12 @@
     "path": "articles/2026-12-22-22.html"
   },
   {
-    "title": "n8nとMCPサーバーを活用した社内DB向け自然言語クエリ変換と経営ダッシュボード自動更新システムの構築手法",
-    "date": "2026-12-21",
-    "stars": 94,
-    "repo_name": "MCPサーバーを用いた社内DBの自然言語クエリ変換とn8nによる経営ダッシュボード自動更新システムの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-21-23.html"
-  },
-  {
     "title": "n8nとDifyを連携した多言語ECサイト向け顧客レビュー感情分析・自動返信・品質改善エージェントの構築手法",
     "date": "2026-12-21",
     "stars": 94,
     "repo_name": "n8nとDifyを活用した多言語ECサイトの顧客レビュー感情分析と自動返信・品質改善提案エージェントの構築手法",
     "repo_url": "https://github.com/search?q=n8n%20Dify",
     "path": "articles/2026-12-21-22.html"
-  },
-  {
-    "title": "MCP Difyを活用した契約書リスク条項の自動検出および改訂案作成エージェントの構築手法",
-    "date": "2026-12-20",
-    "stars": 98,
-    "repo_name": "DifyとMCPを活用した契約書リスク条項の自動検出および改訂案作成エージェントの構築手法",
-    "repo_url": "https://github.com/search?q=MCP%20Dify",
-    "path": "articles/2026-12-20-22.html"
   },
   {
     "title": "n8n・Dify・MCP連携による競合他社プライシング自動モニタリングと動的価格改定エージェントの構築手法",

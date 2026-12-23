@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>DifyとMCPを活用した社内ナレッジベースからの属人化解消型マニュアル自動生成およびFAQチャットボット構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="DifyとMCPを活用した社内ナレッジベースからの属人化解消型マニュアル自動生成およびFAQチャットボット構築手法"><meta property="og:description" content="DifyとMCPを連携させた社内ナレッジベースからの属人化解消型マニュアル自動生成およびFAQチャットボット構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-23-23.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DifyとMCPを活用した社内ナレッジベースからの属人化解消型マニュアル自動生成およびFAQチャットボット構築手法", "datePublished": "2026-12-23", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-23-23.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-23 | 🔥 実践度: 98pt</div><h1>DifyとMCPを活用した社内ナレッジベースからの属人化解消型マニュアル自動生成およびFAQチャットボット構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCPを連携させた社内ナレッジベースからの属人化解消型マニュアル自動生成およびFAQチャットボット構築手法</a></div><h2>① 解決できる課題</h2>
+<p>多くの企業において、業務手順やノウハウが特定の個人に依存する「属人化」が深刻な課題となっています。チャットツール（Slack等）の過去のやり取りや、個人のローカル端末に散在するメモ、Notionなどのドキュメントは断片的であり、組織全体のナレッジとして体系化されていません。</p>
+<p>その結果、以下のような非効率が生じています。</p>
+<ul>
+  <li>退職者や担当者の不在時に業務がストップする</li>
+  <li>新人教育に膨大な時間がかかり、同じ質問が何度も繰り返される</li>
+  <li>マニュアルの更新が追いつかず、情報の信頼性が低下する</li>
+</ul>
+<p>本記事では、LLMアプリケーション開発プラットフォームである「Dify」と、外部ツールやデータソースへの接続を標準化する「MCP（Model Context Protocol）」を連携させ、社内の散在する情報から自動でマニュアルを生成し、リアルタイムで正確な回答を返すFAQチャットボットをローカルやVPS上で構築する手法を解説します。</p>
+
+<h2>② 技術的な仕組み</h2>
+<p>Difyのワークフロー機能とMCPサーバーを組み合わせることで、社内ストレージやGitHub、Notionなどのデータを安全に取得し、LLMを通じて構造化されたマニュアルやFAQに変換します。MCPによって、LLMは直接ファイルシステムやAPIにアクセスし、最新のデータをコンテキストとして取得できるようになります。</p>
+<div class="mermaid">
+graph TD
+    A[社内ナレッジ・Slack・Notion] -->|MCP Server| B(MCP Client)
+    B -->|Context API| C[Dify Workflow / Chatbot]
+    C -->|LLM Processing| D[属人化解消マニュアル自動生成]
+    C -->|RAG / Vector DB| E[FAQチャットボット応答]
+    D --> F[Notion / GitHubへ自動保存]
+    E --> G[エンドユーザー / 従業員]
+</div>
+<p>上記のアーキテクチャでは、Difyが中心となってユーザーからのリクエストを受け付け、MCPサーバーを介して社内データソースにアクセスします。取得した非構造化データをDifyのLLMノードで処理し、体系的なマニュアル文書を自動生成してNotion等に蓄積すると同時に、FAQチャットボットとして従業員からの問い合わせに即座に対応します。</p>
+
+<h2>③ 具体的な導入手順</h2>
+<p>個人やDX担当者がPCやVPS（Ubuntu等）上でDocker環境を用いて迅速に構築できるよう、必要な設定ファイルと手順を示します。</p>
+
+<h3>1. Docker ComposeによるDify環境の構築</h3>
+<p>まずはDifyの公式リポジトリをベースにしたローカル実行環境を整えます。作業ディレクトリに移動し、以下の設定ファイルを用意します。</p>
+<pre><code>version: '3.8'
+
+services:
+  dify-api:
+    image: langgenius/dify-api:latest
+    restart: always
+    environment:
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=dify_password
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=dify
+    ports:
+      - "5001:5001"
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=dify_password
+      - POSTGRES_DB=dify
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:6-alpine
+    restart: always
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:
+</code></pre>
+<p>上記ファイル名を <code>docker-compose.yml</code> として保存し、次のコマンドを実行してコンテナを起動します。</p>
+<pre><code>docker compose up -d
+</code></pre>
+
+<h3>2. MCPサーバーの設定</h3>
+<p>次に、社内のローカルファイルやGitリポジトリにアクセスするためのMCPサーバーを設定します。Node.js環境で動作するファイルシステム用MCPサーバーの例を示します。</p>
+<pre><code>{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/path/to/your/company/docs"
+      ]
+    }
+  }
+}
+</code></pre>
+<p>この設定により、DifyからMCPクライアント経由で指定したディレクトリ内のドキュメントを安全に読み込み、ナレッジベースのソースとして利用できるようになります。</p>
+
+<h3>3. Difyワークフローの設定手順</h3>
+<ul>
+  <li><strong>スタートノード:</strong> ユーザーからのマニュアル化したい業務名、またはFAQの質問を受け付けます。</li>
+  <li><strong>MCP / 外部APIノード:</strong> MCPサーバーを呼び出し、指定された業務に関連する過去のチャットログやメモ、ドキュメントのテキストを取得します。</li>
+  <li><strong>LLMノード:</strong> 取得した断片的な情報をもとに、「目的」「前提条件」「手順」「トラブルシューティング」の項目に沿ってMarkdown形式のマニュアル構造に自動整形させます。</li>
+  <li><strong>終了ノード:</strong> 生成されたマニュアルを出力し、Webhook経由でNotionやSlackへ自動通知・保存します。</li>
+</ul>
+
+<h2>④ まとめ</h2>
+<p>本手法により、散在する業務データをMCPで安全に集約し、Difyの強力なワークフローと組み合わせることで、属人化解消型マニュアルの自動生成および高精度なFAQチャットボットを低コストで構築することが可能です。特別な大規模インフラを必要とせず、Docker環境があれば手元のPCやVPS上で今すぐ再現できるため、中小企業やチーム単位のDX推進において非常に有効なアプローチとなります。</p>
+
+<h2>📚 出典・参考情報</h2>
+<blockquote>社内ナレッジベースを活用した属人化解消のためのマニュアル自動生成およびFAQチャットボット構築に関するオープンソースの連携手法や検索結果のトレンド情報。</blockquote>
+<p><a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCPを連携させた社内ナレッジベースからの属人化解消型マニュアル自動生成およびFAQチャットボット構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-23-22.html" style="color:#58a6ff;text-decoration:none;">n8n・Dify・MCPを用いた採用候補者のGitHub・ポートフォリオ自動スクリーニングと面接評価シート生成エージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-22-23.html" style="color:#58a6ff;text-decoration:none;">DifyとMCPを活用した新規事業アイデアの市場ニーズ自動検証および競合サービス比較レポート自動作成エージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-18.html" style="color:#58a6ff;text-decoration:none;">DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
+    <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
+    <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
+    <p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p>
+    <p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p>
+    <a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a>
+    <a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a>
+  </div>
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
+    <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-23-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n・Dify・MCPを用いた採用候補者のGitHub・ポートフォリオ自動スクリーニングと面接評価シート生成エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-22-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとDify連携による契約書リスク自動検知・修正案提示および法務一次回答エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 94pt</span><br><a href="../articles/2026-12-22-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを活用したマルチクラウドコスト最適化・異常予算検知アラート自動化システムの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-05-11.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 90pt</span><br><a href="../articles/2026-12-05-10.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n Dify MCP 連携による自律型マルチエージェント業務自動化の極意</a></li></ul>
+  </div>
+</aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

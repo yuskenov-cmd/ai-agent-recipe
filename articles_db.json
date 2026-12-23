@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法",
+    "date": "2026-12-24",
+    "stars": 98,
+    "repo_name": "Difyの知識ベースとn8n・MCPを連携させた社内セキュリティポリシー自動監査および違反検知・アラートエージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
+    "path": "articles/2026-12-24-23.html"
+  },
+  {
+    "title": "n8nとDifyを連携したインサイドセールス向けリアルタイム商談文字起こし＆自動議事録・ネクストアクション抽出エージェントの構築手法",
+    "date": "2026-12-24",
+    "stars": 93,
+    "repo_name": "n8nとDifyを掛け合わせたインサイドセールス向けリアルタイム商談文字起こし＆自動議事録・ネクストアクション抽出エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20Dify",
+    "path": "articles/2026-12-24-22.html"
+  },
+  {
     "title": "n8n・Dify・MCPを統合した社内オンボーディング用カスタムカリキュラム自動生成および進捗追跡エージェントの構築手法",
     "date": "2026-12-23",
     "stars": 88,
@@ -21,14 +37,6 @@
     "stars": 94,
     "repo_name": "n8nとDifyを活用した多言語グローバルECサイトのリアルタイムレビュー感情分析と自動返信エージェントの構築手法",
     "repo_url": "https://github.com/search?q=n8n%20Dify",
-    "path": "articles/2026-12-23-22.html"
-  },
-  {
-    "title": "n8n・Dify・MCPを用いた採用候補者のGitHub・ポートフォリオ自動スクリーニングと面接評価シート生成エージェントの構築手法",
-    "date": "2026-12-23",
-    "stars": 98,
-    "repo_name": "n8n・Dify・MCPを用いた採用候補者のGitHub・ポートフォリオ自動スクリーニングと面接評価シート生成エージェントの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
     "path": "articles/2026-12-23-22.html"
   },
   {

@@ -1,5 +1,21 @@
 [
   {
+    "title": "DifyとMCPを用いた多言語マニュアル自動翻訳および社内Wiki自動同期システムの構築手法",
+    "date": "2026-12-25",
+    "stars": 93,
+    "repo_name": "DifyとMCPを用いた多言語マニュアル自動翻訳および社内Wiki自動同期システムの構築手法",
+    "repo_url": "https://github.com/search?q=MCP%20Dify",
+    "path": "articles/2026-12-25-23.html"
+  },
+  {
+    "title": "n8nとDifyを連携した競合他社の市場調査・自動トレンドレポート生成AIエージェントの構築手法",
+    "date": "2026-12-25",
+    "stars": 81,
+    "repo_name": "n8nとDifyを活用した競合他社の市場調査・自動トレンドレポート生成AIエージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20Dify",
+    "path": "articles/2026-12-25-22.html"
+  },
+  {
     "title": "n8nとDifyの連携によるレジュメ自動スコアリングおよび個別面接質問生成エージェント構築手法",
     "date": "2026-12-24",
     "stars": 98,
@@ -10,7 +26,7 @@
   {
     "title": "DifyとMCPを活用した契約書リスク条項の自動スクリーニングおよび修正策提示エージェントの構築手法",
     "date": "2026-12-24",
-    "stars": 98,
+    "stars": 84,
     "repo_name": "DifyとMCPを活用した契約書リスク条項の自動スクリーニングおよび修正策提示エージェントの構築手法",
     "repo_url": "https://github.com/search?q=MCP%20Dify",
     "path": "articles/2026-12-24-22.html"
@@ -22,22 +38,6 @@
     "repo_name": "Difyの知識ベースとn8n・MCPを連携させた社内セキュリティポリシー自動監査および違反検知・アラートエージェントの構築手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
     "path": "articles/2026-12-24-23.html"
-  },
-  {
-    "title": "n8nとDifyを連携したインサイドセールス向けリアルタイム商談文字起こし＆自動議事録・ネクストアクション抽出エージェントの構築手法",
-    "date": "2026-12-24",
-    "stars": 93,
-    "repo_name": "n8nとDifyを掛け合わせたインサイドセールス向けリアルタイム商談文字起こし＆自動議事録・ネクストアクション抽出エージェントの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20Dify",
-    "path": "articles/2026-12-24-22.html"
-  },
-  {
-    "title": "DifyとMCPを活用した社内ナレッジベースからの属人化解消型マニュアル自動生成およびFAQチャットボット構築手法",
-    "date": "2026-12-23",
-    "stars": 98,
-    "repo_name": "DifyとMCPを連携させた社内ナレッジベースからの属人化解消型マニュアル自動生成およびFAQチャットボット構築手法",
-    "repo_url": "https://github.com/search?q=MCP%20Dify",
-    "path": "articles/2026-12-23-23.html"
   },
   {
     "title": "n8nとMCPを活用したマルチクラウドコスト最適化・異常予算検知アラート自動化システムの構築手法",

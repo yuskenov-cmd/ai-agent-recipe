@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとDifyの連携によるレジュメ自動スコアリングおよび個別面接質問生成エージェント構築手法",
+    "date": "2026-12-24",
+    "stars": 98,
+    "repo_name": "n8nとDifyの連携による採用応募者のレジュメ自動スコアリングおよび個別に最適化した面接質問生成エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20Dify",
+    "path": "articles/2026-12-24-23.html"
+  },
+  {
+    "title": "DifyとMCPを活用した契約書リスク条項の自動スクリーニングおよび修正策提示エージェントの構築手法",
+    "date": "2026-12-24",
+    "stars": 98,
+    "repo_name": "DifyとMCPを活用した契約書リスク条項の自動スクリーニングおよび修正策提示エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=MCP%20Dify",
+    "path": "articles/2026-12-24-22.html"
+  },
+  {
     "title": "n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法",
     "date": "2026-12-24",
     "stars": 98,
@@ -16,28 +32,12 @@
     "path": "articles/2026-12-24-22.html"
   },
   {
-    "title": "n8n・Dify・MCPを統合した社内オンボーディング用カスタムカリキュラム自動生成および進捗追跡エージェントの構築手法",
-    "date": "2026-12-23",
-    "stars": 88,
-    "repo_name": "n8n・Dify・MCPを統合した社内オンボーディング用カスタムカリキュラム自動生成および進捗追跡エージェントの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
-    "path": "articles/2026-12-23-22.html"
-  },
-  {
     "title": "DifyとMCPを活用した社内ナレッジベースからの属人化解消型マニュアル自動生成およびFAQチャットボット構築手法",
     "date": "2026-12-23",
     "stars": 98,
     "repo_name": "DifyとMCPを連携させた社内ナレッジベースからの属人化解消型マニュアル自動生成およびFAQチャットボット構築手法",
     "repo_url": "https://github.com/search?q=MCP%20Dify",
     "path": "articles/2026-12-23-23.html"
-  },
-  {
-    "title": "n8nとDifyを活用した多言語グローバルECサイトのリアルタイムレビュー感情分析と自動返信エージェントの構築手法",
-    "date": "2026-12-23",
-    "stars": 94,
-    "repo_name": "n8nとDifyを活用した多言語グローバルECサイトのリアルタイムレビュー感情分析と自動返信エージェントの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20Dify",
-    "path": "articles/2026-12-23-22.html"
   },
   {
     "title": "n8nとMCPを活用したマルチクラウドコスト最適化・異常予算検知アラート自動化システムの構築手法",

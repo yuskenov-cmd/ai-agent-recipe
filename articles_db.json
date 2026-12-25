@@ -1,5 +1,13 @@
 [
   {
+    "title": "Difyとn8n連携によるSaaSユーザーの解約予兆検知とカスタマーサクセスアプローチ自動化ワークフローの構築手法",
+    "date": "2026-12-26",
+    "stars": 98,
+    "repo_name": "Difyとn8n連携によるSaaSユーザーの解約予兆検知とカスタマーサクセスアプローチ自動化ワークフローの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20Dify",
+    "path": "articles/2026-12-26-22.html"
+  },
+  {
     "title": "n8nとMCP連携による新入社員のSaaSアカウント一括発行と社内オンボーディング自動化エージェントの構築手法",
     "date": "2026-12-25",
     "stars": 93,
@@ -16,14 +24,6 @@
     "path": "articles/2026-12-25-22.html"
   },
   {
-    "title": "DifyとMCPを用いた多言語マニュアル自動翻訳および社内Wiki自動同期システムの構築手法",
-    "date": "2026-12-25",
-    "stars": 93,
-    "repo_name": "DifyとMCPを用いた多言語マニュアル自動翻訳および社内Wiki自動同期システムの構築手法",
-    "repo_url": "https://github.com/search?q=MCP%20Dify",
-    "path": "articles/2026-12-25-23.html"
-  },
-  {
     "title": "n8nとDifyを連携した競合他社の市場調査・自動トレンドレポート生成AIエージェントの構築手法",
     "date": "2026-12-25",
     "stars": 81,
@@ -38,14 +38,6 @@
     "repo_name": "Difyの知識ベースとn8n・MCPを連携させた社内セキュリティポリシー自動監査および違反検知・アラートエージェントの構築手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP%20Dify",
     "path": "articles/2026-12-24-23.html"
-  },
-  {
-    "title": "n8nとMCPを活用したマルチクラウドコスト最適化・異常予算検知アラート自動化システムの構築手法",
-    "date": "2026-12-22",
-    "stars": 94,
-    "repo_name": "n8nとMCPを活用したマルチクラウドコスト最適化・異常予算検知アラート自動化システムの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-22-22.html"
   },
   {
     "title": "Difyのマルチモーダル機能を活用した紙の請求書・領収書自動読取とERP登録ワークフローの構築手法",

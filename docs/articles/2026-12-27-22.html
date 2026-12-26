@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Difyとn8n連携による応募者履歴書の自動スクリーニングと適性面接質問生成ワークフローの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="Difyとn8n連携による応募者履歴書の自動スクリーニングと適性面接質問生成ワークフローの構築手法"><meta property="og:description" content="Difyとn8n連携による応募者履歴書の自動スクリーニングと適性面接質問生成ワークフローの構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-27-22.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Difyとn8n連携による応募者履歴書の自動スクリーニングと適性面接質問生成ワークフローの構築手法", "datePublished": "2026-12-27", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-27-22.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-27 | 🔥 実践度: 98pt</div><h1>Difyとn8n連携による応募者履歴書の自動スクリーニングと適性面接質問生成ワークフローの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20Dify" target="_blank" rel="noopener">Difyとn8n連携による応募者履歴書の自動スクリーニングと適性面接質問生成ワークフローの構築手法</a></div><h2>① 解決できる課題</h2>
+<p>採用業務において、採用担当者が抱える大きな課題の一つが「応募者履歴書・職務経歴書の確認とスクリーニング作業に伴う膨大な時間コスト」です。数十〜数百通におよぶ応募書類を手作業で確認し、自社の求めるスキル要件と照合して評価を行う作業は、採用担当者の業務を圧迫するだけでなく、評価基準のブレや確認漏れの原因となります。</p>
+<p>また、スクリーニング後に「応募者の経歴に合わせた個別の面接質問案を作成する」作業も、面接官のスキルに依存しやすく標準化が困難です。</p>
+<p>Difyとn8nを組み合わせた自動化ワークフローを導入することで、以下の課題を解決できます。</p>
+<ul>
+<li><strong>書類スクリーニングの自動化と標準化:</strong> 応募者が提出したPDF形式の履歴書から自動でテキストを抽出し、DifyのLLMワークフローを通じて求める人物像や必須スキルとのマッチ度を即座にスコアリングします。</li>
+<li><strong>個別化された面接質問の自動生成:</strong> 単なる合否判定だけでなく、応募者の経歴の強み・弱み・懸念点を分析し、一次面接で深掘りすべき具体的な「適性面接質問リスト」を自動生成します。</li>
+<li><strong>採用業務オペレーションの無人化:</strong> ファイルの格納（Google Drive）、解析、データベースへの評価記録（Notion）、担当者への通知（Slack）までをn8nで一気通貫で自動化し、採用担当者の一次確認コストを90%以上削減します。</li>
+</ul>
+
+<h2>② 技術的な仕組み</h2>
+<p>本ワークフローは、オーケストレーションツールである<strong>n8n</strong>がファイル監視や外部システム連携（Google Drive, Notion, Slack）を担当し、AIエンジンである<strong>Dify</strong>が書類の構造化解析・マッチ度判定・質問生成を担当する形で役割を分離して構築します。</p>
+
+<div class="mermaid">
+graph TD
+    A[応募者: 履歴書提出 Google Drive/Form] -->|ファイル追加検知| B(n8n ワークフロー)
+    B -->|PDFファイル取得・テキスト抽出| C[n8n: HTTP Request Node]
+    C -->|APIリクエスト JSONデータ| D[Dify Workflow API]
+    D -->|LLM解析: スキル抽出 & 要件照合| E[Dify: Prompt Node]
+    E -->|強み・懸念点分析 & 質問生成| D
+    D -->|スコア & 面接質問リスト返却| C
+    C -->|データ整形| B
+    B -->|スクリーニング結果・質問追加| F[(Notion 採用管理DB)]
+    B -->|判定通知 & 質問案共有| G[Slack 採用チャンネル]
+</div>
+
+<p>処理の流れは以下の通りです。</p>
+<ol>
+<li><strong>トリガーとデータ取得:</strong> Google Driveの指定フォルダに応募者のPDF履歴書がアップロードされると、n8nのトリガーノードが検知し、ファイルを取得します。</li>
+<li><strong>テキスト抽出とAPI連携:</strong> n8n内でPDFバイナリからテキストデータを抽出し、DifyのWorkflow APIに対してJSON形式でデータ（応募者テキスト＋募集要件）を送信します。</li>
+<li><strong>Difyによる評価・生成:</strong> Dify側で定義したAIワークフローが走り、応募者の経歴要約、スキルマッチ度スコア（100点満点）、強みと懸念点、および一次面接用質問案（3〜5件）を構造化JSONとして返却します。</li>
+<li><strong>データ保存と通知:</strong> n8nがDifyからのレスポンスを受け取り、Notionデータベースへ応募者情報とスクリーニング結果・質問案を自動保存した上で、Slackに要約とリンクを通知します。</li>
+</ol>
+
+<h2>③ 具体的な導入手順</h2>
+
+<h3>1. Docker環境の準備 (n8n & Dify)</h3>
+<p>ローカル環境またはVPS上で、n8nとDifyを動作させるための<code>docker-compose.yml</code>の例です。既にクラウド版のDify/n8nを利用している場合は本手順をスキップできます。</p>
+
+<pre><code>version: '3.8'
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n_app
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - NODE_ENV=production
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
+</code></pre>
+
+<p>以下のコマンドを実行してn8nを起動します。</p>
+
+<pre><code>docker-compose up -d
+</code></pre>
+
+<h3>2. Difyでのワークフロー作成とAPI設定</h3>
+<p>Difyの管理画面にて「最初から作成」から「ワークフロー」を選択し、以下のステップを設定します。</p>
+<ul>
+<li><strong>開始ノード（Input Variables）:</strong> <code>resume_text</code> (String), <code>job_description</code> (String)</li>
+<li><strong>LLMノード（スクリーニングプロンプト）:</strong> 以下のプロンプトを設定し、出力フォーマットをJSON形式に指定します。</li>
+</ul>
+
+<pre><code>あなたは優秀なテクニカル採用人事エキスパートです。
+提供された「応募者の履歴書テキスト」と「募集要件」を比較分析し、JSON形式で結果を出力してください。
+
+【募集要件】
+{{#sys.job_description#}}
+
+【応募者履歴書テキスト】
+{{#sys.resume_text#}}
+
+【出力JSONフォーマット】
+{
+  "score": 00~100の数値,
+  "summary": "職歴の簡潔な要約",
+  "strengths": ["強み1", "強み2"],
+  "concerns": ["懸念点1", "懸念点2"],
+  "interview_questions": [
+    "面接質問案1（懸念点や深掘りすべき実績に基づく）",
+    "面接質問案2",
+    "面接質問案3"
+  ]
+}
+</code></pre>
+
+<p>ワークフローを公開し、「APIアクセス」からAPIキー（<code>app-xxxxxxxxxxxx</code>）を発行しておきます。</p>
+
+<h3>3. n8n ワークフローの構築</h3>
+<p>n8n上でDify APIを呼び出す「HTTP Request」ノードの設定とパラメータです。</p>
+
+<h4>n8n HTTP Request ノード設定例 (JSON)</h4>
+<pre><code>{
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dify.ai/v1/workflows/run",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"inputs\": {\n    \"resume_text\": \"{{ $json.extracted_text }}\",\n    \"job_description\": \"Webエンジニア：Python, TypeScript, AWSの実務経験3年以上\"\n  },\n  \"response_mode\": \"blocking\",\n  \"user\": \"n8n-automation\"\n}"
+      },
+      "id": "dify-api-node",
+      "name": "Dify Screening API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        450,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dify_api_token",
+          "name": "Dify Bearer Token"
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+
+<p><code>Header Auth</code> には <code>Authorization: Bearer YOUR_DIFY_API_KEY</code> を設定します。</p>
+
+<h3>4. NotionおよびSlack連携の設定</h3>
+<p>Difyノードの後にn8nの「Notionノード」と「Slackノード」を追加します。</p>
+<ul>
+<li><strong>Notionノード:</strong> データベースに「氏名」「適合スコア」「要約」「面接質問案」をプロパティとしてマップして書き込みます。</li>
+<li><strong>Slackノード:</strong> 採用チームのチャンネルへ、自動スクリーニング結果を以下のように通知します。</li>
+</ul>
+
+<pre><code>📄 【新規応募者スクリーニング完了】
+・氏名: {{ $json.body.data.outputs.applicant_name }}
+・適合スコア: {{ $json.body.data.outputs.score }} / 100 点
+・要約: {{ $json.body.data.outputs.summary }}
+
+❓ 推奨面接質問:
+- {{ $json.body.data.outputs.interview_questions[0] }}
+- {{ $json.body.data.outputs.interview_questions[1] }}
+
+詳細および履歴書はNotionを確認してください。
+</code></pre>
+
+<h2>④ まとめ</h2>
+<p>Difyとn8nを連携させることで、従来の機械的なキーワードマッチングとは一線を画す、高度で柔軟な自動スクリーニング環境を構築できます。</p>
+<p>n8nによるシステム間のシームレスなデータ連携と、Difyによる高度なLLMプロンプト管理を組み合わせることで、応募書類受領から面接質問の作成、Notionへの集約・Slack通知までを数秒で完結させることが可能となります。採用担当者は単純な書類確認作業から解放され、応募者との対話や面接にリソースを集中できるようになります。</p>
+
+<h2>📚 出典・参考情報</h2>
+<blockquote>
+Difyとn8nの連携によるAPIワークフロー構築、および外部サービス（Notion, Slack等）との自動化統合に関するGitHub上の関連プロジェクトおよびドキュメント検索結果。
+</blockquote>
+<p><a href="https://github.com/search?q=n8n%20Dify" target="_blank" rel="noopener">Difyとn8n連携による応募者履歴書の自動スクリーニングと適性面接質問生成ワークフローの構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-26-22.html" style="color:#58a6ff;text-decoration:none;">Difyとn8n連携によるSaaSユーザーの解約予兆検知とカスタマーサクセスアプローチ自動化ワークフローの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-24-23.html" style="color:#58a6ff;text-decoration:none;">n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-05-11.html" style="color:#58a6ff;text-decoration:none;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
+    <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
+    <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
+    <p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p>
+    <p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p>
+    <a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a>
+    <a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a>
+  </div>
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
+    <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-26-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCPを活用したRFP自動解析およびナレッジ連携提案書作成エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-26-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8n連携によるSaaSユーザーの解約予兆検知とカスタマーサクセスアプローチ自動化ワークフローの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-26-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCP連携による勤怠異常値の自動検知と労務アラート・面談調整ワークフローの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 91pt</span><br><a href="../articles/2026-12-24-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li></ul>
+  </div>
+</aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCPを活用した契約書自動リスク判定および法改正影響度の差分抽出エージェントの開発手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="n8nとMCPを活用した契約書自動リスク判定および法改正影響度の差分抽出エージェントの開発手法"><meta property="og:description" content="n8nとMCPを活用した契約書自動リスク判定および法改正影響度の差分抽出エージェントの開発手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-27-23.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "n8nとMCPを活用した契約書自動リスク判定および法改正影響度の差分抽出エージェントの開発手法", "datePublished": "2026-12-27", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-27-23.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-27 | 🔥 実践度: 98pt</div><h1>n8nとMCPを活用した契約書自動リスク判定および法改正影響度の差分抽出エージェントの開発手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用した契約書自動リスク判定および法改正影響度の差分抽出エージェントの開発手法</a></div><h2>① 解決できる課題</h2>
+<p>契約書チェックや法改正への適合性確認は、法務担当者やDX推進者にとって大きな負担となっています。特に以下のような課題を抱える企業や個人事業主に効果を発揮します。</p>
+<ul>
+  <li><strong>手動チェックのコスト高</strong>: 大量の秘密保持契約書（NDA）や業務委託契約書におけるリスク条項の目視確認に時間がかかる。</li>
+  <li><strong>法改正対応の遅れ</strong>: 個人情報保護法やフリーランス新法など、頻繁な法改正に伴う既存契約モデルとの差分抽出や影響度調査が追いつかない。</li>
+  <li><strong>ナレッジの属人化</strong>: 社内法務ガイドラインと照らし合わせたリスク判定基準が統一されておらず、見落としが発生する。</li>
+  <li><strong>高額なSaaS導入のハードル</strong>: 外部の専門リーガルテックSaaSは月額費用が高く、少人数チームやDX初期段階では導入しづらい。</li>
+</ul>
+<p>本手法では、オープンソースのワークフロー自動化ツールである<strong>n8n</strong>と、LLMに外部データソースやツールアクセスを提供するオープン規格<strong>MCP (Model Context Protocol)</strong>を組み合わせます。これにより、PCや自社VPS上で低コストかつ高精度な契約書リスク自動判定および差分抽出エージェントを構築できます。</p>
+
+<h2>② 技術的な仕組み</h2>
+<p>システム全体は、n8nによるイベント制御と、MCPを通じたLLMのエージェント処理で構成されます。Google Driveへのファイル格納をトリガーとし、MCP経由で社内規定DB（Notion等）と最新の法改正ナレッジを取得したLLMが契約書を解析。結果をNotionへ記録し、高リスク案件のみSlackに即時通知します。</p>
+
+<div class="mermaid">
+graph TD
+    A[Google Drive: 契約書PDF追加] --> B[n8n: ファイル検知トリガー]
+    B --> C[n8n: PDFテキスト抽出処理]
+    C --> D[n8n: AI Agent Node]
+    D <-->|MCP Protocol| E[MCP Server: 社内規定 & 法改正DB]
+    D --> F[LLM: リスク判定 & 差分抽出]
+    F --> G[n8n: Notion DBへ解析結果を自動保存]
+    F --> H[n8n: 高リスク条項がある場合 Slackへ通知]
+</div>
+
+<h3>主要コンポーネントの役割</h3>
+<ul>
+  <li><strong>n8n</strong>: パイプライン全体のトリガー監視、テキスト抽出、Notion/Slack連携などのオーケストレーションを担います。</li>
+  <li><strong>MCP (Model Context Protocol) サーバー</strong>: 社内の契約書ガイドラインや法改正差分データベースへのアクセス口を提供し、LLMが必要な情報のみを正確に取得できるようにします。</li>
+  <li><strong>LLM Agent (Claude 3.5 Sonnet / GPT-4o)</strong>: 契約書本文とMCPから取得した背景情報を照合し、条項ごとの危険度（High / Medium / Low）と修正案を自動生成します。</li>
+</ul>
+
+<h2>③ 具体的な導入手順</h2>
+
+<h3>1. Docker Compose環境の構築</h3>
+<p>ローカルPCまたはVPS上にn8n環境を起動します。以下の<code>docker-compose.yml</code>を準備します。</p>
+
+<pre><code>version: '3.8'
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n-mcp-agent
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - NODE_ENV=production
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=Asia/Tokyo
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./files:/files
+
+volumes:
+  n8n_data:
+</code></pre>
+
+<p>ターミナルで以下のコマンドを実行し、コンテナを起動します。</p>
+<pre><code>docker-compose up -d</code></pre>
+
+<h3>2. n8n ワークフロー設定（JSON定義）</h3>
+<p>n8nのWeb UI（<code>http://localhost:5678</code>）を開き、「Import from File / JSON」から以下の設定を取り込みます。Google DriveトリガーからPDF解析、LLMによるリスク分析、Slack通知までの流れを設定しています。</p>
+
+<pre><code>{
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "folder",
+        "folderId": "YOUR_GOOGLE_DRIVE_FOLDER_ID",
+        "event": "fileCreated"
+      },
+      "id": "node-1",
+      "name": "Google Drive Trigger",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "text"
+      },
+      "id": "node-2",
+      "name": "Extract Text from PDF",
+      "type": "n8n-nodes-base.readBinaryFiles",
+      "typeVersion": 1,
+      "position": [
+        450,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "messages": {
+          "values": [
+            {
+              "content": "=以下の契約書テキストを分析し、法改正影響度および社内基準との乖離リスクを抽出してください。\n\n【契約書本文】\n{{ $json.text }}\n\n【判定基準】\n1. 総合リスクレベル (High/Medium/Low)\n2. 法改正による影響を受ける条項と修正案\n3. 不利な賠償規定や解除条件の抽出",
+              "role": "user"
+            }
+          ]
+        }
+      },
+      "id": "node-3",
+      "name": "OpenAI / MCP LLM Risk Assessor",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1,
+      "position": [
+        650,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "channel": "#legal-risk-alert",
+        "text": "=【契約書自動判定結果】\n対象ファイル: {{ $node[\"Google Drive Trigger\"].json[\"name\"] }}\n分析レポート:\n{{ $json.message.content }}"
+      },
+      "id": "node-4",
+      "name": "Slack Notification",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [
+        850,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Text from PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text from PDF": {
+      "main": [
+        [
+          {
+            "node": "OpenAI / MCP LLM Risk Assessor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI / MCP LLM Risk Assessor": {
+      "main": [
+        [
+          {
+            "node": "Slack Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}</code></pre>
+
+<h3>3. MCPを活用した社内法務ナレッジの接続</h3>
+<p>n8n上のAI Agentノードに対してMCP Client連携を追加し、ローカルやNotion上に用意した「最新の法改正要約データ」や「社内標準契約書モデル」をMCPツールとして参照可能にします。これにより、LLMのハルシネーションを防ぎつつ、自社特有のリスク判定ロジックを正確に適用させることができます。</p>
+
+<h2>④ まとめ</h2>
+<p>n8nとMCPを組み合わせた契約書自動判定エージェントを構築することで、高額なリーガルテックツールを導入することなく、自社環境（Docker）上で安全かつ高度な法務DXを実現できます。</p>
+<p>Google Driveへのファイル保管からNotionのデータベース蓄積、Slackでの即時リマインドまでの一連のフローを完全自動化できるため、法務チェックにかかる工数を大幅に削減可能です。まずは頻度の高い標準契約書の自動リスクチェックから運用を開始することをおすすめします。</p>
+
+<h2>📚 出典・参考情報</h2>
+<blockquote>
+n8nとMCPを活用した契約書自動リスク判定および法改正影響度の差分抽出エージェントの開発手法
+</blockquote>
+<p><a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用した契約書自動リスク判定および法改正影響度の差分抽出エージェントの開発手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-26-23.html" style="color:#58a6ff;text-decoration:none;">n8nとMCP連携による勤怠異常値の自動検知と労務アラート・面談調整ワークフローの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-24-23.html" style="color:#58a6ff;text-decoration:none;">n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-36.html" style="color:#58a6ff;text-decoration:none;">n8n MCP 予兆保全 スマートファクトリー 生産ライン 自動化 開発手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
+    <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
+    <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
+    <p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p>
+    <p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p>
+    <a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a>
+    <a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a>
+  </div>
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
+    <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-26-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCPを活用したRFP自動解析およびナレッジ連携提案書作成エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-26-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8n連携によるSaaSユーザーの解約予兆検知とカスタマーサクセスアプローチ自動化ワークフローの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-26-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCP連携による勤怠異常値の自動検知と労務アラート・面談調整ワークフローの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 91pt</span><br><a href="../articles/2026-12-24-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li></ul>
+  </div>
+</aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

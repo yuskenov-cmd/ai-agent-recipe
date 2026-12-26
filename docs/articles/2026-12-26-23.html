@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCP連携による勤怠異常値の自動検知と労務アラート・面談調整ワークフローの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="n8nとMCP連携による勤怠異常値の自動検知と労務アラート・面談調整ワークフローの構築手法"><meta property="og:description" content="n8nとMCP連携による勤怠異常値の自動検知と労務アラート・面談調整ワークフローの構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-26-23.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "n8nとMCP連携による勤怠異常値の自動検知と労務アラート・面談調整ワークフローの構築手法", "datePublished": "2026-12-26", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2026-12-26-23.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2026-12-26 | 🔥 実践度: 98pt</div><h1>n8nとMCP連携による勤怠異常値の自動検知と労務アラート・面談調整ワークフローの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCP連携による勤怠異常値の自動検知と労務アラート・面談調整ワークフローの構築手法</a></div><h2>① 解決できる課題</h2>
+<p>労働時間の適正管理や従業員のメンタルヘルスケアにおいて、勤怠データの異常値（過大残業、深夜労働の常態化、連続勤務など）を迅速に検知し、早期に対応することは労務管理上の最優先課題です。しかし、多くの企業では以下のような運用課題を抱えています。</p>
+<ul>
+<li><strong>手動チェックの限界と見落とし：</strong>毎月の締め日にCSVを出力してエクセルで確認するため、月途中の危険水域（例：月中での残業40時間超過）を見落とす。</li>
+<li><strong>労務担当者の調整工数肥大化：</strong>異常値を検知した後の本人へのヒアリング通知、Slackでの連絡、Google Calendarを使った面談日程の調整作業が手動で行われており、業務を圧迫している。</li>
+<li><strong>ルール適用の揺らぎ：</strong>部署や担当者によってアラートを出す基準や面談設定の判断がばらつき、コンプライアンス上のリスクとなる。</li>
+</ul>
+<p>オープンソースのワークフロー自動化ツールである<strong>n8n</strong>と、Anthropicが提唱する標準規格<strong>MCP（Model Context Protocol）</strong>を連携させることで、勤怠データの自動取得からAIによる柔軟なコンテキスト判断、Slackでの労務アラート通知、面談スケジュールの自動設定までを完全に自動化できます。</p>
+
+<h2>② 技術的な仕組み</h2>
+<p>本システムは、n8nの定期実行ノード（Schedule Trigger）をトリガーとし、MCPサーバー経由でデータ取得・AI分析・ツール実行を行うアーキテクチャで構成されます。MCPを活用することで、LLMノードに対して「勤怠データベースの参照」「労務ルールの照合」「Google Calendarの空き枠検索」などの権限をツールとして安全かつ標準化された手法で提供できます。</p>
+
+<div class="mermaid">
+graph TD
+    A[n8n: Cron Trigger] --> B[勤怠データ取得ノード Google Sheets/DB]
+    B --> C[n8n AI Agent Node]
+    C <--> D[MCP Server: 労務基準 & カレンダーツール]
+    C --> E{異常値判定}
+    E -- 異常検知あり --> F[Slack: 労務アラート通知]
+    F --> G[Google Calendar: 面談自動セット]
+    E -- 異常なし --> H[ログ記録・終了]
+</div>
+
+<p>データフローの詳細は以下の通りです。</p>
+<ul>
+<li><strong>1. データ収集:</strong> n8nが定期的に勤怠システム（またはGoogle Sheets/DB）から直近の勤務記録を取得します。</li>
+<li><strong>2. MCPツール呼び出し:</strong> n8n内のAI AgentノードがMCPサーバーに接続し、社内労務規程（36協定の上限値や深夜残業定義）およびGoogle Calendar操作ツールを取得します。</li>
+<li><strong>3. 異常判定とアクション生成:</strong> AI Agentが勤務実績と労務ルールを照合し、危険水域に達している従業員を特定します。同時に、人事担当者と対象従業員の空き時間を検索します。</li>
+<li><strong>4. 通知と面談予約:</strong> Slackの特定チャンネルおよび本人宛にアラートを送信し、検出された空き枠に基づき面談のGoogle Calendar予定を自動生成します。</li>
+</ul>
+
+<h2>③ 具体的な導入手順</h2>
+<p>Docker環境（PCまたはVPS上）でn8nおよびMCP連携環境を構築し、ワークフローをセットアップする手順です。</p>
+
+<h3>1. docker-compose.yml の作成</h3>
+<p>n8nをセルフホストで起動するための構成ファイルを準備します。環境変数によりコミュニティノードやカスタムMCPノードの実行を許可します。</p>
+
+<pre><code>version: '3.8'
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n_mcp_attendance
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - NODE_ENV=production
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
+</code></pre>
+
+<p>以下のコマンドを実行してコンテナを起動します。</p>
+<pre><code>docker-compose up -d</code></pre>
+
+<h3>2. n8nにおけるMCPサーバー接続設定</h3>
+<p>n8nの「AI Agent」ノードにMCPツールを設定します。以下は、勤怠データの判定ルールとカレンダー検索ツールを登録するJSONパラメータ例です。</p>
+
+<pre><code>{
+  "name": "Attendance_Labor_MCP_Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "ruleSet": "36協定準拠: 月間残業時間45時間超過、または直近3日間の連続深夜勤務（22時以降）を検知対象とする。"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolMcp",
+      "typeVersion": 1,
+      "position": [
+        460,
+        300
+      ],
+      "id": "mcp-labor-rule-tool"
+    }
+  ]
+}
+</code></pre>
+
+<h3>3. Slack通知メッセージの設定</h3>
+<p>異常値を検知した際、n8nのSlackノードで送信するブロックキットのJSON設定例です。労務担当者が一目で状況を把握できるように装飾します。</p>
+
+<pre><code>{
+  "channel": "#労務アラート通知",
+  "text": "【労務注意】勤怠異常値を検知しました",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "🚨 勤怠異常値アラート・面談調整完了"
+      }
+    },
+    {
+      "type": "section",
+      "fields": [
+        {
+          "type": "mrkdwn",
+          "text": "*対象者:* 山田 太郎 氏"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*検知理由:* 当月残業時間 48時間突破"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "労務面談のスケジューリングを完了しました。\n*日時:* 2025-04-15 14:00 - 14:30\n*カレンダーURL:* Google Meet リンク発行済"
+      }
+    }
+  ]
+}
+</code></pre>
+
+<h2>④ まとめ</h2>
+<p>n8nとMCPの連携による自動化ワークフローを導入することで、以下のメリットが実現します。</p>
+<ul>
+<li>勤怠異常のリアルタイム自動検知により、過重労働やコンプライアンス違反を未然に防止。</li>
+<li>LLMとMCPによる自律的なカレンダー検索と面談予約により、労務担当者の調整コストをゼロ化。</li>
+<li>セルフホスト可能なDocker環境とn8nを採用することで、高いデータプライバシーを維持したまま実用的なDXを実現。</li>
+</ul>
+
+<h2>📚 出典・参考情報</h2>
+<blockquote>
+n8nとMCP（Model Context Protocol）の連携技術に関するGitHub上の検索結果およびオープンソースプロジェクトの集約ページです。n8nからMCPサーバーを呼出し、AIエージェントに外部ツールやデータベースアクセス権限を安全に付与するワークフロー構築手法が公開されています。
+</blockquote>
+<a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCP連携による勤怠異常値の自動検知と労務アラート・面談調整ワークフローの構築手法</a><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-25-23.html" style="color:#58a6ff;text-decoration:none;">n8nとMCP連携による新入社員のSaaSアカウント一括発行と社内オンボーディング自動化エージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-24-23.html" style="color:#58a6ff;text-decoration:none;">n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-36.html" style="color:#58a6ff;text-decoration:none;">n8n MCP 予兆保全 スマートファクトリー 生産ライン 自動化 開発手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
+    <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
+    <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
+    <p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p>
+    <p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p>
+    <a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a>
+    <a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a>
+  </div>
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
+    <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-26-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">Difyとn8n連携によるSaaSユーザーの解約予兆検知とカスタマーサクセスアプローチ自動化ワークフローの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 94pt</span><br><a href="../articles/2026-12-25-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCPを活用した契約書リスク条項の自動検出および法務レビュー自動化ワークフローの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 91pt</span><br><a href="../articles/2026-12-24-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 93pt</span><br><a href="../articles/2026-12-25-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCP連携による新入社員のSaaSアカウント一括発行と社内オンボーディング自動化エージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li></ul>
+  </div>
+</aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

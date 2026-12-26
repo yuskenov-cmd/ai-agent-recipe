@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCP連携による勤怠異常値の自動検知と労務アラート・面談調整ワークフローの構築手法",
+    "date": "2026-12-26",
+    "stars": 98,
+    "repo_name": "n8nとMCP連携による勤怠異常値の自動検知と労務アラート・面談調整ワークフローの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-26-23.html"
+  },
+  {
+    "title": "DifyとMCPを活用したRFP自動解析およびナレッジ連携提案書作成エージェントの構築手法",
+    "date": "2026-12-26",
+    "stars": 98,
+    "repo_name": "DifyとMCPを活用したRFP（提案依頼書）自動解析およびナレッジ連携提案書作成エージェントの構築手法",
+    "repo_url": "https://github.com/search?q=MCP%20Dify",
+    "path": "articles/2026-12-26-22.html"
+  },
+  {
     "title": "Difyとn8n連携によるSaaSユーザーの解約予兆検知とカスタマーサクセスアプローチ自動化ワークフローの構築手法",
     "date": "2026-12-26",
     "stars": 98,
@@ -21,14 +37,6 @@
     "stars": 94,
     "repo_name": "DifyとMCPを活用した契約書リスク条項の自動検出および法務レビュー自動化ワークフローの構築手法",
     "repo_url": "https://github.com/search?q=MCP%20Dify",
-    "path": "articles/2026-12-25-22.html"
-  },
-  {
-    "title": "n8nとDifyを連携した競合他社の市場調査・自動トレンドレポート生成AIエージェントの構築手法",
-    "date": "2026-12-25",
-    "stars": 81,
-    "repo_name": "n8nとDifyを活用した競合他社の市場調査・自動トレンドレポート生成AIエージェントの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20Dify",
     "path": "articles/2026-12-25-22.html"
   },
   {

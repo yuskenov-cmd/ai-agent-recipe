@@ -1,5 +1,13 @@
 [
   {
+    "title": "n8nとMCPを活用した競合Webサイト・価格動向の自動クロールとマーケティングレポート生成基盤の開発手法",
+    "date": "2026-12-28",
+    "stars": 98,
+    "repo_name": "n8nとMCPを活用した競合Webサイト・価格動向の自動クロールとマーケティングレポート生成基盤の開発手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-28-22.html"
+  },
+  {
     "title": "Difyのナレッジベースとn8n連携による社内オンボーディング用Q&Aおよび進捗管理自動化ワークフローの構築手法",
     "date": "2026-12-27",
     "stars": 92,
@@ -8,28 +16,12 @@
     "path": "articles/2026-12-27-23.html"
   },
   {
-    "title": "Difyとn8nを連携した多言語グローバルサポート向け自動翻訳・ニュアンス最適化CSエージェントの構築手法",
-    "date": "2026-12-27",
-    "stars": 98,
-    "repo_name": "Difyとn8n連携による多言語グローバルサポートの自動翻訳・ニュアンス最適化CSエージェントの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20Dify",
-    "path": "articles/2026-12-27-22.html"
-  },
-  {
     "title": "n8nとMCPを活用した契約書自動リスク判定および法改正影響度の差分抽出エージェントの開発手法",
     "date": "2026-12-27",
     "stars": 98,
     "repo_name": "n8nとMCPを活用した契約書自動リスク判定および法改正影響度の差分抽出エージェントの開発手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP",
     "path": "articles/2026-12-27-23.html"
-  },
-  {
-    "title": "Difyとn8n連携による応募者履歴書の自動スクリーニングと適性面接質問生成ワークフローの構築手法",
-    "date": "2026-12-27",
-    "stars": 98,
-    "repo_name": "Difyとn8n連携による応募者履歴書の自動スクリーニングと適性面接質問生成ワークフローの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20Dify",
-    "path": "articles/2026-12-27-22.html"
   },
   {
     "title": "DifyとMCPを活用したRFP自動解析およびナレッジ連携提案書作成エージェントの構築手法",

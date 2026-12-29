@@ -1,5 +1,13 @@
 [
   {
+    "title": "n8nとDifyによるSNS炎上・ブランドリスクのリアルタイムモニタリングと一次対応自動化エージェント",
+    "date": "2026-12-30",
+    "stars": 93,
+    "repo_name": "n8nとDifyによるSNS炎上・ブランドリスクのリアルタイムモニタリングと一次対応自動化エージェント",
+    "repo_url": "https://github.com/search?q=n8n%20Dify",
+    "path": "articles/2026-12-30-22.html"
+  },
+  {
     "title": "MCPとDifyを活用した社内レガシーDB向け自然言語SQL変換およびリアルタイムBIダッシュボード構築基盤",
     "date": "2026-12-29",
     "stars": 85,
@@ -12,22 +20,6 @@
     "date": "2026-12-29",
     "stars": 93,
     "repo_name": "n8nとDifyを用いた特許出願書類の自動ドラフト作成と先行技術調査エージェントの構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20Dify",
-    "path": "articles/2026-12-29-22.html"
-  },
-  {
-    "title": "DifyとMCPを活用した契約書リスク自動監査システムの構築手法",
-    "date": "2026-12-29",
-    "stars": 92,
-    "repo_name": "DifyのワークフローとMCPを駆使した社内法務チェック・契約書リスク自動監査システムの開発手法",
-    "repo_url": "https://github.com/search?q=MCP%20Dify",
-    "path": "articles/2026-12-29-23.html"
-  },
-  {
-    "title": "n8nとDifyを活用した多言語グローバルECサイトのリアルタイムレビュー感情分析と自動返信エージェントの構築手法",
-    "date": "2026-12-29",
-    "stars": 91,
-    "repo_name": "n8nとDifyを活用した多言語グローバルECサイトのリアルタイムレビュー感情分析と自動返信エージェントの構築手法",
     "repo_url": "https://github.com/search?q=n8n%20Dify",
     "path": "articles/2026-12-29-22.html"
   },

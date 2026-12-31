@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCPで構築する社内Gitリポジトリ横断の技術負債自動検知＆リファクタリング提案エージェント開発手法",
+    "date": "2026-12-31",
+    "stars": 98,
+    "repo_name": "n8nとMCPを連携させた社内Gitリポジトリ横断の技術負債自動検知とリファクタリング提案エージェントの開発手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2026-12-31-22.html"
+  },
+  {
+    "title": "DifyとMCPを活用した多言語カスタマーサポートログの感情分析とプロダクト改善インサイト自動抽出ワークフロー構築ガイド",
+    "date": "2026-12-31",
+    "stars": 98,
+    "repo_name": "DifyとMCPを活用した多言語カスタマーサポートログの感情分析とプロダクト改善インサイト自動抽出ワークフローの構築手法",
+    "repo_url": "https://github.com/search?q=MCP%20Dify",
+    "path": "articles/2026-12-31-21.html"
+  },
+  {
     "title": "n8nとMCPを活用したマルチチャネル広告効果の統合分析と予算自動最適化エージェントの構築手法",
     "date": "2026-12-31",
     "stars": 91,
@@ -24,22 +40,6 @@
     "path": "articles/2026-12-30-22.html"
   },
   {
-    "title": "MCPとDifyを活用した社内レガシーDB向け自然言語SQL変換およびリアルタイムBIダッシュボード構築基盤",
-    "date": "2026-12-29",
-    "stars": 85,
-    "repo_name": "DifyとMCPを駆使した社内レガシーDBの自然言語SQLクエリ変換・リアルタイムBIダッシュボード生成基盤",
-    "repo_url": "https://github.com/search?q=MCP%20Dify",
-    "path": "articles/2026-12-29-23.html"
-  },
-  {
-    "title": "n8nとMCPを活用した競合Webサイト・価格動向の自動クロールとマーケティングレポート生成基盤の開発手法",
-    "date": "2026-12-28",
-    "stars": 87,
-    "repo_name": "n8nとMCPを活用した競合Webサイト・価格動向の自動クロールとマーケティングレポート生成基盤の開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-28-22.html"
-  },
-  {
     "title": "n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法",
     "date": "2026-12-24",
     "stars": 91,
@@ -62,14 +62,6 @@
     "repo_name": "n8nとMCPを活用した自律型スマートファクトリーの生産ライン自動最適化と予兆保全基盤の開発手法",
     "repo_url": "https://github.com202612060331-1",
     "path": "articles/2026-12-06-36.html"
-  },
-  {
-    "title": "n8nとMCPを活用したオムニチャネル顧客問い合わせ分析と自動チケットエスカレーション基盤の開発手法",
-    "date": "2026-12-06",
-    "stars": 84,
-    "repo_name": "n8nとMCPを用いたオムニチャネル顧客問い合わせ分析と自動チケットエスカレーション基盤の開発手法",
-    "repo_url": "https://github.com202612060308-1",
-    "path": "articles/2026-12-06-30.html"
   },
   {
     "title": "n8n MCP オンプレミス パブリッククラウド データ移行 自動化",

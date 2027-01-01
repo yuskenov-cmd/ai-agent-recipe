@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとDify連携による不動産物件情報の自動収集・査定レポート作成と顧客マッチングAIエージェントの構築手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="n8nとDify連携による不動産物件情報の自動収集・査定レポート作成と顧客マッチングAIエージェントの構築手法"><meta property="og:description" content="n8nとDify連携による不動産物件情報の自動収集・査定レポート作成と顧客マッチングAIエージェントの構築手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2027-01-02-21.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "n8nとDify連携による不動産物件情報の自動収集・査定レポート作成と顧客マッチングAIエージェントの構築手法", "datePublished": "2027-01-02", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2027-01-02-21.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2027-01-02 | 🔥 実践度: 91pt</div><h1>n8nとDify連携による不動産物件情報の自動収集・査定レポート作成と顧客マッチングAIエージェントの構築手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20Dify" target="_blank" rel="noopener">n8nとDify連携による不動産物件情報の自動収集・査定レポート作成と顧客マッチングAIエージェントの構築手法</a></div><h2>① 解決できる課題</h2>
+<p>不動産業界における業務の多くは、ポータルサイトからの物件情報手動収集、相場データに基づく査定書の作成、そして顧客の要望（予算やエリアなど）に合わせた物件の目合わせ（マッチング）といった定型・半定型業務に依存しています。これらは多くの時間を要し、担当者のスキルによって提案の質にバラつきが生じる課題がありました。</p>
+<p>本手法を導入することで、n8nによるWebスクレイピングやAPI連携を通じた物件情報の自動収集と、Difyを活用した高度なLLMによる自動査定レポート作成、顧客条件とのマッチング判定をワンストップで自動化できます。これにより、情報の取りこぼしを防ぎ、最速で顧客へ精度の高い提案書を届けることが可能になります。</p>
+
+<h2>② 技術的な仕組み</h2>
+<p>システム全体は、ワークフロー自動化ツールである「n8n」と、LLMアプリケーション開発プラットフォームである「Dify」の連携によって構築されます。n8nがトリガー（定期実行やWebhook）を起点に物件データや顧客データを取得し、DifyのAPIへ送信します。Dify内部では、プロンプトとRAG（Retrieval-Augmented Generation）を活用したAIエージェントが査定とマッチングを実行し、その結果をn8nを経由してSlackやNotionなどの実務ツールに自動出力します。</p>
+<div class="mermaid">
+graph TD
+    A[n8n: 定期実行/Webhook] -->|物件・顧客データ取得| B[Dify API: AIエージェント]
+    B -->|過去相場・RAG参照| C{査定・マッチング判定}
+    C -->|査定レポート・マッチング結果| D[n8n: 出力処理]
+    D -->|Slack通知| E[営業担当者]
+    D -->|Notion保存| F[データベース]
+</div>
+
+<h2>③ 具体的な導入手順</h2>
+<p>ローカル環境やVPS（Ubuntu等）上でDockerとDocker Composeを使用し、n8nとDifyを連携させるための構築手順を解説します。</p>
+<h3>1. Docker Composeによる環境構築</h3>
+<p>作業ディレクトリに移動し、以下の設定ファイルを作成してコンテナを起動します。</p>
+<pre><code>version: '3.8'
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n-realestate
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - WEBHOOK_URL=http://localhost:5678/
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
+  dify_data:
+</code></pre>
+<p>※Dify本体は公式のリポジトリ（dify/docker）からクローンし、docker compose up -dで起動してください。その後、Dify上で「App」を作成し、APIキーを発行します。</p>
+
+<h3>2. n8nワークフローの設定</h3>
+<p>n8nの管理画面（http://localhost:5678/）にアクセスし、以下のノードを配置してワークフローを構成します。</p>
+<ul>
+  <li><strong>Schedule Triggerノード:</strong> 毎日朝9時に自動実行するように設定します。</li>
+  <li><strong>HTTP Requestノード (物件情報取得):</strong> 不動産ポータルや自社DBのAPIへリクエストを送り、JSONデータを取得します。</li>
+  <li><strong>HTTP Requestノード (Dify連携):</strong> 取得した物件データをDifyのWorkflow APIに送信し、査定結果とマッチング判定のテキストを受け取ります。</li>
+  <li><strong>Slackノード:</strong> 生成された査定レポートとマッチング結果を営業用のSlackチャンネルに通知します。</li>
+</ul>
+<p>Dify APIへ送信する際のJSONペイロードの設定例は以下の通りです。</p>
+<pre><code>{
+  "inputs": {
+    "property_info": "={{ $json.property_details }}",
+    "customer_profile": "={{ $json.customer_requirements }}"
+  },
+  "response_mode": "blocking",
+  "user": "n8n-automation-bot"
+}
+</code></pre>
+
+<h2>④ まとめ</h2>
+<p>本手法により、n8nによるデータパイプラインの自動化とDifyによる高度なLLM処理を組み合わせ、不動産業界における物件査定と顧客マッチング業務を完全に自動化することが可能です。特別な大規模インフラを必要とせず、Docker環境があれば即座に導入できるため、個人のDX推進や小規模なチームの業務効率化に極めて有効なアプローチとなります。</p>
+
+<h2>📚 出典・参考情報</h2>
+<blockquote>GitHub上のリポジトリ検索結果に基づき、n8nとDifyを組み合わせたワークフロー自動化およびAIエージェント構築に関する実践的な知見を統合して解説しました。</blockquote>
+<p><a href="https://github.com/search?q=n8n%20Dify" target="_blank" rel="noopener">n8nとDify連携による不動産物件情報の自動収集・査定レポート作成と顧客マッチングAIエージェントの構築手法</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-30-22.html" style="color:#58a6ff;text-decoration:none;">n8nとDify連携による面接データ分析・候補者スコアリングとATS自動更新エージェントの開発手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-24-23.html" style="color:#58a6ff;text-decoration:none;">n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-05-11.html" style="color:#58a6ff;text-decoration:none;">Difyとn8nのWebhook連携で実現するリアルタイム顧客対応AIエージェントの自動構築手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
+    <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
+    <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
+    <p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p>
+    <p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p>
+    <a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a>
+    <a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a>
+  </div>
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
+    <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2027-01-01-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCPを活用した契約書の法務リスク判定・修正案作成と電子署名連携AIエージェントの構築ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 91pt</span><br><a href="../articles/2026-12-24-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 86pt</span><br><a href="../articles/2027-01-01-21.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCP連携によるEC競合価格のリアルタイム監視とプライシング自動改定ワークフロー構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 83pt</span><br><a href="../articles/2026-12-30-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとDify連携による面接データ分析・候補者スコアリングとATS自動更新エージェントの開発手法</a></li></ul>
+  </div>
+</aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

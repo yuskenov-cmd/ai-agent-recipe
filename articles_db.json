@@ -1,5 +1,21 @@
 [
   {
+    "title": "n8nとMCPを活用したプロダクト利用ログのリアルタイム分析とチャーン予兆検知・離脱防止アクション自動化ガイド",
+    "date": "2027-01-02",
+    "stars": 98,
+    "repo_name": "n8nとMCPを活用したプロダクト利用ログのリアルタイム分析とチャーン予兆検知・離脱防止アクション自動化エージェントの実践ガイド",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2027-01-02-22.html"
+  },
+  {
+    "title": "n8nとDify連携による不動産物件情報の自動収集・査定レポート作成と顧客マッチングAIエージェントの構築手法",
+    "date": "2027-01-02",
+    "stars": 91,
+    "repo_name": "n8nとDify連携による不動産物件情報の自動収集・査定レポート作成と顧客マッチングAIエージェントの構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20Dify",
+    "path": "articles/2027-01-02-21.html"
+  },
+  {
     "title": "DifyとMCPを活用した契約書の法務リスク判定・修正案作成と電子署名連携AIエージェントの構築ガイド",
     "date": "2027-01-01",
     "stars": 98,
@@ -14,22 +30,6 @@
     "repo_name": "n8nとMCP連携によるEC競合価格のリアルタイム監視とプライシング自動改定ワークフロー構築手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP",
     "path": "articles/2027-01-01-21.html"
-  },
-  {
-    "title": "n8nとMCP連携による見積依頼メールの仕様解析・在庫DB照会・概算見積書自動返信ワークフロー構築手法",
-    "date": "2027-01-01",
-    "stars": 98,
-    "repo_name": "n8nとMCP連携による見積依頼メールの仕様解析・在庫DB照会・概算見積書自動返信ワークフロー構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2027-01-01-21.html"
-  },
-  {
-    "title": "DifyとMCPを活用した多言語カスタマーサポートログの感情分析とプロダクト改善インサイト自動抽出ワークフロー構築ガイド",
-    "date": "2026-12-31",
-    "stars": 98,
-    "repo_name": "DifyとMCPを活用した多言語カスタマーサポートログの感情分析とプロダクト改善インサイト自動抽出ワークフローの構築手法",
-    "repo_url": "https://github.com/search?q=MCP%20Dify",
-    "path": "articles/2026-12-31-21.html"
   },
   {
     "title": "n8nとDify連携による面接データ分析・候補者スコアリングとATS自動更新エージェントの開発手法",

@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>DifyとMCPを活用した契約書の法務リスク判定・修正案作成と電子署名連携AIエージェントの構築ガイド | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="DifyとMCPを活用した契約書の法務リスク判定・修正案作成と電子署名連携AIエージェントの構築ガイド"><meta property="og:description" content="DifyとMCPを活用した契約書の法務リスク判定・修正案作成と電子署名連携AIエージェントの構築ガイド"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2027-01-01-22.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DifyとMCPを活用した契約書の法務リスク判定・修正案作成と電子署名連携AIエージェントの構築ガイド", "datePublished": "2027-01-01", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2027-01-01-22.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2027-01-01 | 🔥 実践度: 98pt</div><h1>DifyとMCPを活用した契約書の法務リスク判定・修正案作成と電子署名連携AIエージェントの構築ガイド</h1><div class="source-box">参照: <a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCPを活用した契約書の法務リスク判定・修正案作成と電子署名連携AIエージェントの構築ガイド</a></div><h2>① 解決できる課題</h2>
+<p>企業の事業推進において、契約書のレビュー作業は法務部門のボトルネックとなりやすく、確認の遅れがビジネスのスピードを低下させる大きな要因となっています。また、法務専任者がいない中小企業やスタートアップでは、リスクの見落としや修正案作成のハードルが高いという課題が存在します。</p>
+<p>本ガイドで構築するAIエージェントを活用することで、以下の実務課題を解決できます。</p>
+<ul>
+<li><strong>法務確認の一次スクリーニング自動化：</strong>アップロードされた契約書（PDF/Word）から不利な条項や抜け漏れを自動で抽出し、法務リスクを判定します。</li>
+<li><strong>根拠付きの修正案作成：</strong>自社の法務ガイドラインに基づいた具体的な修正条文と、その理由コメントを即座に生成します。</li>
+<li><strong>電子署名連携による業務一元化：</strong>判定・修正完了後、DifyからMCP（Model Context Protocol）を経由して、電子署名サービスへの下書き作成やSlackへの承認通知をシームレスに実行します。</li>
+</ul>
+
+<h2>② 技術的な仕組み</h2>
+<p>本システムは、LLMアプリケーション開発プラットフォームである「Dify」を中核とし、AIモデルが外部ツールやデータベースと安全に通信するための標準規格である「MCP（Model Context Protocol）」を介して各サービスと連携します。</p>
+<div class="mermaid">
+graph TD
+    A[ユーザー / 事業担当者] -->|1. 契約書PDFアップロード| B[Dify Web UI / API]
+    B -->|2. テキスト解析・リスク判定| C[LLM : Claude 3.5 Sonnet]
+    B -->|3. MCP経由で外部ツール呼び出し| D[MCP Server]
+    D -->|4a. 法務ガイドライン取得| E[(Notion / Vector DB)]
+    D -->|4b. 修正案・通知送信| F[Slack / Teams]
+    D -->|4c. 署名リクエスト作成| G[電子署名API / CloudSign等]
+    G -->|5. 処理結果返却| D
+    D -->|6. ステータス更新| B
+</div>
+<p>ユーザーがDify上に契約書を投入すると、Dify内のAIエージェントが動作します。エージェントは必要に応じてMCPサーバーを呼び出し、Notion等に格納された最新の「自社利用規約・基準ガイドライン」を参照します。プロンプトに従って法務リスクのスコアリングと修正案を作成し、最終承認が得られた段階で電子署名連携用のAPIアクションを実行します。</p>
+
+<h2>③ 具体的な導入手順</h2>
+<p>ローカル環境またはVPS上で、Difyと独自MCPサーバーをDockerコンテナとして立ち上げ、連携させる手順を説明します。</p>
+
+<h3>1. docker-compose.yml の作成</h3>
+<p>DifyとMCP連携用サーバー（Node.js/Pythonベースのカスタムサーバー）を立ち上げるための構成ファイルを作成します。</p>
+<pre><code>version: '3.8'
+
+services:
+  mcp-server:
+    build:
+      context: ./mcp-server
+      dockerfile: Dockerfile
+    container_name: mcp-legal-server
+    ports:
+      - "8000:8000"
+    environment:
+      - NOTION_API_KEY=secret_xxx
+      - NOTION_DATABASE_ID=xxx
+      - SLACK_WEBHOOK_URL=https://hooks.slack.com/services/XXX/YYY/ZZZ
+      - SIGNING_API_KEY=secret_yyy
+    restart: always
+
+  dify-api:
+    image: langgenius/dify-api:0.6.13
+    container_name: dify-api
+    ports:
+      - "5001:5001"
+    environment:
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=dify-password
+      - DB_HOST=db
+      - DB_NAME=dify
+      - REDIS_HOST=redis
+    depends_on:
+      - db
+      - redis
+      - mcp-server
+
+  db:
+    image: postgres:15-alpine
+    container_name: dify-db
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=dify-password
+      - POSTGRES_DB=dify
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:6-alpine
+    container_name: dify-redis
+
+volumes:
+  pgdata:
+</code></pre>
+
+<h3>2. Dify用ツール定義（MCPツールスキーマ）</h3>
+<p>Difyの「Custom Tool」として追加する、MCPサーバー経由の電子署名連携APIのSwagger/OpenAPI定義（JSON）を設定します。</p>
+<pre><code>{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Legal MCP Service API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/tools/create-signature-draft": {
+      "post": {
+        "summary": "電子署名の下書きを作成する",
+        "operationId": "createSignatureDraft",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "document_title": {
+                    "type": "string",
+                    "description": "契約書名"
+                  },
+                  "signer_email": {
+                    "type": "string",
+                    "description": "送信先メールアドレス"
+                  },
+                  "revised_content": {
+                    "type": "string",
+                    "description": "最終確定した契約書本文"
+                  }
+                },
+                "required": ["document_title", "signer_email", "revised_content"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "作成成功"
+          }
+        }
+      }
+    }
+  }
+}
+</code></pre>
+
+<h3>3. Dify LLMエージェントのシステムプロンプト設定</h3>
+<p>Difyの「Agent Mode」にて、LLM（Claude 3.5 Sonnet推奨）に割り当てる指示プロンプトを設定します。</p>
+<pre><code>あなたは優秀な企業法務アドバイザーAIです。
+アップロードされた契約書テキストを分析し、以下のステップで出力・処理を行ってください。
+
+【手順】
+1. 契約書全体の概要と契約当事者を把握します。
+2. 以下の「チェック項目」に基づき、法務リスクを判定してください。
+   - 損害賠償責任の範囲上限が不当に大きくないか
+   - 契約解除条件が一方的でないか
+   - 秘密保持条項の期間・対象が適切か
+3. リスク判定結果を High / Medium / Low で提示し、問題点と「修正案」を作成してください。
+4. ユーザーから「署名作成」の承認指示があった場合のみ、 `createSignatureDraft` ツールを呼び出して電子署名の下書きを作成してください。
+
+【出力フォーマット】
+■ 契約書概要
+- タイトル: 
+- 当事者: 
+
+■ リスク判定・修正案
+- リスクレベル: [High/Medium/Low]
+- 対象条項: 
+- 検出されたリスク: 
+- 推奨する修正案: 
+</code></pre>
+
+<h2>④ まとめ</h2>
+<p>DifyとMCPを組み合わせることで、従来のAIチャットボットのような単なる「文章要約・添削」にとどまらず、社内ガイドラインの参照から契約書修正案の作成、さらに電子署名APIの呼び出しまでを一気通貫で自動化する高度なAIエージェントが構築できます。</p>
+<p>まずはPCやDocker環境上で本ガイドの手順を再現し、自社の法務フローに合わせたカスタマイズを進めることで、法務業務の劇的な効率化とリスク管理の強化を実現してください。</p>
+
+<h2>📚 出典・参考情報</h2>
+<blockquote>
+DifyとMCP（Model Context Protocol）の連携によるLLMエージェント構築、および外部ツール連携による実務自動化に関するGitHub上のリポジトリおよびオープンソースコードの検索・開発情報一覧。
+</blockquote>
+<p><a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCPを活用した契約書の法務リスク判定・修正案作成と電子署名連携AIエージェントの構築ガイド</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2026-12-31-21.html" style="color:#58a6ff;text-decoration:none;">DifyとMCPを活用した多言語カスタマーサポートログの感情分析とプロダクト改善インサイト自動抽出ワークフロー構築ガイド</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-24-23.html" style="color:#58a6ff;text-decoration:none;">n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-18.html" style="color:#58a6ff;text-decoration:none;">DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
+    <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
+    <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
+    <p style="margin:0 0 10px;font-size:0.8rem;color:#58a6ff;font-weight:bold;">管理人：Yuske（AI自動化エンジニア）</p>
+    <p style="font-size:0.84rem;color:#8b949e;line-height:1.6;margin:0 0 14px;text-align:left;">海外の最新AIエージェント・n8n・MCPワークフローを毎日検証＆日本語化している技術ラボ。「面倒な定型業務はすべてAIエージェントに任せる」をテーマに実践レシピを発信中。</p>
+    <a href="../glossary.html" style="display:block;background:#1f6feb;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;margin-bottom:8px;">⚙️ AI自動化・MCP用語辞典</a>
+    <a href="../ai-dict.html" style="display:block;background:#238636;color:#fff;text-decoration:none;padding:10px;border-radius:6px;font-weight:bold;font-size:0.88rem;">🧠 最新AI・LLM基礎用語辞典</a>
+  </div>
+  <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
+    <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2026-12-31-21.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCPを活用した多言語カスタマーサポートログの感情分析とプロダクト改善インサイト自動抽出ワークフロー構築ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2027-01-01-21.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCP連携による見積依頼メールの仕様解析・在庫DB照会・概算見積書自動返信ワークフロー構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 91pt</span><br><a href="../articles/2026-12-24-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 83pt</span><br><a href="../articles/2026-12-30-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとDify連携による面接データ分析・候補者スコアリングとATS自動更新エージェントの開発手法</a></li></ul>
+  </div>
+</aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>

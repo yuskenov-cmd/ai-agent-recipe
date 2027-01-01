@@ -1,19 +1,27 @@
 [
   {
+    "title": "DifyとMCPを活用した契約書の法務リスク判定・修正案作成と電子署名連携AIエージェントの構築ガイド",
+    "date": "2027-01-01",
+    "stars": 98,
+    "repo_name": "DifyとMCPを活用した契約書の法務リスク判定・修正案作成と電子署名連携AIエージェントの構築ガイド",
+    "repo_url": "https://github.com/search?q=MCP%20Dify",
+    "path": "articles/2027-01-01-22.html"
+  },
+  {
+    "title": "n8nとMCP連携によるEC競合価格のリアルタイム監視とプライシング自動改定ワークフロー構築手法",
+    "date": "2027-01-01",
+    "stars": 86,
+    "repo_name": "n8nとMCP連携によるEC競合価格のリアルタイム監視とプライシング自動改定ワークフロー構築手法",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2027-01-01-21.html"
+  },
+  {
     "title": "n8nとMCP連携による見積依頼メールの仕様解析・在庫DB照会・概算見積書自動返信ワークフロー構築手法",
     "date": "2027-01-01",
     "stars": 98,
     "repo_name": "n8nとMCP連携による見積依頼メールの仕様解析・在庫DB照会・概算見積書自動返信ワークフロー構築手法",
     "repo_url": "https://github.com/search?q=n8n%20MCP",
     "path": "articles/2027-01-01-21.html"
-  },
-  {
-    "title": "n8nとMCPで構築する社内Gitリポジトリ横断の技術負債自動検知＆リファクタリング提案エージェント開発手法",
-    "date": "2026-12-31",
-    "stars": 82,
-    "repo_name": "n8nとMCPを連携させた社内Gitリポジトリ横断の技術負債自動検知とリファクタリング提案エージェントの開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2026-12-31-22.html"
   },
   {
     "title": "DifyとMCPを活用した多言語カスタマーサポートログの感情分析とプロダクト改善インサイト自動抽出ワークフロー構築ガイド",

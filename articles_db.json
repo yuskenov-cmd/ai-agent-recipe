@@ -1,5 +1,21 @@
 [
   {
+    "title": "DifyとMCP連携によるカスタマーサポート音声ログの感情分析・クレーム即時エスカレーションとナレッジ自動拡充手法",
+    "date": "2027-01-02",
+    "stars": 95,
+    "repo_name": "DifyとMCP連携によるカスタマーサポート音声ログの感情分析・クレーム即時エスカレーションとナレッジ自動拡充手法",
+    "repo_url": "https://github.com/search?q=MCP%20Dify",
+    "path": "articles/2027-01-02-22.html"
+  },
+  {
+    "title": "n8nとMCPを活用したEC競合価格の自動トラッキングと動的プライシング・在庫発注連携エージェントの構築ガイド",
+    "date": "2027-01-02",
+    "stars": 91,
+    "repo_name": "n8nとMCPを活用したEC競合価格の自動トラッキングと動的プライシング・在庫発注連携エージェントの構築ガイド",
+    "repo_url": "https://github.com/search?q=n8n%20MCP",
+    "path": "articles/2027-01-02-21.html"
+  },
+  {
     "title": "n8nとMCPを活用したプロダクト利用ログのリアルタイム分析とチャーン予兆検知・離脱防止アクション自動化ガイド",
     "date": "2027-01-02",
     "stars": 98,
@@ -22,22 +38,6 @@
     "repo_name": "DifyとMCPを活用した契約書の法務リスク判定・修正案作成と電子署名連携AIエージェントの構築ガイド",
     "repo_url": "https://github.com/search?q=MCP%20Dify",
     "path": "articles/2027-01-01-22.html"
-  },
-  {
-    "title": "n8nとMCP連携によるEC競合価格のリアルタイム監視とプライシング自動改定ワークフロー構築手法",
-    "date": "2027-01-01",
-    "stars": 86,
-    "repo_name": "n8nとMCP連携によるEC競合価格のリアルタイム監視とプライシング自動改定ワークフロー構築手法",
-    "repo_url": "https://github.com/search?q=n8n%20MCP",
-    "path": "articles/2027-01-01-21.html"
-  },
-  {
-    "title": "n8nとDify連携による面接データ分析・候補者スコアリングとATS自動更新エージェントの開発手法",
-    "date": "2026-12-30",
-    "stars": 83,
-    "repo_name": "n8nとDify連携による面接データ分析・候補者スコアリングとATS自動更新エージェントの開発手法",
-    "repo_url": "https://github.com/search?q=n8n%20Dify",
-    "path": "articles/2026-12-30-22.html"
   },
   {
     "title": "n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法",

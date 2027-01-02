@@ -1,96 +1,80 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>n8nとMCPを活用したプロダクト利用ログのリアルタイム分析とチャーン予兆検知・離脱防止アクション自動化ガイド | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="n8nとMCPを活用したプロダクト利用ログのリアルタイム分析とチャーン予兆検知・離脱防止アクション自動化ガイド"><meta property="og:description" content="n8nとMCPを活用したプロダクト利用ログのリアルタイム分析とチャーン予兆検知・離脱防止アクション自動化エージェントの実践ガイド"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2027-01-02-22.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "n8nとMCPを活用したプロダクト利用ログのリアルタイム分析とチャーン予兆検知・離脱防止アクション自動化ガイド", "datePublished": "2027-01-02", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2027-01-02-22.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2027-01-02 | 🔥 実践度: 98pt</div><h1>n8nとMCPを活用したプロダクト利用ログのリアルタイム分析とチャーン予兆検知・離脱防止アクション自動化ガイド</h1><div class="source-box">参照: <a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用したプロダクト利用ログのリアルタイム分析とチャーン予兆検知・離脱防止アクション自動化エージェントの実践ガイド</a></div><h2>① 解決できる課題</h2>
-<p>SaaSやWebサービスにおいて、ユーザーの解約（チャーン）を未然に防ぐことは収益維持の要です。しかし、多くの現場では以下のような課題を抱えています。</p>
-<ul>
-  <li><strong>ログの埋没と手遅れな対応:</strong> データベースに利用ログは蓄積されているものの、集計作業が月次や週次にとどまり、解約のサイン（ログイン頻度急減や主要機能の利用停止）を見逃してしまう。</li>
-  <li><strong>静的な閾値アラートの限界:</strong> 「7日間未ログイン」といった単純な条件分岐だけでは、長期休暇や季節要因などの誤検知が多く、CS（カスタマーサクセス）チームがアラート疲れを起こす。</li>
-  <li><strong>アクションの属人化と遅延:</strong> リスクを察知しても、コンテキストに応じたフォローメールの作成やNotionへのタスク登録などを手動で行うため、初動対応が遅れる。</li>
-</ul>
-<p>本ガイドで解説する仕組みを導入することで、n8nによるリアルタイムイベント収集とMCP（Model Context Protocol）を経由したLLMの多角的リスク分析を統合し、解約予兆の検知からCSチームへのSlack通知・フォロータスク作成までを自動実行する環境を自前で構築できます。</p>
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>DifyとMCP連携によるカスタマーサポート音声ログの感情分析・クレーム即時エスカレーションとナレッジ自動拡充手法 | AI Agent Lab JP</title><link rel="stylesheet" href="../style.css"><meta property="og:title" content="DifyとMCP連携によるカスタマーサポート音声ログの感情分析・クレーム即時エスカレーションとナレッジ自動拡充手法"><meta property="og:description" content="DifyとMCP連携によるカスタマーサポート音声ログの感情分析・クレーム即時エスカレーションとナレッジ自動拡充手法"><meta property="og:type" content="article"><meta property="og:url" content="https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2027-01-02-22.html"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DifyとMCP連携によるカスタマーサポート音声ログの感情分析・クレーム即時エスカレーションとナレッジ自動拡充手法", "datePublished": "2027-01-02", "url": "https://yuskenov-cmd.github.io/ai-agent-recipe/articles/2027-01-02-22.html"}</script></head><body><header><div class="container"><a href="../index.html" class="logo">⚡ AI Agent Lab JP</a></div></header><div class="container" style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;"><main class="article-content" style="flex:1;min-width:300px;"><div class="meta">公開日: 2027-01-02 | 🔥 実践度: 95pt</div><h1>DifyとMCP連携によるカスタマーサポート音声ログの感情分析・クレーム即時エスカレーションとナレッジ自動拡充手法</h1><div class="source-box">参照: <a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCP連携によるカスタマーサポート音声ログの感情分析・クレーム即時エスカレーションとナレッジ自動拡充手法</a></div><h2>① 解決できる課題</h2>
+<p>現代のカスタマーサポート業務において、顧客との音声通話ログの文字起こしデータは膨大に蓄積されるものの、その大部分が未活用のまま眠っています。特に、顧客の怒りや不満（感情の機微）をリアルタイムで検知し、適切なエスカレーションを行うことや、問い合わせ内容から即座にFAQなどのナレッジを自動生成することは、少人数のDX担当者やチームにとって大きな負担となっています。</p>
+<p>本手法を導入することで、PCやVPS上で稼働するDifyとMCP（Model Context Protocol）サーバーを連携させ、音声ログのテキスト化データから感情分析（ポジティブ・ニュートラル・ネガティブ）を自動実行できるようになります。ネガティブな感情やクレームワードを検知した場合は瞬時にSlackへアラートを飛ばし、同時に解決策や要約をNotionや社内Wikiへナレッジとして自動蓄積することが可能です。これにより、見落としのない迅速なクレーム対応と、サポートナレッジの属人化解消を同時に実現します。</p>
 
 <h2>② 技術的な仕組み</h2>
-<p>プロダクトからのイベントログ（WebhookやDB変更）をn8nが受信し、AI Agentノードに引き渡します。AI AgentノードはMCPサーバーを通じて顧客の契約情報や過去のサポート履歴をオンデマンドで検索・分析し、チャーンリスクを定性・定量の両面から判定して後続のアクションをキックします。</p>
-
-<div class="mermaid">
-graph TD
-    A[プロダクト利用ログ / Webhook] -->|イベント受信| B[n8n ワークフロー]
-    B -->|ユーザーID / イベントデータ| C[n8n AI Agent Node]
-    C <-->|MCP Protocol| D[MCP Server]
-    D <-->|データ照会| E[(顧客DB / 利用履歴)]
-    C -->|リスクスコア & 原因分析| F{解約リスク判定}
-    F -->|High Risk| G[Slack: CS宛てSOS通知]
-    F -->|High Risk| H[Notion: アクションタスク起票]
-    F -->|Low Risk| I[ログDBへ記録のみ]
+<p>本システムは、LLMアプリケーション開発プラットフォームである「Dify」をオーケストレーターとして中心に据え、外部ツールやリソースへのセキュアな接続規格である「MCP」を介して各種APIやローカルストレージ（Slack、Notion、ローカルDB）を連携させるアーキテクチャを採用しています。</p>
+<div class="mermaid">graph TD
+    A[音声ログテキスト入力] -->|Difyワークフロー| B(感情分析LLMノード)
+    B -->|感情スコア判定| C{ネガティブ判定?}
+    C -->|Yes: クレーム| D[MCPサーバー: Slack連携]
+    D -->|即時アラート通知| E[担当者Slackチャンネル]
+    C -->|No: 通常/要約| F[MCPサーバー: Notion連携]
+    F -->|自動追記| G[ナレッジベース]
 </div>
-
-<p>MCPを活用することで、AIエージェントに必要なデータアクセス権限を安全かつ標準化されたインターフェースでカプセル化できます。これにより、Prompt内に膨大な履歴データを直接埋め込む必要がなくなり、APIコストの削減とレスポンスの高速化を実現します。</p>
+<p>Difyのワークフロー機能により、音声テキストの入力から感情解析のプロンプト処理までを自動化します。判定結果が一定の閾値を超えたネガティブ（クレーム）である場合、MCPプロトコルを通じてSlackのWebhookやAPIを叩き、担当者へ即座にメンション付きで通知します。同時に、正常終了したケースや対応要約はMCP経由でNotionデータベースに構造化データとして自動保存され、ナレッジの拡充が自動で行われます。</p>
 
 <h2>③ 具体的な導入手順</h2>
-
-<h3>1. Docker Composeによる実行環境の構築</h3>
-<p>VPSやローカルPC上でn8nを起動するための最小限の<code>docker-compose.yml</code>を作成します。適切な環境変数を設定してコンテナを起動します。</p>
-
+<p>個人やDX担当者がローカル環境（PC）やVPS上で手軽に再現できるよう、Docker Composeを用いたDifyおよびMCP連携環境の構築手順を解説します。</p>
+<h3>1. 環境構築 (docker-compose.yml)</h3>
+<p>作業用ディレクトリを作成し、以下の内容で <code>docker-compose.yml</code> を配置します。Difyの公式リポジトリの構成をベースに、MCP連携に必要なコンテナを追加・調整しています。</p>
 <pre><code>version: '3.8'
 
 services:
-  n8n:
-    image: docker.n8n.io/n8nio/n8n:latest
-    container_name: n8n_mcp_agent
+  dify-api:
+    image: langgenius/dify-api:latest
     restart: always
-    ports:
-      - "5678:5678"
     environment:
-      - N8N_HOST=localhost
-      - N8N_PORT=5678
-      - N8N_PROTOCOL=http
-      - NODE_ENV=production
-      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - DB_USERNAME=dify
+      - DB_PASSWORD=dify_password
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=dify
+    ports:
+      - "5001:5001"
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      - POSTGRES_USER=dify
+      - POSTGRES_PASSWORD=dify_password
+      - POSTGRES_DB=dify
     volumes:
-      - n8n_data:/home/node/.n8n
+      - pgdata:/var/lib/postgresql/data
 
 volumes:
-  n8n_data:
+  pgdata:
 </code></pre>
-
-<p>以下のコマンドを実行してコンテナを起動します。</p>
-<pre><code>docker compose up -d</code></pre>
-
-<h3>2. n8nでのMCP・AI Agentノードの設定</h3>
-<p>n8nのWeb UI（<code>http://localhost:5678</code>）にアクセスし、ワークフローを作成します。</p>
-<ul>
-  <li><strong>Webhook Node:</strong> <code>/webhook/user-activity</code> エンドポイントを作成し、プロダクトからの利用ログ（JSON）を受け取ります。</li>
-  <li><strong>AI Agent Node:</strong> ツールとしてMCP Client（またはCustom Tool経由のMCP接続ノード）を設定します。プロンプトには以下のような分析インストラクションを記述します。</li>
-</ul>
-
-<pre><code>あなたは優秀なカスタマーサクセスAIアナリストです。
-提供されたユーザーの直近イベントログおよび、MCP経由で取得した過去30日間の利用推移・契約プラン情報を分析してください。
-
-判定基準:
-- 主要機能の利用頻度が前週比で50%以上低下している場合: リスク「中」
-- 契約更新30日前かつ管理者ユーザーのログインが7日以上ない場合: リスク「高」
-
-出力フォーマット (JSON):
-{
-  "risk_level": "HIGH" | "MEDIUM" | "LOW",
-  "reason": "離脱予兆の具体的内容",
-  "suggested_action": "CS担当者が取るべき推奨アクション"
-}
+<h3>2. サービスの起動と確認</h3>
+<p>ターミナルで以下のコマンドを実行し、コンテナをバックグラウンドで起動します。</p>
+<pre><code>docker compose up -d
 </code></pre>
-
-<h3>3. 通知・タスク自動化ノードの接続</h3>
-<p>AI Agentの出力文脈をParseし、<code>risk_level</code>が「HIGH」の場合にのみ分岐するSwitchノードを配置します。</p>
+<p>起動後、ブラウザで <code>http://localhost:5001</code> にアクセスし、Difyの初期管理者アカウントを作成します。</p>
+<h3>3. Difyワークフローの設定</h3>
+<p>Difyの管理画面から「アプリを作成する」＞「ワークフロー」を選択します。</p>
 <ul>
-  <li><strong>Slack Node:</strong> 離脱リスク理由と推奨アクションを装飾テキストでCSチャンネルへ通知。</li>
-  <li><strong>Notion Node:</strong> 顧客データベースの該当ページへ「要フォロー」ステータスのタスクを自動作成。</li>
+  <li><strong>開始ノード (Start):</strong> 音声ログのテキストデータ（<code>transcript</code>変数）を受け取るように設定します。</li>
+  <li><strong>LLMノード (感情分析):</strong> プロンプトに「以下の音声ログを分析し、感情を『ポジティブ』『ニュートラル』『ネガティブ』で分類し、クレーム度合いを1〜5で評価してください。また、対応要約をJSON形式で出力してください。」と記述します。</li>
+  <li><strong>コードノード (条件分岐):</strong> 感情が「ネガティブ」またはクレーム度が4以上の場合にフラグを立てるPythonスクリプトを記述します。</li>
+  <li><strong>MCPツール連携ノード:</strong> 
+    <ul>
+      <li>条件が真（クレーム）の場合：MCP経由でSlack APIを呼び出し、アラートメッセージを送信。</li>
+      <li>条件が偽（通常）の場合：MCP経由でNotion APIを呼び出し、ナレッジベースへ要約を追記。</li>
+    </ul>
+  </li>
 </ul>
 
 <h2>④ まとめ</h2>
-<p>n8nとMCPを組み合わせることで、従来の静的なルールベースでは難しかった「文脈に応じた離脱予兆の即時検知」と「パーソナライズされた離脱防止アクションの自動化」を省省力で構築できます。大がかりなデータ基盤を構築せずとも、既存のDocker環境とローコードツールを活用することで、個人エンジニアや少人数DXチームでも即座に高精度なCS自動化エージェントを運用可能です。</p>
+<p>本手法により、Difyの柔軟なワークフロー構築能力とMCPの標準化された外部連携インターフェースを組み合わせることで、専門的な大規模インフラを必要とせず、手元のPCやVPS環境だけで高度なカスタマーサポート自動化基盤を構築できます。音声ログからの感情分析と即時エスカレーションは顧客満足度の向上に直結し、ナレッジの自動蓄積はチーム全体の業務効率化を強力に推進します。</p>
 
 <h2>📚 出典・参考情報</h2>
 <blockquote>
-n8nとMCP（Model Context Protocol）を組み合わせた自動化エージェントの構築パターンや連携事例に関するオープンソースコミュニティの検索結果一覧。
-</blockquote>
-<p><a href="https://github.com/search?q=n8n%20MCP" target="_blank" rel="noopener">n8nとMCPを活用したプロダクト利用ログのリアルタイム分析とチャーン予兆検知・離脱防止アクション自動化エージェントの実践ガイド</a></p><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2027-01-01-21.html" style="color:#58a6ff;text-decoration:none;">n8nとMCP連携によるEC競合価格のリアルタイム監視とプライシング自動改定ワークフロー構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-24-23.html" style="color:#58a6ff;text-decoration:none;">n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-36.html" style="color:#58a6ff;text-decoration:none;">n8n MCP 予兆保全 スマートファクトリー 生産ライン 自動化 開発手法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
+  <p>GitHub上のMCP（Model Context Protocol）およびDifyに関連する最新のオープンソースリポジトリ、インテグレーション事例、コミュニティコントリビューションの検索結果に基づく技術知見。音声AIとLLMオーケストレーションを組み合わせた実務的な自動化手法の参照元です。</p>
+  <p><a href="https://github.com/search?q=MCP%20Dify" target="_blank" rel="noopener">DifyとMCP連携によるカスタマーサポート音声ログの感情分析・クレーム即時エスカレーションとナレッジ自動拡充手法</a></p>
+</blockquote><div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin:20px 0;"><h3 style="margin:0 0 10px;font-size:1rem;">🔗 関連記事</h3><ul style="margin:0;padding-left:18px;"><li style="margin-bottom:8px;"><a href="../articles/2027-01-01-22.html" style="color:#58a6ff;text-decoration:none;">DifyとMCPを活用した契約書の法務リスク判定・修正案作成と電子署名連携AIエージェントの構築ガイド</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-24-23.html" style="color:#58a6ff;text-decoration:none;">n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法</a></li><li style="margin-bottom:8px;"><a href="../articles/2026-12-06-18.html" style="color:#58a6ff;text-decoration:none;">DifyとMCP連携による社内esa・Notion横断型リサーチ＆レポート自動生成AIエージェントの構築方法</a></li></ul></div><div style="background:#161b22;border-left:4px solid #d29922;padding:12px 16px;margin:20px 0;font-size:0.84rem;color:#8b949e;line-height:1.6;"><strong>※ 免責・注意事項：</strong>本記事は海外の最新技術情報をもとにAIが自動解析・翻訳・構成した技術解説です。ツールやAPIの仕様は変更される場合があるため、実装時は必ず公式ドキュメント・出典元をご確認ください。また、医療・法律・投資等の専門的判断を代替するものではありません。</div><div class="back-link"><a href="../index.html">← 最新のAI自動化レシピ一覧へ戻る</a></div><div style="margin-top:32px;padding-top:20px;border-top:1px solid #30363d;"><h3 style="font-size:1.1rem;margin-bottom:14px;">💬 質問・コメント（GitHubアカウントで投稿可能）</h3><script src="https://utteranc.es/client.js" repo="yuskenov-cmd/ai-agent-recipe" issue-term="pathname" theme="github-dark" crossorigin="anonymous" async></script></div></main><aside class="sidebar" style="width:310px;flex-shrink:0;">
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:20px;text-align:center;">
     <img src="../avatar.png" alt="AI Agent Lab JP" style="width:84px;height:84px;border-radius:50%;border:2px solid #58a6ff;object-fit:cover;margin-bottom:10px;">
     <h3 style="margin:0 0 4px;font-size:1.1rem;color:#f0f6fc;">AI Agent Lab JP</h3>
@@ -101,6 +85,6 @@ n8nとMCP（Model Context Protocol）を組み合わせた自動化エージェ�
   </div>
   <div class="widget" style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;">
     <h3 style="margin:0 0 14px;font-size:1.05rem;color:#f0f6fc;border-bottom:1px solid #30363d;padding-bottom:8px;">🔥 実践レシピランキング TOP5</h3>
-    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2027-01-01-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCPを活用した契約書の法務リスク判定・修正案作成と電子署名連携AIエージェントの構築ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 91pt</span><br><a href="../articles/2026-12-24-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 86pt</span><br><a href="../articles/2027-01-01-21.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCP連携によるEC競合価格のリアルタイム監視とプライシング自動改定ワークフロー構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 83pt</span><br><a href="../articles/2026-12-30-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとDify連携による面接データ分析・候補者スコアリングとATS自動更新エージェントの開発手法</a></li></ul>
+    <ul style="list-style:none;padding:0;margin:0;"><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">1位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2027-01-02-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとMCPを活用したプロダクト利用ログのリアルタイム分析とチャーン予兆検知・離脱防止アクション自動化ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">2位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 98pt</span><br><a href="../articles/2027-01-01-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">DifyとMCPを活用した契約書の法務リスク判定・修正案作成と電子署名連携AIエージェントの構築ガイド</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">3位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 91pt</span><br><a href="../articles/2026-12-24-23.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP Dify連携による社内セキュリティポリシー自動監査・違反検知アラートエージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">4位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 91pt</span><br><a href="../articles/2027-01-02-21.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8nとDify連携による不動産物件情報の自動収集・査定レポート作成と顧客マッチングAIエージェントの構築手法</a></li><li style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #30363d;"><span style="background:#238636;color:#fff;font-size:0.75rem;padding:2px 6px;border-radius:4px;margin-right:6px;">5位</span><span style="font-size:0.8rem;color:#ff7b72;">🔥 実践度 88pt</span><br><a href="../articles/2026-12-06-22.html" style="color:#c9d1d9;text-decoration:none;font-size:0.88rem;font-weight:bold;">n8n MCP セキュリティ 脆弱性スキャン 自動化 パッチ適用 プルリクエスト</a></li></ul>
   </div>
 </aside></div><footer><div class="container">© 2026 AI Agent Lab JP</div></footer><script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"});</script></body></html>
